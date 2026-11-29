@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { servicesData, ServiceItem } from '../data/servicesData';
 import { MagneticButton } from './ui/MagneticButton';
+import { LuxurySectionHeading } from './ui/LuxurySectionHeading';
 
 interface ServicesProps {
   onOpenStrategyCall: (serviceTitle?: string) => void;
@@ -96,24 +97,19 @@ export const Services: React.FC<ServicesProps> = ({
     <section id="services" className="relative py-16 sm:py-24 bg-transparent transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header - Modeled on PipeRocket Outcome Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-14 gap-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-xs font-mono text-violet-600 dark:text-purple-400 mb-3.5 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-violet-600" />
-              <span>Full-Stack Services</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+        <LuxurySectionHeading
+          badge="Full-Stack Services"
+          title={
+            <span>
               Every Service Connected{' '}
-              <span className="font-black tracking-tight underline decoration-violet-500/30 underline-offset-8 bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 bg-clip-text text-transparent">
+              <span className="text-violet-600 dark:text-violet-400 font-bold">
                 To One Outcome.
               </span>
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-zinc-400 leading-relaxed">
-              We don&apos;t build channels in isolation. Every service we deliver is part of a high-velocity connected system designed for revenue, customer acquisition, and scale.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
+            </span>
+          }
+          subtitle="We don't build channels in isolation. Every service we deliver is part of a high-velocity connected system designed for revenue, customer acquisition, and scale."
+          align="left"
+          rightAction={
             <MagneticButton
               variant="outline"
               size="md"
@@ -121,12 +117,13 @@ export const Services: React.FC<ServicesProps> = ({
             >
               Consult with Our Team
             </MagneticButton>
-          </div>
-        </div>
+          }
+          className="mb-10 sm:mb-14"
+        />
 
         {/* Tab Filters */}
         <div className="flex justify-start sm:justify-center w-full mb-10 overflow-x-auto scrollbar-none px-1">
-          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 overflow-x-auto scrollbar-none max-w-full sm:max-w-fit shadow-sm">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-[#070512] border border-slate-200 dark:border-white/10 overflow-x-auto scrollbar-none max-w-full sm:max-w-fit shadow-sm">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -163,10 +160,10 @@ export const Services: React.FC<ServicesProps> = ({
             return (
               <div
                 key={service.id}
-                className={`group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 border min-h-[340px] ${
+                className={`group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 border min-h-[340px] bg-white/95 dark:bg-[#070512]/90 backdrop-blur-xl ${
                   isFeatured
-                    ? 'bg-white dark:bg-[#111726] border-violet-500/50 shadow-sm hover:shadow-[0_16px_36px_rgba(124,58,237,0.16)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.5)]'
-                    : 'bg-white dark:bg-[#111726] border-slate-200/90 dark:border-white/10 hover:border-violet-500/50 shadow-sm hover:shadow-[0_16px_36px_rgba(124,58,237,0.12)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.5)]'
+                    ? 'border-violet-500/50 shadow-sm hover:shadow-[0_16px_36px_rgba(124,58,237,0.16)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.5)]'
+                    : 'border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/50 shadow-sm hover:shadow-[0_16px_36px_rgba(124,58,237,0.12)] dark:hover:shadow-[0_16px_36px_rgba(0,0,0,0.5)]'
                 }`}
               >
                 <div>

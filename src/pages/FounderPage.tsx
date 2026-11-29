@@ -51,11 +51,11 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onOpenStrategyCall }) 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-obsidian-900/80 border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col md:flex-row items-center gap-8 text-center md:text-left"
+          className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col md:flex-row items-center gap-8 text-center md:text-left"
         >
           {/* Avatar representation */}
           <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-tr from-violet-600 via-purple-600 to-fuchsia-600 p-1 shrink-0 shadow-xl shadow-violet-600/20">
-            <div className="w-full h-full rounded-[22px] bg-slate-900 flex items-center justify-center text-white text-3xl sm:text-4xl font-black font-display">
+            <div className="w-full h-full rounded-[22px] bg-slate-900 flex items-center justify-center text-white text-3xl sm:text-4xl font-bold font-display">
               P
             </div>
           </div>
@@ -64,7 +64,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onOpenStrategyCall }) 
             <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
               Leadership & Product Vision
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white mt-1">
               Building Scalable Software with Purpose
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
@@ -108,7 +108,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onOpenStrategyCall }) 
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
             Our Journey
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-2">
+          <h2 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white mt-2">
             From Local Bottlenecks to Global Standards
           </h2>
         </div>
@@ -122,7 +122,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onOpenStrategyCall }) 
               viewport={{ once: false, amount: 0.15 }}
               transition={{ duration: 0.75, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -5 }}
-              className="p-8 rounded-3xl bg-white dark:bg-obsidian-900/60 border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row items-start gap-6 transition-all hover:border-violet-500/40"
+              className="p-8 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row items-start gap-6 transition-all hover:border-violet-500/40"
             >
               <div className="p-3.5 rounded-2xl bg-violet-50 dark:bg-white/5 border border-violet-100 dark:border-white/10 shrink-0">
                 {item.icon}
@@ -142,11 +142,11 @@ export const FounderPage: React.FC<FounderPageProps> = ({ onOpenStrategyCall }) 
 
       {/* What Drives Us */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-violet-900/20 via-purple-900/10 to-transparent border border-violet-500/20">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white/95 dark:bg-[#070512]/90 border border-slate-200/90 dark:border-violet-500/20 shadow-sm">
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
             Our Conviction
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-2 mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white mt-2 mb-6">
             What Drives Us Every Day
           </h2>
           <div className="space-y-4">

@@ -280,10 +280,10 @@ function AppContent() {
   return (
     <TooltipProvider>
       <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-transparent text-slate-900 dark:text-zinc-100 selection:bg-violet-600 selection:text-white font-sans transition-colors duration-300">
-        {/* Animated Global Atmospheric Cyber Matrix & Floating Starfield */}
+        {/* Executive Ambient Aurora Mesh & Portal Gradients */}
         <AnimatedGlobalBackground />
 
-        {/* Isolated Kinetic Ambient Glow (Zero Virtual-DOM Root Re-renders) */}
+        {/* Isolated Kinetic Ambient Glow */}
         <KineticCursorGlow theme={theme} />
 
         {/* Unique Pyrow Cyber-Kinetic Cursor */}

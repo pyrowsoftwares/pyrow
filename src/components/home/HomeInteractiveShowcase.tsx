@@ -206,7 +206,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
         title={
           <span>
             Software Built to Scale,{' '}
-            <span className="font-black tracking-tight underline decoration-violet-500/30 underline-offset-8 bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400 bg-clip-text text-transparent">
+            <span className="text-violet-600 dark:text-violet-400 font-bold">
               Tested in Production.
             </span>
           </span>
@@ -235,13 +235,10 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
                   <motion.div
                     layoutId="active-showcase-pill-indicator"
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 shadow-md shadow-violet-600/30 border border-violet-400/30 -z-0"
+                    className="absolute inset-0 rounded-full bg-violet-600 shadow-sm border border-violet-500/30 -z-0"
                   />
                 )}
-                <span className={`relative z-10 font-mono text-[10px] ${isActive ? 'text-white/80' : 'text-slate-400 dark:text-zinc-500'}`}>
-                  {prod.num}
-                </span>
-                <span className="relative z-10">{prod.label}</span>
+                <span className="relative z-10 font-medium">{prod.label}</span>
                 <span
                   className={`relative z-10 text-[10px] font-mono px-2 py-0.5 rounded-full transition-all duration-200 ${
                     isActive

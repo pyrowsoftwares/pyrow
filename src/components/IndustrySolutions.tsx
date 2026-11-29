@@ -9,6 +9,7 @@ import {
 import { industrySolutions, IndustrySolution } from '../data/industryData';
 import { Badge } from './ui/badge';
 import { MagneticButton } from './ui/MagneticButton';
+import { LuxurySectionHeading } from './ui/LuxurySectionHeading';
 import { soundFX } from './ui/sound-effects';
 
 interface IndustrySolutionsProps {
@@ -44,21 +45,13 @@ export const IndustrySolutions: React.FC<IndustrySolutionsProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="max-w-3xl mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-xs font-mono text-violet-600 dark:text-purple-400 mb-3 font-semibold">
-            <Database className="w-3.5 h-3.5" />
-            <span>Ready-to-Deploy Enterprise Platforms</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-            Vertical Architecture.{' '}
-            <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 bg-clip-text text-transparent">
-              Engineered for Your Industry.
-            </span>
-          </h2>
-          <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-zinc-400 leading-relaxed">
-            11 battle-tested software systems designed for enterprise workflows — from billing and multi-branch inventory to healthcare EHR and WhatsApp automation.
-          </p>
-        </div>
+        <LuxurySectionHeading
+          badge="Ready-to-Deploy Enterprise Platforms"
+          title="Vertical Architecture. Engineered for Your Industry."
+          subtitle="11 battle-tested software systems designed for enterprise workflows — from billing and multi-branch inventory to healthcare EHR and WhatsApp automation."
+          align="left"
+          className="mb-10 sm:mb-14"
+        />
 
         {/* Master-Detail Interactive Showcase */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -75,8 +68,8 @@ export const IndustrySolutions: React.FC<IndustrySolutionsProps> = ({
                   aria-pressed={isSelected}
                   className={`w-full text-left p-3.5 sm:p-4 rounded-2xl cursor-pointer border transition-all duration-200 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none ${
                     isSelected
-                      ? 'bg-white dark:bg-[#1A253D] border-violet-500 shadow-md dark:shadow-none text-slate-900 dark:text-white'
-                      : 'bg-white/95 dark:bg-[#141D30]/95 border-slate-200/90 dark:border-slate-800/90 text-slate-700 dark:text-zinc-300 hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'bg-white dark:bg-[#0E091E] border-violet-500 shadow-md dark:shadow-none text-slate-900 dark:text-white'
+                      : 'bg-white/95 dark:bg-[#070512]/90 border-slate-200/90 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -104,7 +97,7 @@ export const IndustrySolutions: React.FC<IndustrySolutionsProps> = ({
 
           {/* Right Column: Interactive Product Mockup (lg:col-span-7) */}
           <div className="lg:col-span-7 sticky top-24">
-            <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm dark:shadow-none relative overflow-hidden">
+            <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-none relative overflow-hidden">
               {/* Toast banner when simulated */}
               {toastMessage && (
                 <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-mono font-bold shadow-lg animate-in slide-in-from-top-2 duration-150 flex items-center gap-2">
@@ -114,7 +107,7 @@ export const IndustrySolutions: React.FC<IndustrySolutionsProps> = ({
               )}
 
               {/* Top Bar with Window Control Dots */}
-              <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-slate-200/90 dark:border-slate-800">
+              <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-slate-200/90 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-rose-500/80" />
                   <div className="w-3 h-3 rounded-full bg-amber-500/80" />

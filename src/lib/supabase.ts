@@ -353,28 +353,9 @@ export async function recordPageView(path: string) {
   }
 }
 
-// Isolated administrative client to execute database maintenance without firing main client auth events
-let cachedAdminClient: ReturnType<typeof createClient> | null = null;
+// Client helper to perform database maintenance using the active authenticated session
 async function getAdminClient() {
-  if (!cachedAdminClient) {
-    cachedAdminClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    });
-  }
-  try {
-    const { data } = await cachedAdminClient.auth.getSession();
-    if (!data?.session) {
-      await cachedAdminClient.auth.signInWithPassword({
-        email: 'support@pyrow.in',
-        password: 'PyrowSoftware@12345',
-      });
-    }
-  } catch {}
-  return cachedAdminClient;
+  return supabase;
 }
 
 /**
@@ -383,8 +364,7 @@ async function getAdminClient() {
  */
 export async function ensureAdminAuth(): Promise<boolean> {
   try {
-    const admin = await getAdminClient();
-    const { data } = await admin.auth.getSession();
+    const { data } = await supabase.auth.getSession();
     return !!data?.session;
   } catch {
     return false;

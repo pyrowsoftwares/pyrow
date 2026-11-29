@@ -129,7 +129,7 @@ export const LuxurySectionHeading: React.FC<LuxurySectionHeadingProps> = ({
             <motion.div variants={badgeVariants} className="mb-3">
               {typeof badge === 'string' ? (
                 <span
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-600/10 text-violet-600 dark:text-violet-400 text-xs font-mono font-semibold uppercase tracking-widest border border-violet-500/20 ${badgeClassName}`}
+                  className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-200/60 dark:border-violet-800/30 ${badgeClassName}`}
                 >
                   {badge}
                 </span>
@@ -142,7 +142,7 @@ export const LuxurySectionHeading: React.FC<LuxurySectionHeadingProps> = ({
           {/* Heading */}
           <TitleTag
             variants={titleVariants}
-            className={`text-3xl sm:text-4xl md:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight ${titleClassName}`}
+            className={`text-2xl sm:text-3xl md:text-4xl font-bold font-display text-slate-900 dark:text-white tracking-tight ${titleClassName}`}
           >
             {title}
           </TitleTag>

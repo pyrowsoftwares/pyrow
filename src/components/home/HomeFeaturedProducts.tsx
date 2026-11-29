@@ -71,45 +71,42 @@ export const HomeFeaturedProducts: React.FC = () => {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {products.map((item, idx) => (
           <LuxuryScrollCard
             key={idx}
             index={idx}
             columns={2}
-            className={`p-8 sm:p-10 rounded-3xl bg-white dark:bg-obsidian-850 border ${item.borderColor} shadow-md hover:shadow-[0_25px_60px_-12px_rgba(124,58,237,0.3)] dark:hover:shadow-[0_30px_70px_-15px_rgba(139,92,246,0.38)] flex flex-col justify-between`}
+            className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#121622] border border-slate-200/90 dark:border-white/[0.08] shadow-sm hover:border-violet-500/40 transition-colors flex flex-col justify-between"
           >
-            {/* Ambient Corner Gradient */}
-            <div className={`absolute top-0 right-0 w-80 h-80 bg-gradient-to-br ${item.gradient} rounded-full blur-3xl pointer-events-none -mr-20 -mt-20`} />
-
             <div>
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[11px] font-mono tracking-widest text-slate-400 dark:text-zinc-500 font-semibold">
-                    {`0${idx + 1} / 04`}
+                  <span className="text-xs font-mono text-slate-500 dark:text-zinc-400 font-medium">
+                    {item.category}
                   </span>
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violet-600/10 text-violet-600 dark:text-violet-400 border border-violet-500/20">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/30">
                     {item.badge}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300">
+                <div className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300">
                   {item.icon}
                 </div>
               </div>
 
-              <h3 className="text-2xl font-black font-display text-slate-900 dark:text-white mb-3 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+              <h3 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white mb-2.5 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
                 {item.name}
               </h3>
 
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed mb-6">
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed mb-6">
                 {item.desc}
               </p>
 
-              <div className="flex flex-wrap gap-2 mb-8">
+              <div className="flex flex-wrap gap-2 mb-6">
                 {item.tags.map((tag, tIdx) => (
                   <span
                     key={tIdx}
-                    className="px-3 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-obsidian-900 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/5"
+                    className="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/5"
                   >
                     {tag}
                   </span>
@@ -120,10 +117,9 @@ export const HomeFeaturedProducts: React.FC = () => {
             <div className="pt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between relative z-10">
               <button
                 onClick={() => {
-                  soundFX.playClick();
                   navigate('/products');
                 }}
-                className="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1.5 cursor-pointer"
+                className="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Learn more inside products</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -131,10 +127,9 @@ export const HomeFeaturedProducts: React.FC = () => {
 
               <button
                 onClick={() => {
-                  soundFX.playClick();
                   navigate('/contact');
                 }}
-                className="p-2 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <ArrowUpRight className="w-4 h-4" />
               </button>

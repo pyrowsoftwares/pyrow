@@ -130,16 +130,11 @@ export const TechRadar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <LuxurySectionHeading
           align="left"
-          badge={
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-xs font-mono text-violet-600 dark:text-purple-400 font-semibold">
-              <Cpu className="w-3.5 h-3.5" />
-              <span>Modern Technology Stack</span>
-            </div>
-          }
+          badge="Modern Technology Stack"
           title={
             <>
               Production Engineering.{' '}
-              <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 bg-clip-text text-transparent">
+              <span className="text-violet-600 dark:text-violet-400 font-bold">
                 Built to Scale.
               </span>
             </>

@@ -90,12 +90,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-tight sm:leading-[1.12] text-center"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-tight sm:leading-[1.12] text-center"
         >
           <span>
             {title}{' '}
             {highlightText && (
-              <span className="font-black tracking-tight underline decoration-violet-500/30 underline-offset-8 bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-300 dark:via-purple-200 dark:to-indigo-300 bg-clip-text text-transparent">
+              <span className="text-violet-600 dark:text-violet-400 font-bold">
                 {highlightText}
               </span>
             )}
@@ -123,7 +123,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         >
           <button
             onClick={onPrimaryCtaClick}
-            className="px-6 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
+            className="px-6 py-3 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm shadow-lg shadow-violet-600/25 flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
           >
             <span>{primaryCtaText}</span>
             <ArrowRight className="w-4 h-4" />

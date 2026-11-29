@@ -41,13 +41,13 @@ export default {
         input: 'var(--input)',
         ring: 'var(--ring)',
         obsidian: {
-          DEFAULT: '#0B0F19', // Modern Midnight Slate Base (No pure black)
-          950: '#0F172A',     // Deepest surface tone (Tailwind Slate-900)
-          900: '#141D30',     // Primary card surface: Rich, modern midnight slate
-          850: '#1A253D',     // Elevated card / Sub-card surface
-          800: '#22304F',     // Active card / hovered surface
-          700: '#2E3F66',     // Elevated borders / pill surfaces
-          600: '#3D5280',     // Accent borders
+          DEFAULT: '#000000', // Pure Pitch Black Foundation
+          950: '#05030A',     // Obsidian aura base
+          900: '#070512',     // Primary card surface: Deep Obsidian-Violet
+          850: '#0E091E',     // Elevated card / Sub-card surface
+          800: '#150D2E',     // Active card / hovered surface
+          700: '#231548',     // Elevated borders / pill surfaces
+          600: '#341E66',     // Accent borders
         },
         light: {
           bg: '#FAFBFC',
@@ -71,30 +71,30 @@ export default {
           900: '#2E0854',
         },
         amber: {
-          50: '#FAF5FF',
-          100: '#F3E8FF',
-          200: '#E9D5FF',
-          300: '#D8B4FE',
-          400: '#C084FC',
-          500: '#A855F7',
-          600: '#9333EA',
-          700: '#7E22CE',
-          800: '#6B21A8',
-          900: '#581C87',
-          950: '#3B0764',
+          50: '#FFFBEB',
+          100: '#FEF3C7',
+          200: '#FDE68A',
+          300: '#FCD34D',
+          400: '#FBBF24',
+          500: '#F59E0B',
+          600: '#D97706',
+          700: '#B45309',
+          800: '#92400E',
+          900: '#78350F',
+          950: '#451A03',
         },
         orange: {
-          50: '#F5F3FF',
-          100: '#EDE9FE',
-          200: '#DDD6FE',
-          300: '#C4B5FD',
-          400: '#A78BFA',
-          500: '#8B5CF6',
-          600: '#7C3AED',
-          700: '#6D28D9',
-          800: '#5B21B6',
-          900: '#4C1D95',
-          950: '#2E1065',
+          50: '#FFF7ED',
+          100: '#FFEDD5',
+          200: '#FED7AA',
+          300: '#FDBA74',
+          400: '#FB923C',
+          500: '#F97316',
+          600: '#EA580C',
+          700: '#C2410C',
+          800: '#9A3412',
+          900: '#7C2D12',
+          950: '#431407',
         },
         flare: {
           DEFAULT: '#A855F7',

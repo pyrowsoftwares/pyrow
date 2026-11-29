@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Check, X, Shield, Sparkles, ArrowRight } from 'lucide-react';
-import { Badge } from './ui/badge';
+import { LuxurySectionHeading } from './ui/LuxurySectionHeading';
 
 export const ComparisonMatrix: React.FC = () => {
   const rows = [
@@ -46,24 +46,13 @@ export const ComparisonMatrix: React.FC = () => {
   return (
     <section id="comparison" className="relative py-16 sm:py-20 lg:py-24 bg-transparent transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 35, filter: 'blur(6px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-3xl mx-auto mb-12 sm:mb-14"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-xs font-mono text-violet-600 dark:text-purple-400 mb-3 font-semibold">
-            <Shield className="w-3.5 h-3.5" />
-            <span>Competitive Matrix</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-            Why High-Growth Companies Choose Pyrow
-          </h2>
-          <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-zinc-400">
-            Compare Pyrow's integrated engineering and growth approach against traditional vendor and hiring models.
-          </p>
-        </motion.div>
+        <LuxurySectionHeading
+          badge="Competitive Matrix"
+          title="Why High-Growth Companies Choose Pyrow"
+          subtitle="Compare Pyrow's integrated engineering and growth approach against traditional vendor and hiring models."
+          align="center"
+          className="mb-10 sm:mb-12"
+        />
 
         {/* Mobile Swipe Hint */}
         <div className="flex sm:hidden items-center justify-end gap-1.5 text-[11px] font-mono text-slate-400 dark:text-zinc-500 mb-2 px-2">
@@ -77,17 +66,17 @@ export const ComparisonMatrix: React.FC = () => {
           whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           viewport={{ once: false, amount: 0.1 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-x-auto scrollbar-none rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800/90 shadow-sm dark:shadow-none bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md -webkit-overflow-scrolling-touch"
+          className="overflow-x-auto scrollbar-none rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-none bg-white/95 dark:bg-[#070512]/90 backdrop-blur-xl -webkit-overflow-scrolling-touch"
         >
           <table className="w-full text-left border-collapse min-w-[580px] sm:min-w-0">
             <thead>
-              <tr className="border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#1A253D]">
+              <tr className="border-b border-slate-200/90 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.03]">
                 <th className="py-3.5 sm:py-5 px-4 sm:px-6 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white w-1/3">
                   Evaluation Dimension
                 </th>
-                <th className="py-3.5 sm:py-5 px-4 sm:px-6 text-xs sm:text-sm font-bold text-violet-600 dark:text-purple-400 bg-violet-500/10 dark:bg-violet-500/15 border-x-2 border-violet-500/40 w-1/3">
+                <th className="py-3.5 sm:py-5 px-4 sm:px-6 text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 dark:bg-violet-500/15 border-x-2 border-violet-500/40 w-1/3">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-violet-600" />
+                    <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                     <span>The Pyrow Model</span>
                   </div>
                 </th>
@@ -99,9 +88,9 @@ export const ComparisonMatrix: React.FC = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs sm:text-sm">
+            <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs sm:text-sm">
               {rows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-slate-50/60 dark:hover:bg-white/5 transition-colors">
+                <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition-colors">
                   <td className="py-3.5 sm:py-5 px-4 sm:px-6 font-semibold text-slate-900 dark:text-white">
                     {row.feature}
                   </td>

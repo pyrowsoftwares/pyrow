@@ -43,12 +43,12 @@ export const PageCtaBanner: React.FC<PageCtaBannerProps> = ({
 
         <div className="relative z-10 max-w-2xl mx-auto">
           {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-mono font-semibold text-violet-700 dark:text-violet-300 uppercase tracking-wider mb-6 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-200/60 dark:border-violet-800/30 mb-6 backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
             <span>{badge}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight leading-tight text-slate-900 dark:text-white">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight leading-tight text-slate-900 dark:text-white">
             {title}
           </h2>
 

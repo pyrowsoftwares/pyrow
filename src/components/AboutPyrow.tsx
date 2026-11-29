@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { leadershipTeam, pyrowPillars, clientTestimonials } from '../data/companyData';
 import { MagneticButton } from './ui/MagneticButton';
+import { LuxurySectionHeading } from './ui/LuxurySectionHeading';
 import { soundFX } from './ui/sound-effects';
 
 interface AboutPyrowProps {
@@ -25,16 +26,12 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
         {/* Story Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16 sm:mb-20">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-mono text-violet-600 dark:text-purple-400 mb-3 font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Our Story & Mission</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-              Combining World-Class Engineering with{' '}
-              <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 bg-clip-text text-transparent">
-                High-Converting Marketing.
-              </span>
-            </h2>
+            <LuxurySectionHeading
+              badge="Our Story & Mission"
+              title="Combining World-Class Engineering with High-Converting Marketing."
+              align="left"
+              className="mb-6"
+            />
             <div className="mt-6 space-y-4 text-base sm:text-lg text-slate-600 dark:text-zinc-300 leading-relaxed">
               <p>
                 Most businesses struggle because their agencies are divided. Software companies write code without caring about sales or lead funnels. Marketing agencies run ads on slow, clunky websites that lose visitors before they can buy.
@@ -66,7 +63,7 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
 
           {/* Philosophy Card */}
           <div className="lg:col-span-5">
-            <div className="p-8 rounded-3xl bg-slate-900 text-white shadow-2xl relative border border-slate-800">
+            <div className="p-8 rounded-3xl bg-[#070512] text-white shadow-2xl relative border border-white/[0.08]">
               <div className="text-xs font-mono text-purple-400 uppercase tracking-widest mb-3 font-semibold">
                 // THE PYROW STANDARD
               </div>
@@ -78,11 +75,11 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
               </p>
 
               <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-2 gap-4">
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-white/5">
+                <div className="p-3.5 rounded-xl bg-[#05030A] border border-white/5">
                   <div className="text-2xl font-bold font-mono text-white">&lt; 0.6s</div>
                   <div className="text-[11px] text-zinc-400 mt-0.5">Average P95 Latency</div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-white/5">
+                <div className="p-3.5 rounded-xl bg-[#05030A] border border-white/5">
                   <div className="text-2xl font-bold font-mono text-purple-400">99.98%</div>
                   <div className="text-[11px] text-zinc-400 mt-0.5">Availability Uptime</div>
                 </div>
@@ -93,24 +90,19 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
 
         {/* The Pyrow Standard (3 Pillars) */}
         <div id="standard" className="mb-16 sm:mb-20">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-xs font-mono text-purple-600 dark:text-purple-400 mb-3 font-semibold">
-              <Award className="w-3.5 h-3.5" />
-              <span>Strict Engineering Doctrine</span>
-            </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-display">
-              The Pyrow Standard
-            </h3>
-            <p className="mt-3 text-sm text-slate-600 dark:text-zinc-400">
-              Three non-negotiable principles that dictate every line of code and every ad dollar deployed.
-            </p>
-          </div>
+          <LuxurySectionHeading
+            badge="Strict Engineering Doctrine"
+            title="The Pyrow Standard"
+            subtitle="Three non-negotiable principles that dictate every line of code and every ad dollar deployed."
+            align="center"
+            className="mb-10 sm:mb-12"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {pyrowPillars.map((pillar) => (
               <div
                 key={pillar.number}
-                className="p-7 rounded-3xl bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 hover:border-violet-500/40 dark:hover:border-violet-500/50 transition-all duration-300 relative group shadow-sm hover:shadow-md dark:shadow-none"
+                className="p-7 rounded-3xl bg-white/95 dark:bg-[#070512]/90 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/50 transition-all duration-300 relative group shadow-sm hover:shadow-md dark:shadow-none"
               >
                 <div className="text-3xl font-black font-mono bg-gradient-to-r from-violet-600 to-purple-400 bg-clip-text text-transparent mb-4">
                   {pillar.number}
@@ -150,7 +142,7 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
             {leadershipTeam.map((leader, idx) => (
               <div
                 key={leader.name}
-                className={`p-6 sm:p-7 rounded-3xl bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md border transition-all duration-300 hover:scale-[1.01] shadow-sm dark:shadow-none ${
+                className={`p-6 sm:p-7 rounded-3xl bg-white/95 dark:bg-[#070512]/90 backdrop-blur-xl border transition-all duration-300 hover:scale-[1.01] shadow-sm dark:shadow-none ${
                   idx === 0
                     ? 'border-violet-500/60 dark:border-violet-500/80 hover:border-violet-500'
                     : 'border-cyber-blue/60 dark:border-cyber-blue/80 hover:border-cyber-blue'
@@ -256,7 +248,7 @@ export const AboutPyrow: React.FC<AboutPyrowProps> = ({ onOpenStrategyCall }) =>
             {clientTestimonials.map((t, idx) => (
               <div
                 key={idx}
-                className="p-6 rounded-3xl bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 flex flex-col justify-between shadow-sm dark:shadow-none"
+                className="p-6 rounded-3xl bg-white/95 dark:bg-[#070512]/90 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.08] flex flex-col justify-between shadow-sm dark:shadow-none"
               >
                 <div>
                   <div className="flex items-center gap-1 text-purple-500 mb-3">

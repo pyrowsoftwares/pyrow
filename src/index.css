@@ -56,7 +56,12 @@
     letter-spacing: -0.011em;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Inter Tight', 'Inter', sans-serif;
     letter-spacing: -0.025em;
   }
@@ -71,11 +76,19 @@
     color: #FFFFFF !important;
   }
 
-  a, button, [role="button"], input, select, textarea {
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
     touch-action: manipulation;
   }
 
-  button, [type="submit"], [type="button"], [role="button"] {
+  button,
+  [type="submit"],
+  [type="button"],
+  [role="button"] {
     -webkit-user-drag: none;
     -khtml-user-drag: none;
     -moz-user-drag: none;
@@ -85,40 +98,44 @@
     -webkit-user-select: none;
   }
 
-  button *, [type="submit"] *, [role="button"] * {
+  button *,
+  [type="submit"] *,
+  [role="button"] * {
     -webkit-user-drag: none;
     user-drag: none;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  /* Default light theme: Rich, luminous multi-stop portal gradient matching violet identity */
+  /* Light theme: Pure luminous white foundation with rich multi-stop portal gradient */
   html:not(.dark) body {
+    background-color: #FFFFFF;
     background: linear-gradient(180deg, 
-      #FAF8FF 0%, 
-      #F5F3FF 12%, 
-      #F8FAFC 28%, 
-      #F3E8FF 44%, 
+      #FFFFFF 0%, 
+      #FAF8FF 12%, 
+      #F5F3FF 28%, 
+      #F8FAFC 44%, 
       #FAF5FF 60%, 
-      #F8FAFC 75%, 
-      #F5F3FF 88%, 
-      #FAF8FF 100%
+      #F5F3FF 78%, 
+      #FAF8FF 90%, 
+      #FFFFFF 100%
     );
     color: #0F172A;
     min-height: 100vh;
   }
 
-  /* Dark mode: Rich, elegant obsidian-violet portal gradient */
+  /* Dark mode: Pure deep black foundation (#000000) with rich multi-stop electric obsidian-violet gradient */
   html.dark body {
+    background-color: #000000;
     background: linear-gradient(180deg, 
-      #0B0816 0%, 
-      #0E0C22 12%, 
-      #120E2E 28%, 
-      #160F35 44%, 
-      #110D27 60%, 
-      #0C0A1A 75%, 
-      #0E0C20 88%, 
-      #0B0816 100%
+      #000000 0%, 
+      #080514 12%, 
+      #0F0A26 28%, 
+      #150D35 44%, 
+      #11092B 60%, 
+      #0A0618 78%, 
+      #05030C 90%, 
+      #000000 100%
     );
     color: #F8FAFC;
     min-height: 100vh;
@@ -137,16 +154,20 @@
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
     background: #CBD5E1;
     border-radius: 9999px;
   }
+
   .dark ::-webkit-scrollbar-thumb {
     background: #1D263B;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: #7C3AED;
   }
@@ -196,10 +217,12 @@
 }
 
 @layer utilities {
+
   .text-glow-ember,
   .text-glow-violet {
     text-shadow: 0 0 20px rgba(124, 58, 237, 0.55);
   }
+
   .text-glow-cyan {
     text-shadow: 0 0 20px rgba(168, 85, 247, 0.55);
   }
@@ -207,12 +230,13 @@
   /* Adaptive Grid Pattern */
   .bg-grid-pattern {
     background-size: 40px 40px;
-    background-image: 
+    background-image:
       linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   }
+
   .dark .bg-grid-pattern {
-    background-image: 
+    background-image:
       linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   }
@@ -221,6 +245,7 @@
     background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
     background-size: 24px 24px;
   }
+
   .dark .bg-dots-pattern {
     background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   }
@@ -247,8 +272,13 @@
 
 /* Shimmer animation */
 @keyframes sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(200%);
+  }
 }
 
 .animate-sweep {
@@ -261,6 +291,7 @@
     opacity: 0;
     transform: translateY(24px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -277,22 +308,27 @@
     cursor: default;
   }
 }
+
 /* ========================================================= */
 /* PYROW EXECUTIVE PRINT ENGINE (A4 SINGLE-PAGE DISPATCH)    */
 /* ========================================================= */
 @media print {
+
   /* Never print particle animations or background canvases */
   canvas,
   .pointer-events-none,
   .fixed.inset-0 {
     display: none !important;
   }
+
   @page {
     size: A4 portrait;
     margin: 8mm 12mm 8mm 12mm;
   }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     color-adjust: exact !important;
@@ -304,7 +340,7 @@
   html,
   body,
   #root,
-  #root > div,
+  #root>div,
   main {
     background: #ffffff !important;
     background-color: #ffffff !important;
@@ -561,7 +597,7 @@ html:not(.dark) .admin-portal .fixed.inset-0.bg-black\/85 {
   background-color: rgba(15, 23, 42, 0.5) !important;
 }
 
-html:not(.dark) .admin-portal .fixed.inset-0 > div[class*="rounded-"] {
+html:not(.dark) .admin-portal .fixed.inset-0>div[class*="rounded-"] {
   background-color: #FFFFFF !important;
   border-color: #E2E8F0 !important;
   color: #0F172A !important;
@@ -700,6 +736,7 @@ div:where(.swal2-popup).pyrow-sweetalert-modal .swal2-html-container {
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4) !important;
 }
+
 .pyrow-swal-confirm:hover {
   filter: brightness(1.15) !important;
   transform: translateY(-1px) !important;
@@ -710,6 +747,7 @@ div:where(.swal2-popup).pyrow-sweetalert-modal .swal2-html-container {
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4) !important;
 }
+
 .pyrow-swal-confirm-danger:hover {
   filter: brightness(1.15) !important;
   transform: translateY(-1px) !important;
@@ -720,6 +758,7 @@ div:where(.swal2-popup).pyrow-sweetalert-modal .swal2-html-container {
   color: #d4d4d8 !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
+
 .pyrow-swal-cancel:hover {
   background: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;

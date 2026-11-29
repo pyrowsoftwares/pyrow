@@ -101,11 +101,11 @@ export const TeamPage: React.FC<TeamPageProps> = ({ onOpenStrategyCall }) => {
 
       {/* Culture Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
-        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-obsidian-900/80 border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm">
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
             Our Culture
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-2">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white mt-2">
             No Bureaucracy. Just High-Velocity Delivery.
           </h2>
           <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed max-w-2xl mx-auto">

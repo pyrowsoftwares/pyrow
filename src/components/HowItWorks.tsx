@@ -13,6 +13,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { MagneticButton } from './ui/MagneticButton';
+import { LuxurySectionHeading } from './ui/LuxurySectionHeading';
 import { soundFX } from './ui/sound-effects';
 
 interface HowItWorksProps {
@@ -91,21 +92,13 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({
     <section id="how-it-works" className="relative py-16 sm:py-20 lg:py-24 bg-transparent transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-mono text-violet-600 dark:text-purple-400 mb-3 font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Simple 4-Step Process</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-            How We Work With You.{' '}
-            <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-500 bg-clip-text text-transparent">
-              Simple, Fast & Transparent.
-            </span>
-          </h2>
-          <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-zinc-400 leading-relaxed">
-            No endless meetings, no technical confusion, and no surprise costs. Just clear milestones and weekly progress you can see and test.
-          </p>
-        </div>
+        <LuxurySectionHeading
+          badge="Simple 4-Step Process"
+          title="How We Work With You. Simple, Fast & Transparent."
+          subtitle="No endless meetings, no technical confusion, and no surprise costs. Just clear milestones and weekly progress you can see and test."
+          align="center"
+          className="mb-12 sm:mb-16"
+        />
 
         {/* Step Navigation Track */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
@@ -119,30 +112,34 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({
                   setActiveStep(idx);
                 }}
                 onMouseEnter={() => soundFX.playHover()}
-                className={`p-4 sm:p-5 rounded-2xl cursor-pointer border transition-all duration-300 relative ${isActive
-                    ? 'bg-white dark:bg-[#1A253D] border-violet-500 shadow-md dark:shadow-none scale-[1.02]'
-                    : 'bg-white/95 dark:bg-[#141D30]/95 border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700'
-                  }`}
+                className={`p-4 sm:p-5 rounded-2xl cursor-pointer border transition-all duration-300 relative ${
+                  isActive
+                    ? 'bg-white dark:bg-[#0E091E] border-violet-500 shadow-md dark:shadow-none scale-[1.02]'
+                    : 'bg-white/95 dark:bg-[#070512]/90 border-slate-200/90 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
+                }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span
-                    className={`text-xl sm:text-2xl font-black font-mono ${isActive ? 'text-violet-600' : 'text-slate-300 dark:text-zinc-600'
-                      }`}
+                    className={`text-xl sm:text-2xl font-black font-mono ${
+                      isActive ? 'text-violet-600' : 'text-slate-300 dark:text-zinc-600'
+                    }`}
                   >
                     {s.number}
                   </span>
                   <span
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${isActive
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
+                      isActive
                         ? 'bg-violet-500/15 text-violet-600 dark:text-purple-400 border border-violet-500/30'
                         : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-zinc-500'
-                      }`}
+                    }`}
                   >
                     {s.timeline}
                   </span>
                 </div>
                 <h3
-                  className={`text-xs sm:text-sm font-bold font-display line-clamp-2 ${isActive ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-zinc-400'
-                    }`}
+                  className={`text-xs sm:text-sm font-bold font-display line-clamp-2 ${
+                    isActive ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-zinc-400'
+                  }`}
                 >
                   {s.title}
                 </h3>
@@ -152,7 +149,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({
         </div>
 
         {/* Active Step Detailed Card */}
-        <div className="rounded-2xl sm:rounded-3xl p-5 sm:p-9 bg-white/95 dark:bg-[#141D30]/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm dark:shadow-none">
+        <div className="rounded-2xl sm:rounded-3xl p-5 sm:p-9 bg-white/95 dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Step Summary (lg:col-span-7) */}
             <div className="lg:col-span-7 space-y-6">

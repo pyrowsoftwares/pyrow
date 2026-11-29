@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { soundFX } from '../components/ui/sound-effects';
+import { updatePageSEO } from '../lib/seo';
 
 interface RouterContextType {
   currentPath: string;
@@ -37,9 +38,10 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // When path changes, immediately reset scroll to top without fighting user wheel events
+  // When path changes, reset scroll to top and synchronize SEO document metadata
   useEffect(() => {
     window.scrollTo(0, 0);
+    updatePageSEO(currentPath);
   }, [currentPath]);
 
   const navigate = (path: string, scrollToId?: string) => {

@@ -91,7 +91,7 @@ export const CaseStudiesPage: React.FC<CaseStudiesPageProps> = ({ onOpenStrategy
               className="p-6 rounded-[28px] bg-white dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.25)] hover:border-violet-500/40 transition-all relative overflow-hidden group"
             >
               <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/20 to-transparent pointer-events-none" />
-              <div className="text-3xl sm:text-4xl font-black font-display font-mono bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-300 dark:via-purple-200 dark:to-indigo-300 bg-clip-text text-transparent">
+              <div className="text-3xl sm:text-4xl font-bold font-display font-mono text-violet-600 dark:text-violet-400">
                 {m.value}
               </div>
               <div className="mt-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200">

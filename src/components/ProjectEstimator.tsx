@@ -183,13 +183,13 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="text-center max-w-3xl mx-auto mb-8 sm:mb-9"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-mono text-violet-600 dark:text-purple-400 mb-2.5 font-semibold">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-200/60 dark:border-violet-800/30 mb-2.5">
             <Zap className="w-3.5 h-3.5" />
             <span>Project Consultation & Scope</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold font-display text-slate-900 dark:text-white tracking-tight">
             Tell Us About Your Project.{' '}
-            <span className="font-extrabold tracking-tight bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-500 bg-clip-text text-transparent">
+            <span className="text-violet-600 dark:text-violet-400 font-bold">
               Get Your Dedicated Roadmap.
             </span>
           </h2>
@@ -484,7 +484,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
             </div>
 
             {/* Trust Assurances */}
-            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#141D30]/80 border border-slate-200/90 dark:border-slate-800 space-y-2 text-[11px] text-slate-500 dark:text-zinc-400">
+            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#070512]/90 border border-slate-200/90 dark:border-white/[0.08] space-y-2 text-[11px] text-slate-500 dark:text-zinc-400">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>100% Intellectual Property ownership signed on Day 1</span>

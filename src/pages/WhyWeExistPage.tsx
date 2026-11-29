@@ -52,7 +52,7 @@ export const WhyWeExistPage: React.FC<WhyWeExistPageProps> = ({ onOpenStrategyCa
           <span className="text-xs font-mono font-bold text-rose-500 uppercase tracking-wider">
             The Status Quo
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-2">
+          <h2 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white mt-2">
             The Bottlenecks Holding High-Growth Businesses Back
           </h2>
         </div>
@@ -66,7 +66,7 @@ export const WhyWeExistPage: React.FC<WhyWeExistPageProps> = ({ onOpenStrategyCa
               viewport={{ once: false, amount: 0.15 }}
               transition={{ duration: 0.8, delay: (idx % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-              className="p-8 rounded-3xl bg-white dark:bg-obsidian-900/60 border border-slate-200/80 dark:border-white/10 shadow-sm"
+              className="p-8 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm"
             >
               <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 w-fit mb-6">
                 {item.icon}
@@ -89,7 +89,7 @@ export const WhyWeExistPage: React.FC<WhyWeExistPageProps> = ({ onOpenStrategyCa
             <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-wider">
               The Pyrow Standard
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-2">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white mt-2">
               How We Solve It Once and for All
             </h2>
           </div>

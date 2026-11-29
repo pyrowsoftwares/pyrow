@@ -70,68 +70,50 @@ export const Hero: React.FC<HeroProps> = ({ onOpenStrategyCall }) => {
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 flex flex-col items-center">
         {/* Eyebrow Announcement Chip (Scroll-Triggered Cinematic Entrance) */}
         <motion.div
-          initial={{ opacity: 0, y: 25, filter: 'blur(6px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] text-xs text-slate-700 dark:text-zinc-300 shadow-[0_0_25px_-5px_rgba(124,58,237,0.25)] mb-6 backdrop-blur-2xl transition-all max-w-[92vw] sm:max-w-none text-center"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-700 dark:text-zinc-300 mb-6 backdrop-blur-md transition-all max-w-[92vw] sm:max-w-none text-center"
         >
-          <span className="relative flex h-2 w-2 flex-shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="text-slate-800 dark:text-zinc-200 font-medium text-[11px] sm:text-xs">
+            <span className="hidden sm:inline">Enterprise Software & Digital Engineering • </span>
+            <span className="text-violet-600 dark:text-violet-400 font-medium">Bespoke Systems & Growth</span>
           </span>
-          <span className="text-slate-800 dark:text-zinc-200 font-medium text-[11px] sm:text-xs tracking-wide">
-            <span className="hidden sm:inline">Enterprise Digital Engineering Powerhouse • </span>
-            <span className="text-violet-600 dark:text-violet-400 font-semibold font-mono">Bespoke Software • AI • Growth</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 border-l border-slate-300 dark:border-white/10 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+          <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 border-l border-slate-300 dark:border-white/10 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> 100% Code Ownership
           </span>
         </motion.div>
 
-        {/* Primary Headline with 3D Interactive Perspective Tilt & Scroll-Triggered Reveal */}
+        {/* Primary Headline with Clean Typographic Hierarchy */}
         <motion.h1
-          style={{
-            transform: `perspective(1000px) rotateX(${-mousePos.y * 5}deg) rotateY(${mousePos.x * 5}deg)`,
-            transition: 'transform 0.15s ease-out',
-          }}
-          initial={{ opacity: 0, y: 38, filter: 'blur(8px)', scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-display tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-tight sm:leading-[1.12] text-center transition-colors select-none"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-tight sm:leading-[1.12] text-center transition-colors"
         >
-          <span>
-            We Build Software Products{' '}
-            <br className="hidden sm:inline" />
-            and Grow Them with{' '}
-            <span className="font-extrabold tracking-tight bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-300 dark:via-purple-200 dark:to-indigo-300 bg-clip-text text-transparent">
-              Digital Marketing
-            </span>
-          </span>
+          We build software products and grow them with digital marketing
         </motion.h1>
 
         {/* Subtitle */}
         <motion.p
-          initial={{ opacity: 0, y: 28, filter: 'blur(6px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="mt-6 text-base sm:text-xl md:text-2xl text-slate-600 dark:text-zinc-300 max-w-3xl mx-auto leading-relaxed text-center font-normal transition-colors"
         >
-          From raw idea to launch to customers, all under one roof
+          From architecture to production launch and customer acquisition, all under one roof
         </motion.p>
 
-        {/* Action Buttons with 3D Perspective Tilt & Scroll Reveal */}
+        {/* Action Buttons */}
         <motion.div
-          style={{
-            transform: `perspective(1000px) rotateX(${-mousePos.y * 4}deg) rotateY(${mousePos.x * 4}deg)`,
-            transition: 'transform 0.15s ease-out',
-          }}
-          initial={{ opacity: 0, y: 28, scale: 0.95 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.75, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="w-full mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto"
         >
           <MagneticButton
@@ -139,7 +121,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenStrategyCall }) => {
             size="lg"
             onClick={onOpenStrategyCall}
             icon={<Sparkles className="w-5 h-5 text-violet-200" />}
-            className="w-full sm:w-auto justify-center shadow-lg shadow-violet-600/30 border border-violet-400/30"
+            className="w-full sm:w-auto justify-center shadow-md shadow-violet-600/20"
           >
             Claim Architecture Strategy Call
           </MagneticButton>
@@ -148,11 +130,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenStrategyCall }) => {
             variant="secondary"
             size="lg"
             onClick={() => {
-              soundFX.playClick();
               navigate('/products');
             }}
             icon={<ArrowRight className="w-4 h-4 text-slate-600 dark:text-zinc-400 group-hover:translate-x-1 transition-transform" />}
-            className="w-full sm:w-auto justify-center backdrop-blur-xl border border-white/[0.08]"
+            className="w-full sm:w-auto justify-center backdrop-blur-xl border border-slate-200 dark:border-white/[0.08]"
           >
             Explore Software Products
           </MagneticButton>

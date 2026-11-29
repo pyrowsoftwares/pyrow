@@ -282,7 +282,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                     </span>
                   </div>
 
-                  <h3 className="text-2xl font-black font-display text-slate-900 dark:text-white mb-3 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                  <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white mb-3 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
                     {prod.name}
                   </h3>
 

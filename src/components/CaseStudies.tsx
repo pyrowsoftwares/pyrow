@@ -158,7 +158,7 @@ export const CaseStudies: React.FC<{
           title={
             <span>
               Production Track Record.{' '}
-              <span className="font-extrabold tracking-tight bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400 bg-clip-text text-transparent">
+              <span className="text-violet-600 dark:text-violet-400 font-bold">
                 Tested In Real Operations.
               </span>
             </span>

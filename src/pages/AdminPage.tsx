@@ -1411,7 +1411,8 @@ export const AdminPage: React.FC = () => {
     return typeof window !== 'undefined' ? localStorage.getItem('pyrow_meta_phone_id') || '' : '';
   });
   const [metaAccessToken, setMetaAccessToken] = useState<string>(() => {
-    return typeof window !== 'undefined' ? localStorage.getItem('pyrow_meta_token') || '' : '';
+    if (typeof window === 'undefined') return '';
+    return sessionStorage.getItem('pyrow_meta_token') || localStorage.getItem('pyrow_meta_token') || '';
   });
   const [showMetaSettings, setShowMetaSettings] = useState(false);
 
@@ -1552,7 +1553,7 @@ export const AdminPage: React.FC = () => {
           localStorage.setItem('pyrow_legacy_email_logs_purged_v3', 'true');
           setEmailLogs([]);
         }
-      } catch {}
+      } catch { }
     }
   }, []);
 
@@ -1629,21 +1630,8 @@ export const AdminPage: React.FC = () => {
         soundFX.playChime();
         fetchAllData();
       } else {
-        // Fallback for offline demo credential check
-        if (
-          loginEmail.trim().toLowerCase() === 'support@pyrow.in' &&
-          (loginPassword === 'PyrowSoftware@12345' || loginPassword === 'pyrow2026' || loginPassword === 'admin')
-        ) {
-          setSession({
-            user: { email: 'support@pyrow.in', id: 'pyrow-superadmin-001' },
-            access_token: 'mock-session-token',
-          });
-          soundFX.playChime();
-          fetchAllData();
-        } else {
-          setLoginError(error?.message || 'Invalid admin credentials');
-          soundFX.playClick(300);
-        }
+        setLoginError(error?.message || 'Invalid admin credentials');
+        soundFX.playClick(300);
       }
     } catch (err: any) {
       setLoginError(err?.message || 'Login failed. Please check network.');
@@ -2134,6 +2122,7 @@ export const AdminPage: React.FC = () => {
       client_phone: inv.client_phone || '',
       client_company: inv.client_company || '',
       client_gstin: inv.client_gstin || '',
+      status: inv.status || 'pending',
       due_date: inv.due_date || new Date().toISOString().slice(0, 10),
       items: (inv.items && inv.items.length > 0)
         ? inv.items
@@ -2158,6 +2147,47 @@ export const AdminPage: React.FC = () => {
     } else {
       setInvoices(invoices.filter((i) => i.id !== id));
       soundFX.playChime();
+    }
+  };
+
+  // Update Invoice Payment Status (Quick toggle / mark payment done)
+  const handleUpdateInvoiceStatus = async (
+    invoice: InvoiceRecord,
+    newStatus: 'paid' | 'pending' | 'overdue' | 'cancelled'
+  ) => {
+    if (!invoice.id) return;
+
+    if (newStatus === 'paid') {
+      const confirmed = await confirmAction({
+        title: 'Mark Payment as Received?',
+        text: `Record payment received for Tax Invoice #${invoice.invoice_number} (₹${Number(invoice.total_amount).toLocaleString('en-IN')}) from ${invoice.client_name}? Status will update to PAID.`,
+        confirmButtonText: 'Yes, Payment Done',
+        danger: false,
+      });
+      if (!confirmed) return;
+    }
+
+    soundFX.playClick();
+    const { error } = await supabase
+      .from('invoices')
+      .update({ status: newStatus })
+      .eq('id', invoice.id);
+
+    if (error) {
+      showAlert({ title: 'Error Updating Status', text: error.message, icon: 'error' });
+    } else {
+      soundFX.playChime();
+      setInvoices((prev) =>
+        prev.map((i) => (i.id === invoice.id ? { ...i, status: newStatus } : i))
+      );
+      if (activeInvoicePreview?.id === invoice.id) {
+        setActiveInvoicePreview((prev) => (prev ? { ...prev, status: newStatus } : null));
+      }
+      showAlert({
+        title: newStatus === 'paid' ? 'Payment Recorded!' : 'Status Updated',
+        text: `Tax Invoice #${invoice.invoice_number} is now marked as ${newStatus === 'paid' ? 'PAID (Payment Done)' : newStatus.toUpperCase()}.`,
+        icon: 'success',
+      });
     }
   };
 
@@ -2229,7 +2259,7 @@ export const AdminPage: React.FC = () => {
     soundFX.playChime();
     setSuccessMessage('Sent email record permanently deleted from cloud & local audit ledger.');
     setTimeout(() => setSuccessMessage(''), 3000);
-    deleteEmailLog(id).catch(() => {});
+    deleteEmailLog(id).catch(() => { });
   };
 
   const handleClearAllEmailLogs = async () => {
@@ -2245,7 +2275,7 @@ export const AdminPage: React.FC = () => {
     soundFX.playChime();
     setSuccessMessage('Email audit ledger permanently cleared across cloud & local storage.');
     setTimeout(() => setSuccessMessage(''), 4000);
-    clearAllEmailLogs().catch(() => {});
+    clearAllEmailLogs().catch(() => { });
   };
 
   // --- HOSTINGER CLOUD EMAIL ACTIONS ---
@@ -2922,36 +2952,16 @@ export const AdminPage: React.FC = () => {
         <header className="admin-main-header sticky top-0 z-30 bg-white/95 dark:bg-[#070512]/90 backdrop-blur-2xl border-b border-slate-200 dark:border-white/[0.08] px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shadow-sm dark:shadow-lg dark:shadow-black/40">
           <div>
             <h1 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              {activeTab === 'dashboard' && (
-                <>Executive Operations <span className="font-bold text-violet-400">Intelligence</span></>
-              )}
-              {activeTab === 'enquiries' && (
-                <>Customer Pipeline & <span className="font-bold text-violet-400">Inquiries</span></>
-              )}
-              {activeTab === 'quotations' && (
-                <>Software Quotation <span className="font-bold text-violet-400">Studio</span></>
-              )}
-              {activeTab === 'billing' && (
-                <>Billing & Invoicing <span className="font-bold text-emerald-400">Ledger</span></>
-              )}
-              {activeTab === 'whatsapp' && (
-                <>Meta WhatsApp Cloud <span className="font-bold text-emerald-400">Automations</span></>
-              )}
-              {activeTab === 'traffic' && (
-                <>Visitor Geolocation & <span className="font-bold text-cyan-400">Analytics</span></>
-              )}
-              {activeTab === 'database' && (
-                <>PostgreSQL Database & <span className="font-bold text-violet-400">SQL Health</span></>
-              )}
-              {activeTab === 'messages' && (
-                <>Direct Communication <span className="font-bold text-indigo-400">Inbox</span></>
-              )}
-              {activeTab === 'emails' && (
-                <>Sent Email <span className="font-bold text-violet-400">Audit Ledger</span></>
-              )}
-              {activeTab === 'settings' && (
-                <>System Environment & <span className="font-bold text-zinc-400">Security</span></>
-              )}
+              {activeTab === 'dashboard' && 'Executive Operations Intelligence'}
+              {activeTab === 'enquiries' && 'Customer Pipeline & Inquiries'}
+              {activeTab === 'quotations' && 'Software Quotation Studio'}
+              {activeTab === 'billing' && 'Billing & Invoicing Ledger'}
+              {activeTab === 'whatsapp' && 'Meta WhatsApp Cloud Automations'}
+              {activeTab === 'traffic' && 'Visitor Geolocation & Analytics'}
+              {activeTab === 'database' && 'PostgreSQL Database & SQL Health'}
+              {activeTab === 'messages' && 'Direct Communication Inbox'}
+              {activeTab === 'emails' && 'Sent Email Audit Ledger'}
+              {activeTab === 'settings' && 'System Environment & Security'}
             </h1>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono flex items-center gap-2 mt-0.5">
               <span>Pyrow Technologies Enterprise</span>
@@ -3023,6 +3033,15 @@ export const AdminPage: React.FC = () => {
               <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin text-violet-400' : ''}`} />
               <span className="hidden sm:inline">Sync Live Data</span>
             </button>
+
+            <button
+              onClick={() => handleSecureLogout()}
+              className="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/[0.04] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 border border-slate-200 dark:border-white/[0.08] hover:border-rose-500/30 text-slate-700 dark:text-zinc-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors shadow-sm"
+              title="Sign out of Admin Session"
+            >
+              <LogOut className="w-3.5 h-3.5 text-rose-500" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </header>
 
@@ -3034,56 +3053,52 @@ export const AdminPage: React.FC = () => {
             <div className="space-y-6 sm:space-y-8">
               {/* Financial & Operational KPI Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="p-5 sm:p-6 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 transition-all duration-300 relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono text-slate-500 dark:text-zinc-400 uppercase tracking-widest font-bold">Client Pipeline</span>
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Client Pipeline</span>
                     <Inbox className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   </div>
-                  <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white tracking-tight">{enquiries.length}</div>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white tracking-tight tabular-nums">{enquiries.length}</div>
                   <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
                     <span>Active high-intent leads</span>
                   </div>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-emerald-200 dark:border-emerald-500/20 hover:border-emerald-500/40 transition-all duration-300 relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300 uppercase tracking-widest font-bold">Collections Made</span>
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-emerald-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Collections Made</span>
                     <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <div className="text-3xl sm:text-4xl font-black font-display text-emerald-600 dark:text-emerald-400 tracking-tight">
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums">
                     ₹{totalCollected.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-emerald-600/70 dark:text-emerald-300/70 font-mono mt-1.5 flex items-center gap-1.5">
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>GST Invoiced & Collected</span>
                   </div>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-cyan-200 dark:border-cyan-500/20 hover:border-cyan-500/40 transition-all duration-300 relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono text-cyan-700 dark:text-cyan-300 uppercase tracking-widest font-bold">Live Pageviews</span>
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-cyan-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Live Pageviews</span>
                     <BarChart3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <div className="text-3xl sm:text-4xl font-black font-display text-cyan-600 dark:text-cyan-400 tracking-tight">{totalViews}</div>
-                  <div className="text-[11px] text-cyan-600/70 dark:text-cyan-300/70 font-mono mt-1.5 flex items-center gap-1.5">
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-cyan-600 dark:text-cyan-400 tracking-tight tabular-nums">{totalViews}</div>
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
                     <span>Global geolocation verified</span>
                   </div>
                 </div>
 
-                <div className="p-5 sm:p-6 rounded-2xl sm:rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-fuchsia-200 dark:border-fuchsia-500/20 hover:border-fuchsia-500/40 transition-all duration-300 relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/40 to-transparent" />
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono text-fuchsia-700 dark:text-fuchsia-300 uppercase tracking-widest font-bold">WhatsApp Engine</span>
-                    <MessageSquare className="w-4 h-4 text-fuchsia-600 dark:text-fuchsia-400" />
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">WhatsApp Engine</span>
+                    <MessageSquare className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   </div>
-                  <div className="text-3xl sm:text-4xl font-black font-display text-fuchsia-600 dark:text-fuchsia-400 tracking-tight">99.4%</div>
-                  <div className="text-[11px] text-fuchsia-600/70 dark:text-fuchsia-300/70 font-mono mt-1.5 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-500" />
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-violet-600 dark:text-violet-400 tracking-tight tabular-nums">99.4%</div>
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Meta Cloud Delivery SLA</span>
                   </div>
                 </div>
@@ -3338,7 +3353,8 @@ export const AdminPage: React.FC = () => {
                               value={metaAccessToken}
                               onChange={(e) => {
                                 setMetaAccessToken(e.target.value);
-                                localStorage.setItem('pyrow_meta_token', e.target.value);
+                                sessionStorage.setItem('pyrow_meta_token', e.target.value);
+                                localStorage.removeItem('pyrow_meta_token');
                               }}
                               placeholder="EAAB..."
                               className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono shadow-xs"
@@ -3422,48 +3438,43 @@ export const AdminPage: React.FC = () => {
           {/* -------------------------------------------------------- */}
           {activeTab === 'billing' && (
             <div className="space-y-8">
-              {/* Billing Financial Counters (MotionSites Aesthetic) */}
+              {/* Billing Financial Counters */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
-                  <span className="text-xs font-mono text-slate-500 dark:text-zinc-400 uppercase tracking-widest font-bold">Total Invoiced</span>
-                  <div className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1.5 tracking-tight">
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+                  <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Total Invoiced</span>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white mt-1.5 tracking-tight tabular-nums">
                     ₹{totalInvoiced.toLocaleString('en-IN')}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-zinc-500 font-mono mt-1">{invoices.length} total tax invoices</div>
                 </div>
 
-                <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-emerald-200 dark:border-emerald-500/20 hover:border-emerald-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-                  <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300 uppercase tracking-widest font-bold">Collected Revenue</span>
-                  <div className="text-2xl sm:text-3xl font-black font-display text-emerald-600 dark:text-emerald-400 mt-1.5 tracking-tight">
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-emerald-500/30 transition-colors shadow-sm">
+                  <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Collected Revenue</span>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400 mt-1.5 tracking-tight tabular-nums">
                     ₹{totalCollected.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-emerald-600/70 dark:text-emerald-300/70 font-mono mt-1">Realized bank funds</div>
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1">Realized bank funds</div>
                 </div>
 
-                <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-amber-200 dark:border-amber-500/20 hover:border-amber-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-                  <span className="text-xs font-mono text-amber-700 dark:text-amber-300 uppercase tracking-widest font-bold">Pending Receivables</span>
-                  <div className="text-2xl sm:text-3xl font-black font-display text-amber-600 dark:text-amber-400 mt-1.5 tracking-tight">
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-amber-500/30 transition-colors shadow-sm">
+                  <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Pending Receivables</span>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-amber-600 dark:text-amber-400 mt-1.5 tracking-tight tabular-nums">
                     ₹{totalPending.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-amber-600/70 dark:text-amber-300/70 font-mono mt-1">Awaiting milestone clearance</div>
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1">Awaiting milestone clearance</div>
                 </div>
 
-                <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-violet-200 dark:border-violet-500/20 hover:border-violet-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                  <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/40 to-transparent" />
-                  <span className="text-xs font-mono text-violet-700 dark:text-violet-300 uppercase tracking-widest font-bold">GST 18% Output Tax</span>
-                  <div className="text-2xl sm:text-3xl font-black font-display text-violet-600 dark:text-violet-400 mt-1.5 tracking-tight">
+                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+                  <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">GST 18% Output Tax</span>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-violet-600 dark:text-violet-400 mt-1.5 tracking-tight tabular-nums">
                     ₹{totalGst.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-violet-600/70 dark:text-violet-300/70 font-mono mt-1">Eligible for ITC credit</div>
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1">Eligible for ITC credit</div>
                 </div>
               </div>
 
               {/* Invoices List */}
-              <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
-                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/20 to-transparent" />
+              <div className="p-6 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] space-y-4 shadow-sm relative overflow-hidden">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">Commercial Tax Invoices</h3>
@@ -3471,7 +3482,7 @@ export const AdminPage: React.FC = () => {
                   </div>
                   <button
                     onClick={handleOpenCreateInvoice}
-                    className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs font-mono flex items-center gap-1.5 self-start cursor-pointer shadow-lg shadow-emerald-600/30 border border-emerald-400/30"
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 self-start cursor-pointer shadow-sm transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Create Tax Invoice</span>
@@ -3537,17 +3548,55 @@ export const AdminPage: React.FC = () => {
                             </td>
                             <td className="py-3 text-slate-700 dark:text-zinc-300">{inv.payment_mode || 'UPI'}</td>
                             <td className="py-3">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold border ${inv.status === 'paid'
-                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                                  }`}
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateInvoiceStatus(inv, inv.status === 'paid' ? 'pending' : 'paid')}
+                                className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-mono font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs hover:scale-105 active:scale-95 ${inv.status === 'paid'
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                                }`}
+                                title={
+                                  inv.status === 'paid'
+                                    ? 'Payment Done ✓ — Click to change to Pending'
+                                    : 'Payment Pending — Click to Mark Payment Done'
+                                }
                               >
-                                {inv.status}
-                              </span>
+                                {inv.status === 'paid' ? (
+                                  <>
+                                    <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                    <span>Payment Done ✓</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                                    <span>Pending</span>
+                                  </>
+                                )}
+                              </button>
                             </td>
                             <td className="py-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
+                                {inv.status !== 'paid' ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateInvoiceStatus(inv, 'paid')}
+                                    className="p-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1 cursor-pointer shadow-xs transition-colors"
+                                    title="Mark Payment Done (Record ₹ received)"
+                                  >
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                    <span className="hidden xl:inline">Mark Paid</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateInvoiceStatus(inv, 'pending')}
+                                    className="p-1.5 px-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors"
+                                    title="Payment Completed (Click to change status)"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span className="hidden xl:inline">Paid ✓</span>
+                                  </button>
+                                )}
                                 <button
                                   onClick={() => setActiveInvoicePreview(inv)}
                                   className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10 text-xs flex items-center gap-1 cursor-pointer"
@@ -3798,75 +3847,80 @@ export const AdminPage: React.FC = () => {
                         <div className="text-[11px] text-slate-400 dark:text-zinc-500 font-mono">Valid until: {q.valid_until || '14 days'}</div>
                       </div>
 
-                      <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => setActiveQuotePreview(q)}
-                            className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            <span>PDF</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleConvertQuoteToInvoice(q)}
-                            className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
-                            title="Convert quotation into a formal Tax Invoice"
-                          >
-                            <Receipt className="w-3.5 h-3.5" />
-                            <span>To Invoice</span>
-                          </button>
-
-                          {q.client_phone && (
+                      <div className="pt-4 border-t border-slate-100 dark:border-white/10 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <button
                               type="button"
-                              onClick={() => handleSendWhatsAppDirect(q.client_phone!, `Hello ${q.client_name}, here is your quotation ${q.quote_number} for ${q.project_title} from Pyrow Technologies. Total Amount: ₹${Number(q.total_amount).toLocaleString('en-IN')}. Please let us know if you have any questions!`, 'quote_proposal')}
-                              className="text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
+                              onClick={() => setActiveQuotePreview(q)}
+                              className="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/10 dark:hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-200/80 dark:border-violet-500/20 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                              title="Preview and print official PDF proposal"
                             >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              <span>WhatsApp</span>
+                              <Printer className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                              <span>PDF</span>
                             </button>
-                          )}
 
-                          {q.client_email && (
                             <button
                               type="button"
-                              disabled={sendingQuoteMailId === q.id}
-                              onClick={() => handleSendQuoteEmail(q)}
-                              className="text-xs font-mono text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
-                              title={`Dispatch Proposal #${q.quote_number} directly to ${q.client_email} via support@pyrow.in`}
+                              onClick={() => handleConvertQuoteToInvoice(q)}
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/20 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                              title="Convert quotation into a formal Tax Invoice"
                             >
-                              {sendingQuoteMailId === q.id ? (
-                                <>
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                  <span>Sending...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Send className="w-3 h-3" />
-                                  <span>Send Mail</span>
-                                </>
-                              )}
+                              <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>To Invoice</span>
                             </button>
-                          )}
-                        </div>
 
-                        <div className="flex items-center gap-1.5 ml-auto">
-                          <button
-                            onClick={() => handleOpenEditQuotation(q)}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer"
-                            title="Edit Quotation"
-                          >
-                            <Edit3 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteQuotation(q.id!)}
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer"
-                            title="Delete Quotation"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                            {q.client_phone && (
+                              <button
+                                type="button"
+                                onClick={() => handleSendWhatsAppDirect(q.client_phone!, `Hello ${q.client_name}, here is your quotation ${q.quote_number} for ${q.project_title} from Pyrow Technologies. Total Amount: ₹${Number(q.total_amount).toLocaleString('en-IN')}. Please let us know if you have any questions!`, 'quote_proposal')}
+                                className="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 dark:bg-teal-500/10 dark:hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-500/20 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                                title="Send proposal breakdown via WhatsApp"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <span>WhatsApp</span>
+                              </button>
+                            )}
+
+                            {q.client_email && (
+                              <button
+                                type="button"
+                                disabled={sendingQuoteMailId === q.id}
+                                onClick={() => handleSendQuoteEmail(q)}
+                                className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/20 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs disabled:opacity-50"
+                                title={`Dispatch Proposal #${q.quote_number} directly to ${q.client_email} via support@pyrow.in`}
+                              >
+                                {sendingQuoteMailId === q.id ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
+                                    <span>Sending...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Send className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                    <span>Send Mail</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                            <button
+                              onClick={() => handleOpenEditQuotation(q)}
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
+                              title="Edit Quotation"
+                            >
+                              <Edit3 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteQuotation(q.id!)}
+                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer transition-colors"
+                              title="Delete Quotation"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -3985,42 +4039,42 @@ export const AdminPage: React.FC = () => {
                             </div>
                           </div>
 
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {item.phone && (
-                            <button
-                              type="button"
-                              onClick={() => handleSendWhatsAppDirect(item.phone!, `Hello ${item.name || ''}, thank you for reaching out to Pyrow Technologies regarding ${item.service || 'your project'}. How can we assist you today?`, 'lead_chat')}
-                              className="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                              title="Send WhatsApp directly to phone"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              <span>WhatsApp</span>
-                            </button>
-                          )}
-                          {item.email && (
-                            <button
-                              type="button"
-                              disabled={quickSendingMailId === item.id}
-                              onClick={() => handleQuickTriggerEmail(item)}
-                              className={`px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all ${isMailDelivered
-                                ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10'
-                                : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-violet-600/30 border border-violet-400/40'
-                                }`}
-                              title="1-Click Dispatch Email Notification from support@pyrow.in to client & admin"
-                            >
-                              {quickSendingMailId === item.id ? (
-                                <>
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  <span>Sending...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-                                  <span>{isMailDelivered ? 'Resend Mail' : '⚡ 1-Click Send Mail'}</span>
-                                </>
-                              )}
-                            </button>
-                          )}
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {item.phone && (
+                              <button
+                                type="button"
+                                onClick={() => handleSendWhatsAppDirect(item.phone!, `Hello ${item.name || ''}, thank you for reaching out to Pyrow Technologies regarding ${item.service || 'your project'}. How can we assist you today?`, 'lead_chat')}
+                                className="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                                title="Send WhatsApp directly to phone"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </button>
+                            )}
+                            {item.email && (
+                              <button
+                                type="button"
+                                disabled={quickSendingMailId === item.id}
+                                onClick={() => handleQuickTriggerEmail(item)}
+                                className={`px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all ${isMailDelivered
+                                  ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10'
+                                  : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-violet-600/30 border border-violet-400/40'
+                                  }`}
+                                title="1-Click Dispatch Email Notification from support@pyrow.in to client & admin"
+                              >
+                                {quickSendingMailId === item.id ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Sending...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+                                    <span>{isMailDelivered ? 'Resend Mail' : '⚡ 1-Click Send Mail'}</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleOpenEditEnquiry(item)}
@@ -4219,116 +4273,116 @@ export const AdminPage: React.FC = () => {
                       (msg.email && emailLogs.some((l) => l.recipient_email?.toLowerCase().includes(msg.email!.toLowerCase())))
                     );
                     return (
-                    <div
-                      key={msg.id}
-                      className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] transition-all relative overflow-hidden"
-                    >
-                      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-transparent" />
+                      <div
+                        key={msg.id}
+                        className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] transition-all relative overflow-hidden"
+                      >
+                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-transparent" />
 
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            <h4 className="text-base font-bold text-slate-900 dark:text-white">{msg.name}</h4>
-                            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
-                              {msg.service || 'Custom Service'}
-                            </span>
-                            {isMsgMailDelivered ? (
-                              <span
-                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-bold"
-                                title={msg.raw_data?.mail_sent_at ? `Sent at ${new Date(msg.raw_data.mail_sent_at).toLocaleString()}` : 'Mail Sent'}
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                <span>Mail Sent</span>
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <h4 className="text-base font-bold text-slate-900 dark:text-white">{msg.name}</h4>
+                              <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                                {msg.service || 'Custom Service'}
                               </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/30 text-[11px] font-mono text-amber-700 dark:text-amber-300 font-medium">
-                                <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                                <span>Mail Pending</span>
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="text-xs text-slate-600 dark:text-zinc-400 font-mono flex items-center gap-2 flex-wrap pt-0.5">
-                            <span className="font-medium text-slate-800 dark:text-zinc-300">{msg.email}</span>
-                            <span className="text-slate-300 dark:text-zinc-600">•</span>
-                            <span>{msg.phone}</span>
-                            <span className="text-slate-300 dark:text-zinc-600">•</span>
-                            <span className="text-slate-700 dark:text-zinc-300 font-medium">{msg.company || 'Direct Client'}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {msg.email && (
-                            <button
-                              type="button"
-                              disabled={quickSendingMailId === msg.id}
-                              onClick={() => handleQuickTriggerEmail(msg)}
-                              className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all ${isMsgMailDelivered
-                                ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10'
-                                : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-violet-600/30 border border-violet-400/40'
-                                }`}
-                              title="1-Click Dispatch Email Notification from support@pyrow.in to client & admin"
-                            >
-                              {quickSendingMailId === msg.id ? (
-                                <>
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  <span>Sending...</span>
-                                </>
+                              {isMsgMailDelivered ? (
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-bold"
+                                  title={msg.raw_data?.mail_sent_at ? `Sent at ${new Date(msg.raw_data.mail_sent_at).toLocaleString()}` : 'Mail Sent'}
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                  <span>Mail Sent</span>
+                                </span>
                               ) : (
-                                <>
-                                  <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-                                  <span>{isMsgMailDelivered ? 'Resend' : '⚡ 1-Click Send'}</span>
-                                </>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-500/30 text-[11px] font-mono text-amber-700 dark:text-amber-300 font-medium">
+                                  <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                  <span>Mail Pending</span>
+                                </span>
                               )}
+                            </div>
+
+                            <div className="text-xs text-slate-600 dark:text-zinc-400 font-mono flex items-center gap-2 flex-wrap pt-0.5">
+                              <span className="font-medium text-slate-800 dark:text-zinc-300">{msg.email}</span>
+                              <span className="text-slate-300 dark:text-zinc-600">•</span>
+                              <span>{msg.phone}</span>
+                              <span className="text-slate-300 dark:text-zinc-600">•</span>
+                              <span className="text-slate-700 dark:text-zinc-300 font-medium">{msg.company || 'Direct Client'}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {msg.email && (
+                              <button
+                                type="button"
+                                disabled={quickSendingMailId === msg.id}
+                                onClick={() => handleQuickTriggerEmail(msg)}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all ${isMsgMailDelivered
+                                  ? 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10'
+                                  : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-violet-600/30 border border-violet-400/40'
+                                  }`}
+                                title="1-Click Dispatch Email Notification from support@pyrow.in to client & admin"
+                              >
+                                {quickSendingMailId === msg.id ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Sending...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+                                    <span>{isMsgMailDelivered ? 'Resend' : '⚡ 1-Click Send'}</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                            <button
+                              onClick={() => {
+                                setReplyRecipient(msg);
+                                setReplySubject(`Re: Your Inquiry with Pyrow - ${msg.service || 'Software Development'}`);
+                                setReplyBody(`Hi ${msg.name},\n\nThank you for reaching out to Pyrow Technologies. We have reviewed your project requirements regarding ${msg.service || 'software development'}.\n\nOur technical lead would be glad to discuss your architecture and provide a roadmap.\n\nBest regards,\nPyrow Team\nsupport@pyrow.in\n+91 73581 63590`);
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm shadow-violet-600/30"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>Draft Reply</span>
                             </button>
-                          )}
-                          <button
-                            onClick={() => {
-                              setReplyRecipient(msg);
-                              setReplySubject(`Re: Your Inquiry with Pyrow - ${msg.service || 'Software Development'}`);
-                              setReplyBody(`Hi ${msg.name},\n\nThank you for reaching out to Pyrow Technologies. We have reviewed your project requirements regarding ${msg.service || 'software development'}.\n\nOur technical lead would be glad to discuss your architecture and provide a roadmap.\n\nBest regards,\nPyrow Team\nsupport@pyrow.in\n+91 73581 63590`);
-                            }}
-                            className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm shadow-violet-600/30"
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>Draft Reply</span>
-                          </button>
-                          {msg.phone && (
+                            {msg.phone && (
+                              <button
+                                type="button"
+                                onClick={() => handleSendWhatsAppDirect(msg.phone!, `Hi ${msg.name || ''}, thank you for contacting Pyrow Technologies regarding ${msg.service || 'your project'}. How can we assist you today?`, 'contact_reply')}
+                                className="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => handleSendWhatsAppDirect(msg.phone!, `Hi ${msg.name || ''}, thank you for contacting Pyrow Technologies regarding ${msg.service || 'your project'}. How can we assist you today?`, 'contact_reply')}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-mono font-semibold flex items-center gap-1 cursor-pointer"
+                              onClick={() => handleOpenEditEnquiry(msg)}
+                              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
+                              title="Edit Message"
                             >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              <span>WhatsApp</span>
+                              <Edit3 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditEnquiry(msg)}
-                            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
-                            title="Edit Message"
-                          >
-                            <Edit3 className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteEnquiry(msg.id!)}
-                            className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer transition-colors"
-                            title="Delete Message"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteEnquiry(msg.id!)}
+                              className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 cursor-pointer transition-colors"
+                              title="Delete Message"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-zinc-200 font-mono leading-relaxed shadow-xs">
+                          "{msg.message}"
                         </div>
                       </div>
-
-                      <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-zinc-200 font-mono leading-relaxed shadow-xs">
-                        "{msg.message}"
-                      </div>
-                    </div>
-                  );
-                })
-              )}
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
@@ -4963,7 +5017,7 @@ export const AdminPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white text-slate-900 rounded-3xl p-8 sm:p-10 shadow-2xl z-10 max-h-[92vh] overflow-y-auto space-y-6 printable-document"
+              className="relative w-full max-w-3xl bg-white text-slate-900 rounded-3xl p-8 sm:p-10 shadow-2xl z-10 max-h-[92vh] overflow-y-auto space-y-6 printable-document"
             >
               {/* Official Pyrow Header matching Home Page Branding */}
               <div className="proposal-header flex items-start justify-between border-b pb-5 border-slate-200">
@@ -5382,6 +5436,41 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
+                {/* PAYMENT STATUS TOGGLE */}
+                <div className="space-y-1.5">
+                  <label className="text-slate-700 dark:text-zinc-400 block mb-1 font-bold flex items-center justify-between">
+                    <span>Payment Status *</span>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-normal">Controls collected vs pending ledger balance</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceFormData({ ...invoiceFormData, status: 'pending' })}
+                      className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                        invoiceFormData.status !== 'paid'
+                          ? 'bg-amber-500/20 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md shadow-amber-500/20'
+                          : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Clock className="w-4 h-4 text-amber-500" />
+                      <span>Pending Payment</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceFormData({ ...invoiceFormData, status: 'paid' })}
+                      className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                        invoiceFormData.status === 'paid'
+                          ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-md shadow-emerald-500/20'
+                          : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <CheckCircle className="w-4 h-4 text-emerald-500" />
+                      <span>Payment Done ✓</span>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Calculation Box */}
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 space-y-1.5 text-xs">
                   <div className="flex justify-between text-slate-600 dark:text-zinc-400">
@@ -5434,7 +5523,7 @@ export const AdminPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-2xl bg-white text-slate-900 rounded-3xl p-8 sm:p-10 shadow-2xl z-10 max-h-[92vh] overflow-y-auto space-y-6 printable-document"
+              className="relative w-full max-w-3xl bg-white text-slate-900 rounded-3xl p-8 sm:p-10 shadow-2xl z-10 max-h-[92vh] overflow-y-auto space-y-6 printable-document"
             >
               <div className="proposal-header flex items-start justify-between border-b pb-5 border-slate-200">
                 <div className="brand-left space-y-1.5 flex-1 pr-3">
@@ -5451,6 +5540,15 @@ export const AdminPage: React.FC = () => {
                     />
                     <span className="text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
                       {Number(activeInvoicePreview.tax_rate) > 0 ? 'TAX INVOICE' : 'COMMERCIAL INVOICE'}
+                    </span>
+                    <span
+                      className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border ${
+                        activeInvoicePreview.status === 'paid'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                          : 'bg-amber-100 text-amber-800 border-amber-300'
+                      }`}
+                    >
+                      {activeInvoicePreview.status === 'paid' ? 'PAYMENT DONE ✓' : 'PAYMENT PENDING'}
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-600 font-mono font-medium pt-0.5">
@@ -5568,14 +5666,36 @@ export const AdminPage: React.FC = () => {
                 <span>{numberToIndianWords(Number(activeInvoicePreview.total_amount))}</span>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex justify-between items-center no-print gap-2">
+              <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between no-print gap-3">
                 <button
+                  type="button"
                   onClick={() => setActiveInvoicePreview(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono font-bold cursor-pointer transition-colors self-start sm:self-auto shrink-0"
                 >
                   Close
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0">
+                  {activeInvoicePreview.status !== 'paid' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateInvoiceStatus(activeInvoicePreview, 'paid')}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer shadow-sm transition-all whitespace-nowrap shrink-0"
+                      title="Record payment received for this tax invoice"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      <span>Mark Paid</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateInvoiceStatus(activeInvoicePreview, 'pending')}
+                      className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      title="Payment Recorded (Click to change status to pending)"
+                    >
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Paid ✓</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -5583,25 +5703,26 @@ export const AdminPage: React.FC = () => {
                       setActiveInvoicePreview(null);
                       handleOpenEditInvoice(toEdit);
                     }}
-                    className="px-4 py-2.5 rounded-xl bg-violet-600/10 hover:bg-violet-600/20 text-violet-700 border border-violet-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-violet-600/10 hover:bg-violet-600/20 text-violet-700 border border-violet-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                     title="Edit Invoice details or client email"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>Edit Tax Invoice</span>
+                    <span>Edit</span>
                   </button>
                   {activeInvoicePreview.client_email ? (
                     <button
                       type="button"
                       disabled={sendingInvoiceMailId === (activeInvoicePreview.id || activeInvoicePreview.invoice_number)}
                       onClick={() => handleSendInvoiceEmail(activeInvoicePreview)}
-                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs font-mono flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50 transition-all whitespace-nowrap shrink-0"
+                      title={`Send invoice copy to ${activeInvoicePreview.client_email}`}
                     >
                       {sendingInvoiceMailId === (activeInvoicePreview.id || activeInvoicePreview.invoice_number) ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Mail className="w-4 h-4" />
+                        <Mail className="w-3.5 h-3.5" />
                       )}
-                      <span>Email to Client</span>
+                      <span>Email</span>
                     </button>
                   ) : (
                     <button
@@ -5611,19 +5732,21 @@ export const AdminPage: React.FC = () => {
                         setActiveInvoicePreview(null);
                         handleOpenEditInvoice(toEdit);
                       }}
-                      className="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                       title="Add email address to enable email dispatch"
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      <span>Add Email & Dispatch</span>
+                      <span>Add Email</span>
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={() => printInvoiceDocument(activeInvoicePreview)}
-                    className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs font-mono flex items-center gap-2 cursor-pointer shadow-lg"
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer shadow-md transition-all whitespace-nowrap shrink-0"
+                    title="Print or export official PDF invoice"
                   >
-                    <Printer className="w-4 h-4" />
-                    <span>Print Official Invoice</span>
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print</span>
                   </button>
                 </div>
               </div>

@@ -100,14 +100,14 @@ export const HomeConnectedSolutions: React.FC<{ onOpenStrategyCall?: () => void 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Sticky Editorial Left Column (lg:col-span-5) */}
         <div className="lg:col-span-5 lg:sticky lg:top-28">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-xs font-mono text-violet-600 dark:text-violet-400 font-semibold mb-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-200/60 dark:border-violet-800/30 mb-4">
             <Zap className="w-3.5 h-3.5" />
             <span>Connected Systems Architecture</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight leading-tight mb-5">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-slate-900 dark:text-white tracking-tight leading-tight mb-5">
             Every Line of Code Connected{' '}
-            <span className="font-black tracking-tight underline decoration-violet-500/30 underline-offset-8 bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400 bg-clip-text text-transparent">
+            <span className="text-violet-600 dark:text-violet-400 font-bold">
               To Measurable Revenue.
             </span>
           </h2>

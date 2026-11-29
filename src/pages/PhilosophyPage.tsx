@@ -66,7 +66,7 @@ export const PhilosophyPage: React.FC<PhilosophyPageProps> = ({ onOpenStrategyCa
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
             Our Blueprint
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-2">
+          <h2 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white mt-2">
             The Rules We Build By
           </h2>
         </div>
@@ -80,7 +80,7 @@ export const PhilosophyPage: React.FC<PhilosophyPageProps> = ({ onOpenStrategyCa
               viewport={{ once: false, amount: 0.15 }}
               transition={{ duration: 0.8, delay: (idx % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-              className="p-8 rounded-3xl bg-white dark:bg-obsidian-900/60 border border-slate-200/80 dark:border-white/10 shadow-sm relative group hover:border-violet-500/50 transition-all flex flex-col justify-between"
+              className="p-8 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative group hover:border-violet-500/50 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
@@ -105,12 +105,12 @@ export const PhilosophyPage: React.FC<PhilosophyPageProps> = ({ onOpenStrategyCa
 
       {/* Engineering Mindset */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-obsidian-900/80 border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm">
           <div className="text-center mb-10">
             <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
               Engineering Mindset
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-2">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white mt-2">
               How We Think About Code and Revenue
             </h2>
           </div>

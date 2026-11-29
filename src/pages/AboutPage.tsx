@@ -83,7 +83,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenStrategyCall }) => {
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 tracking-wider uppercase">
             Our Mission
           </span>
-          <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-black font-display tracking-tight text-slate-900 dark:text-white leading-snug">
+          <h2 className="mt-3 text-2xl sm:text-3xl md:text-4xl font-bold font-display tracking-tight text-slate-900 dark:text-white leading-snug">
             Exceptional engineering should not be a privilege for tech giants. It should power every ambitious business.
           </h2>
           <p className="mt-6 text-slate-600 dark:text-zinc-400 text-base sm:text-lg leading-relaxed max-w-3xl mx-auto">
@@ -109,7 +109,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenStrategyCall }) => {
               className="p-6 rounded-[28px] bg-white dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.25)] hover:border-violet-500/40 transition-all relative overflow-hidden group"
             >
               <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/20 to-transparent pointer-events-none" />
-              <div className="text-3xl sm:text-4xl font-black font-display font-mono bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 dark:from-violet-300 dark:via-purple-200 dark:to-indigo-300 bg-clip-text text-transparent">
+              <div className="text-3xl sm:text-4xl font-bold font-display font-mono text-violet-600 dark:text-violet-400">
                 {s.value}
               </div>
               <div className="mt-1 text-xs sm:text-sm font-semibold text-slate-600 dark:text-zinc-400">
@@ -126,7 +126,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenStrategyCall }) => {
           <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">
             Execution Standards
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white mt-2">
+          <h2 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white mt-2">
             The Principles We Build By
           </h2>
         </div>
@@ -140,7 +140,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenStrategyCall }) => {
               viewport={{ once: false, amount: 0.15 }}
               transition={{ duration: 0.8, delay: (idx % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-              className="p-8 rounded-3xl bg-white dark:bg-obsidian-900/60 border border-slate-200/80 dark:border-white/10 shadow-sm relative group hover:border-violet-500/50 transition-all"
+              className="p-8 rounded-3xl bg-white dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative group hover:border-violet-500/50 transition-all"
             >
               <div className="flex items-center justify-between mb-6">
                 <span className="text-3xl font-black font-display text-slate-200 dark:text-white/10 group-hover:text-violet-500/30 transition-colors">
