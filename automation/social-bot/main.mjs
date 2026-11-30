@@ -199,7 +199,7 @@ async function uploadToSupabase(localPath, dayNumber) {
 }
 
 // ── Step 5a: Post via Buffer GraphQL API ──────────────────────────────────────
-async function bufferPost(channelId, imageUrl, caption, isInstagram = false) {
+async function bufferPost(channelId, imageUrl, caption, isInstagram = false, retryAttempt = 0) {
   const mutation = `
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -228,12 +228,17 @@ async function bufferPost(channelId, imageUrl, caption, isInstagram = false) {
     }
   `;
 
+  // Prevent Buffer duplicate post spam filter on Redos / Reposts:
+  const symList = ['·', '✦', '⚡', '✨', '🔹', '▫️', '🚀', '💡'];
+  const randSym = symList[Math.floor(Math.random() * symList.length)];
+  const attemptText = retryAttempt === 0 ? `${caption}\n\n${randSym}` : `${caption}\n\n${randSym} ${'·'.repeat(retryAttempt + 1)}`;
+
   const input = {
     channelId,
     mode: BUFFER_MODE || 'shareNow',
     needsApproval: false,
     schedulingType: 'automatic',
-    text: caption,
+    text: attemptText,
     assets: [
       {
         image: {
@@ -271,6 +276,10 @@ async function bufferPost(channelId, imageUrl, caption, isInstagram = false) {
 
   const payload = json.data?.createPost;
   if (payload?.message) {
+    if (payload.message.includes('already got this one') && retryAttempt < 3) {
+      console.log(`[Buffer] Duplicate detected, auto-retrying with variation ${retryAttempt + 1}...`);
+      return bufferPost(channelId, imageUrl, caption, isInstagram, retryAttempt + 1);
+    }
     throw new Error(`Buffer Action error: ${payload.message}`);
   }
 

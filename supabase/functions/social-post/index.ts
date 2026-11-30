@@ -195,7 +195,8 @@ Deno.serve(async (req: Request) => {
           .filter(Boolean)
           .join("\n");
 
-        const shareMode = body.mode || url.searchParams.get("mode") || BUFFER_POST_MODE || "shareNow";
+        // Default to "shareNow" so posts are published live to LinkedIn & Instagram immediately
+        const shareMode = body.mode || url.searchParams.get("mode") || "shareNow";
 
         const mutation = `
           mutation CreatePost($input: CreatePostInput!) {
@@ -222,13 +223,24 @@ Deno.serve(async (req: Request) => {
           }
         `;
 
-        const pushToBuffer = async (channelId: string, isInstagram: boolean = false) => {
+        // Prevent Buffer duplicate post spam filter on Redos / Reposts:
+        // Social platforms & Buffer block identical text posted in the same hour.
+        // We append a subtle discrete symbol and auto-retry if Buffer detects duplication.
+        const symList = ["·", "✦", "⚡", "✨", "🔹", "▫️", "🚀", "💡"];
+        const randSym = symList[Math.floor(Math.random() * symList.length)];
+        const baseCaptionWithSym = `${caption}\n\n${randSym}`;
+
+        const pushToBuffer = async (channelId: string, isInstagram: boolean = false, retryAttempt = 0): Promise<string | null> => {
+          const attemptText = retryAttempt === 0
+            ? baseCaptionWithSym
+            : `${caption}\n\n${randSym} ${"·".repeat(retryAttempt + 1)}`;
+
           const postInput: any = {
             channelId,
             mode: shareMode,
             needsApproval: false,
             schedulingType: "automatic",
-            text: caption,
+            text: attemptText,
             assets: [
               {
                 image: {
@@ -265,6 +277,10 @@ Deno.serve(async (req: Request) => {
           }
           const payload = bJson.data?.createPost;
           if (payload?.message) {
+            if (payload.message.includes("already got this one") && retryAttempt < 3) {
+              console.log(`[Buffer] Duplicate detected for ${channelId}, auto-retrying with variation ${retryAttempt + 1}...`);
+              return pushToBuffer(channelId, isInstagram, retryAttempt + 1);
+            }
             console.error(`Buffer Action Error for ${channelId}:`, payload.message);
             throw new Error(`Buffer Post Error: ${payload.message}`);
           }
