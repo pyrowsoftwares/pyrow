@@ -37,6 +37,7 @@ import {
   SocialContentRecord,
   supabase,
 } from '../../lib/supabase';
+import { showAlert, confirmAction } from '../../lib/sweetAlert';
 
 // Template metadata with explicit Light and Dark styling
 const TEMPLATE_STYLES: Record<
@@ -215,9 +216,13 @@ export const SocialContentManager: React.FC = () => {
 
   // Repost / Redo post: Resets a completed post back to pending so it can be re-queued or reposted
   const handleRedoPost = async (record: SocialContentRecord) => {
-    const confirmRedo = window.confirm(
-      `Repost Day #${record.day_number}?\n\nThis will reset its status so it can be re-generated or immediately re-queued to Buffer.`
-    );
+    const confirmRedo = await confirmAction({
+      title: `Repost Day #${record.day_number}?`,
+      text: 'This will reset its status so it can be re-generated or immediately re-queued to Buffer.',
+      confirmButtonText: 'Yes, Repost',
+      cancelButtonText: 'Cancel',
+      danger: false,
+    });
     if (!confirmRedo) return;
 
     setTriggeringPostId(record.id);
@@ -239,11 +244,24 @@ export const SocialContentManager: React.FC = () => {
         if (detailModalPost && detailModalPost.id === record.id) {
           setDetailModalPost(updated);
         }
+        await showAlert({
+          title: 'Status Reset',
+          text: `Day #${record.day_number} has been reset to Pending. You can now repost or re-generate it!`,
+          icon: 'success',
+        });
       } else {
-        alert(`Failed to reset: ${json.error}`);
+        await showAlert({
+          title: 'Reset Failed',
+          text: json.error || 'Failed to reset post status.',
+          icon: 'error',
+        });
       }
     } catch (err: any) {
-      alert(`Error: ${err.message}`);
+      await showAlert({
+        title: 'Error',
+        text: err.message || 'An unexpected error occurred.',
+        icon: 'error',
+      });
     } finally {
       setTriggeringPostId(null);
     }
@@ -271,12 +289,24 @@ export const SocialContentManager: React.FC = () => {
         if (detailModalPost && detailModalPost.id === record.id) {
           setDetailModalPost(updated);
         }
-        alert(`✅ Day #${record.day_number} successfully generated & queued into Buffer!`);
+        await showAlert({
+          title: 'Post Queued!',
+          text: `Day #${record.day_number} successfully generated & queued into Buffer!`,
+          icon: 'success',
+        });
       } else {
-        alert(`Failed: ${json.error}`);
+        await showAlert({
+          title: 'Posting Failed',
+          text: json.error || 'Failed to trigger post generation.',
+          icon: 'error',
+        });
       }
     } catch (err: any) {
-      alert(`Error: ${err.message}`);
+      await showAlert({
+        title: 'Error',
+        text: err.message || 'An unexpected error occurred.',
+        icon: 'error',
+      });
     } finally {
       setTriggeringPostId(null);
     }
@@ -285,7 +315,11 @@ export const SocialContentManager: React.FC = () => {
   // Trigger Today's Next Pending Post
   const handleTriggerToday = async () => {
     if (!stats.nextPending) {
-      alert('All 365 days are already completed!');
+      await showAlert({
+        title: 'All Caught Up!',
+        text: 'All 365 days of social content are already completed.',
+        icon: 'info',
+      });
       return;
     }
     setTriggeringGeneral(true);
@@ -297,12 +331,24 @@ export const SocialContentManager: React.FC = () => {
       const json = await res.json();
       if (json.success) {
         await loadData(true);
-        alert(`✅ Day #${json.day_number} ("${json.headline}") has been generated and queued into Buffer!`);
+        await showAlert({
+          title: 'Post Queued!',
+          text: `Day #${json.day_number} ("${json.headline}") has been generated and queued into Buffer!`,
+          icon: 'success',
+        });
       } else {
-        alert(`Failed: ${json.error}`);
+        await showAlert({
+          title: 'Trigger Failed',
+          text: json.error || 'Failed to run daily social post.',
+          icon: 'error',
+        });
       }
     } catch (err: any) {
-      alert(`Error: ${err.message}`);
+      await showAlert({
+        title: 'Error',
+        text: err.message || 'An unexpected error occurred.',
+        icon: 'error',
+      });
     } finally {
       setTriggeringGeneral(false);
     }
@@ -338,8 +384,17 @@ export const SocialContentManager: React.FC = () => {
         setDetailModalPost(updated);
       }
       setEditingPost(null);
+      await showAlert({
+        title: 'Changes Saved',
+        text: `Day #${editingPost.day_number} has been updated successfully.`,
+        icon: 'success',
+      });
     } else {
-      alert(`Failed to save: ${res.error}`);
+      await showAlert({
+        title: 'Save Failed',
+        text: res.error || 'Failed to save changes.',
+        icon: 'error',
+      });
     }
   };
 

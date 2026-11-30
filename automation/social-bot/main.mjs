@@ -42,14 +42,14 @@ loadEnv();
 const ENV = process.env;
 const DRY_RUN = ENV.DRY_RUN === 'true';
 
-const SUPABASE_URL             = ENV.SUPABASE_URL;
+const SUPABASE_URL = ENV.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = ENV.SUPABASE_SERVICE_ROLE_KEY;
-const CF_ACCOUNT_ID            = ENV.CLOUDFLARE_ACCOUNT_ID;
-const CF_TOKEN                 = ENV.CLOUDFLARE_API_TOKEN;
-const BUFFER_TOKEN             = ENV.BUFFER_ACCESS_TOKEN;
-const BUFFER_LINKEDIN_ID       = ENV.BUFFER_LINKEDIN_CHANNEL_ID;
-const BUFFER_INSTAGRAM_ID      = ENV.BUFFER_INSTAGRAM_CHANNEL_ID;
-const BUFFER_MODE              = ENV.BUFFER_POST_MODE || 'addToQueue';
+const CF_ACCOUNT_ID = ENV.CLOUDFLARE_ACCOUNT_ID;
+const CF_TOKEN = ENV.CLOUDFLARE_API_TOKEN;
+const BUFFER_TOKEN = ENV.BUFFER_ACCESS_TOKEN;
+const BUFFER_LINKEDIN_ID = ENV.BUFFER_LINKEDIN_CHANNEL_ID;
+const BUFFER_INSTAGRAM_ID = ENV.BUFFER_INSTAGRAM_CHANNEL_ID;
+const BUFFER_MODE = ENV.BUFFER_POST_MODE || 'addToQueue';
 
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
   console.error('❌  Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
@@ -77,7 +77,7 @@ async function fetchPendingRow() {
     .single();
 
   if (error) throw new Error(`Supabase fetch error: ${error.message}`);
-  if (!data)  throw new Error('No pending rows found in social_content_calendar');
+  if (!data) throw new Error('No pending rows found in social_content_calendar');
   return data;
 }
 
@@ -136,7 +136,7 @@ async function generateFluxImage(row) {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${CF_TOKEN}`,
-      'Content-Type':  'application/json',
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({ prompt: fullPrompt }),
   });
@@ -161,15 +161,15 @@ async function buildAdCreative(row, fluxBase64) {
   const outPath = path.join(__dirname, `day_${row.day_number}_ad.png`);
 
   await compositeAd({
-    fluxImageData:    fluxBase64,
-    headlineMain:     row.headline_main      || 'Scale Your Business',
+    fluxImageData: fluxBase64,
+    headlineMain: row.headline_main || 'Scale Your Business',
     headlineHighlight: row.headline_highlight || 'with PyRow',
-    slogan:           row.slogan             || 'Smart automation for modern teams',
-    ctaBadge:         row.cta_badge          || '🚀 Book a Free Demo',
-    category:         row.category           || 'Enterprise Tech',
-    adStyle:          row.ad_style           || 'executive_strategy',
-    dayNumber:        row.day_number,
-    outputPath:       outPath,
+    slogan: row.slogan || 'Smart automation for modern teams',
+    ctaBadge: row.cta_badge || '🚀 Book a Free Demo',
+    category: row.category || 'Enterprise Tech',
+    adStyle: row.ad_style || 'executive_strategy',
+    dayNumber: row.day_number,
+    outputPath: outPath,
   });
 
   return outPath;
@@ -199,8 +199,7 @@ async function uploadToSupabase(localPath, dayNumber) {
 }
 
 // ── Step 5a: Post via Buffer GraphQL API ──────────────────────────────────────
-async function bufferPost(channelId, imageUrl, caption) {
-  // Buffer migrated to GraphQL API (REST deprecated Feb 2027)
+async function bufferPost(channelId, imageUrl, caption, isInstagram = false) {
   const mutation = `
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -210,31 +209,56 @@ async function bufferPost(channelId, imageUrl, caption) {
             status
           }
         }
-        ... on UserError {
+        ... on InvalidInputError {
+          message
+        }
+        ... on UnauthorizedError {
+          message
+        }
+        ... on LimitReachedError {
+          message
+        }
+        ... on UnexpectedError {
+          message
+        }
+        ... on RestProxyError {
           message
         }
       }
     }
   `;
 
-  const variables = {
-    input: {
-      channelId,
-      content: {
-        text: caption,
-        media: [{ url: imageUrl, altText: 'PyRow social media post' }],
+  const input = {
+    channelId,
+    mode: BUFFER_MODE || 'shareNow',
+    needsApproval: false,
+    schedulingType: 'automatic',
+    text: caption,
+    assets: [
+      {
+        image: {
+          url: imageUrl,
+        },
       },
-      scheduling: { type: 'queue' },
-    },
+    ],
   };
+
+  if (isInstagram) {
+    input.metadata = {
+      instagram: {
+        type: 'post',
+        shouldShareToFeed: true,
+      },
+    };
+  }
 
   const resp = await fetch('https://api.buffer.com/graphql', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${BUFFER_TOKEN}`,
-      'Content-Type':  'application/json',
+      Authorization: `Bearer ${BUFFER_TOKEN}`,
+      'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ query: mutation, variables }),
+    body: JSON.stringify({ query: mutation, variables: { input } }),
   });
 
   const json = await resp.json();
@@ -242,11 +266,16 @@ async function bufferPost(channelId, imageUrl, caption) {
     throw new Error(`Buffer HTTP error ${resp.status}: ${JSON.stringify(json)}`);
   }
   if (json.errors && json.errors.length > 0) {
-    throw new Error(`Buffer GraphQL error: ${json.errors.map(e => e.message).join(', ')}`);
+    throw new Error(`Buffer GraphQL error: ${json.errors.map((e) => e.message).join(', ')}`);
   }
 
-  const postId = json.data?.createPost?.post?.id || null;
-  console.log(`[Buffer] ✅ Queued to channel ${channelId} → post ID: ${postId}`);
+  const payload = json.data?.createPost;
+  if (payload?.message) {
+    throw new Error(`Buffer Action error: ${payload.message}`);
+  }
+
+  const postId = payload?.post?.id || null;
+  console.log(`[Buffer] ✅ Dispatched to channel ${channelId} (status: ${payload?.post?.status || 'sent'}) → post ID: ${postId}`);
   return postId;
 }
 
@@ -256,8 +285,8 @@ async function postToBothChannels(imageUrl, caption) {
   }
 
   const [liId, igId] = await Promise.all([
-    bufferPost(BUFFER_LINKEDIN_ID,  imageUrl, caption),
-    bufferPost(BUFFER_INSTAGRAM_ID, imageUrl, caption),
+    bufferPost(BUFFER_LINKEDIN_ID, imageUrl, caption, false),
+    bufferPost(BUFFER_INSTAGRAM_ID, imageUrl, caption, true),
   ]);
 
   return { linkedinUpdateId: liId, instagramUpdateId: igId };
@@ -268,12 +297,12 @@ async function markCompleted(rowId, imageUrl, linkedinUpdateId, instagramUpdateI
   const { error } = await supabase
     .from('social_content_calendar')
     .update({
-      status:               'completed',
-      image_url:             imageUrl,
-      published_at:          new Date().toISOString(),
-      buffer_linkedin_id:    linkedinUpdateId,
-      buffer_instagram_id:   instagramUpdateId,
-      updated_at:            new Date().toISOString(),
+      status: 'completed',
+      image_url: imageUrl,
+      published_at: new Date().toISOString(),
+      buffer_linkedin_id: linkedinUpdateId,
+      buffer_instagram_id: instagramUpdateId,
+      updated_at: new Date().toISOString(),
     })
     .eq('id', rowId);
 
@@ -285,7 +314,7 @@ async function markCompleted(rowId, imageUrl, linkedinUpdateId, instagramUpdateI
 function cleanup(filePath) {
   try {
     if (existsSync(filePath)) unlinkSync(filePath);
-  } catch (_) {}
+  } catch (_) { }
 }
 
 // ── MAIN ──────────────────────────────────────────────────────────────────────
@@ -359,22 +388,22 @@ function buildCaption(row) {
   const parts = [];
 
   // Main message
-  if (row.headline_main)      parts.push(`${row.headline_main} ${row.headline_highlight || ''}`);
-  if (row.slogan)             parts.push(`\n${row.slogan}`);
+  if (row.headline_main) parts.push(`${row.headline_main} ${row.headline_highlight || ''}`);
+  if (row.slogan) parts.push(`\n${row.slogan}`);
 
   parts.push('\n');
 
   // Caption body
-  if (row.caption)            parts.push(row.caption);
+  if (row.caption) parts.push(row.caption);
 
   parts.push('\n');
 
   // CTA
-  if (row.cta_badge)          parts.push(`👉 ${row.cta_badge}`);
+  if (row.cta_badge) parts.push(`👉 ${row.cta_badge}`);
   parts.push('\n🌐 pyrow.in  |  📧 hello@pyrow.in');
 
   // Hashtags
-  if (row.hashtags)           parts.push(`\n\n${row.hashtags}`);
+  if (row.hashtags) parts.push(`\n\n${row.hashtags}`);
 
   return parts.join('\n').trim();
 }

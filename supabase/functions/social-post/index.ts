@@ -14,6 +14,7 @@ const CLOUDFLARE_API_TOKEN = Deno.env.get("CLOUDFLARE_API_TOKEN") || "";
 const BUFFER_TOKEN = Deno.env.get("BUFFER_ACCESS_TOKEN") || "";
 const BUFFER_LINKEDIN_ID = Deno.env.get("BUFFER_LINKEDIN_CHANNEL_ID") || "";
 const BUFFER_INSTAGRAM_ID = Deno.env.get("BUFFER_INSTAGRAM_CHANNEL_ID") || "";
+const BUFFER_POST_MODE = Deno.env.get("BUFFER_POST_MODE") || "shareNow";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -117,58 +118,64 @@ Deno.serve(async (req: Request) => {
       }
       const row = rows[0];
 
-      // B. Generate FLUX.1 Image via Cloudflare AI
-      const prompt = `Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people`;
+      // B. Resolve Post Image (Use existing full luxury composite ad if available, else generate)
+      let publicImageUrl: string | null = row.image_url;
+      const isBlankTest = !publicImageUrl || publicImageUrl.includes("1796053280810");
 
-      const cfRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ prompt }),
+      if (isBlankTest) {
+        // Generate FLUX.1 Image via Cloudflare AI
+        const prompt = row.image_prompt || `Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people`;
+
+        const cfRes = await fetch(
+          `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ prompt }),
+          }
+        );
+
+        if (!cfRes.ok) {
+          const cfErr = await cfRes.text();
+          throw new Error(`Cloudflare AI error (${cfRes.status}): ${cfErr}`);
         }
-      );
 
-      if (!cfRes.ok) {
-        const cfErr = await cfRes.text();
-        throw new Error(`Cloudflare AI error (${cfRes.status}): ${cfErr}`);
-      }
+        const cfJson = await cfRes.json();
+        const base64Data = cfJson.result?.image;
+        if (!base64Data) throw new Error("No image data returned from Cloudflare");
 
-      const cfJson = await cfRes.json();
-      const base64Data = cfJson.result?.image;
-      if (!base64Data) throw new Error("No image data returned from Cloudflare");
-
-      // C. Convert base64 to binary and upload to Supabase Storage
-      const binaryString = atob(base64Data);
-      const bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-
-      const fileName = `posts/day_${row.day_number}_${Date.now()}.png`;
-      const uploadRes = await fetch(
-        `${SUPABASE_URL}/storage/v1/object/social_assets/${fileName}`,
-        {
-          method: "POST",
-          headers: {
-            apikey: SERVICE_KEY,
-            Authorization: `Bearer ${SERVICE_KEY}`,
-            "Content-Type": "image/png",
-            "x-upsert": "true",
-          },
-          body: bytes,
+        // C. Convert base64 to binary and upload to Supabase Storage
+        const binaryString = atob(base64Data);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
         }
-      );
 
-      if (!uploadRes.ok) {
-        const upErr = await uploadRes.text();
-        throw new Error(`Supabase Storage upload error: ${upErr}`);
+        const fileName = `posts/day_${row.day_number}_${Date.now()}.png`;
+        const uploadRes = await fetch(
+          `${SUPABASE_URL}/storage/v1/object/social_assets/${fileName}`,
+          {
+            method: "POST",
+            headers: {
+              apikey: SERVICE_KEY,
+              Authorization: `Bearer ${SERVICE_KEY}`,
+              "Content-Type": "image/png",
+              "x-upsert": "true",
+            },
+            body: bytes,
+          }
+        );
+
+        if (!uploadRes.ok) {
+          const upErr = await uploadRes.text();
+          throw new Error(`Supabase Storage upload error: ${upErr}`);
+        }
+
+        publicImageUrl = `${SUPABASE_URL}/storage/v1/object/public/social_assets/${fileName}`;
       }
-
-      const publicImageUrl = `${SUPABASE_URL}/storage/v1/object/public/social_assets/${fileName}`;
 
       // D. Post via Buffer GraphQL
       let linkedinPostId: string | null = null;
@@ -188,20 +195,58 @@ Deno.serve(async (req: Request) => {
           .filter(Boolean)
           .join("\n");
 
+        const shareMode = body.mode || url.searchParams.get("mode") || BUFFER_POST_MODE || "shareNow";
+
         const mutation = `
           mutation CreatePost($input: CreatePostInput!) {
             createPost(input: $input) {
               ... on PostActionSuccess {
                 post { id status }
               }
-              ... on UserError {
+              ... on InvalidInputError {
+                message
+              }
+              ... on UnauthorizedError {
+                message
+              }
+              ... on LimitReachedError {
+                message
+              }
+              ... on UnexpectedError {
+                message
+              }
+              ... on RestProxyError {
                 message
               }
             }
           }
         `;
 
-        const pushToBuffer = async (channelId: string) => {
+        const pushToBuffer = async (channelId: string, isInstagram: boolean = false) => {
+          const postInput: any = {
+            channelId,
+            mode: shareMode,
+            needsApproval: false,
+            schedulingType: "automatic",
+            text: caption,
+            assets: [
+              {
+                image: {
+                  url: publicImageUrl,
+                },
+              },
+            ],
+          };
+
+          if (isInstagram) {
+            postInput.metadata = {
+              instagram: {
+                type: "post",
+                shouldShareToFeed: true,
+              },
+            };
+          }
+
           const bRes = await fetch("https://api.buffer.com/graphql", {
             method: "POST",
             headers: {
@@ -210,24 +255,24 @@ Deno.serve(async (req: Request) => {
             },
             body: JSON.stringify({
               query: mutation,
-              variables: {
-                input: {
-                  channelId,
-                  content: {
-                    text: caption,
-                    media: [{ url: publicImageUrl, altText: "PyRow Social Post" }],
-                  },
-                  scheduling: { type: "queue" },
-                },
-              },
+              variables: { input: postInput },
             }),
           });
           const bJson = await bRes.json();
-          return bJson.data?.createPost?.post?.id || null;
+          if (bJson.errors && bJson.errors.length > 0) {
+            console.error(`Buffer GraphQL Error for ${channelId}:`, bJson.errors);
+            throw new Error(`Buffer API Error: ${bJson.errors[0]?.message}`);
+          }
+          const payload = bJson.data?.createPost;
+          if (payload?.message) {
+            console.error(`Buffer Action Error for ${channelId}:`, payload.message);
+            throw new Error(`Buffer Post Error: ${payload.message}`);
+          }
+          return payload?.post?.id || null;
         };
 
-        if (BUFFER_LINKEDIN_ID) linkedinPostId = await pushToBuffer(BUFFER_LINKEDIN_ID);
-        if (BUFFER_INSTAGRAM_ID) instagramPostId = await pushToBuffer(BUFFER_INSTAGRAM_ID);
+        if (BUFFER_LINKEDIN_ID) linkedinPostId = await pushToBuffer(BUFFER_LINKEDIN_ID, false);
+        if (BUFFER_INSTAGRAM_ID) instagramPostId = await pushToBuffer(BUFFER_INSTAGRAM_ID, true);
       }
 
       // E. Mark row completed in Supabase
