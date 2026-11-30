@@ -65,6 +65,7 @@ import {
   sendQuotationEmail,
   sendInvoiceEmail,
 } from '../lib/hostingerMail';
+import { SocialContentManager } from '../components/admin/SocialContentManager';
 import {
   supabase,
   EnquiryRecord,
@@ -83,7 +84,7 @@ import { soundFX } from '../components/ui/sound-effects';
 import { showEmailAlert, confirmAction, showAlert } from '../lib/sweetAlert';
 import { numberToIndianWords } from '../lib/utils';
 
-type AdminTab = 'dashboard' | 'enquiries' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings';
+type AdminTab = 'dashboard' | 'enquiries' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social';
 
 interface SoftwarePackagePreset {
   name: string;
@@ -316,6 +317,11 @@ const TAB_ALIASES: Record<string, AdminTab> = {
   sql: 'database',
   settings: 'settings',
   security: 'settings',
+  social: 'social',
+  socials: 'social',
+  autopost: 'social',
+  calendar: 'social',
+  content: 'social',
 };
 
 const resolveTabFromUrl = (path?: string): AdminTab => {
@@ -2712,6 +2718,7 @@ export const AdminPage: React.FC = () => {
           { id: 'enquiries', label: `Leads (${enquiries.length})` },
           { id: 'quotations', label: `Quotes (${quotations.length})` },
           { id: 'billing', label: `Billing (${invoices.length})` },
+          { id: 'social', label: 'Social 365' },
           { id: 'messages', label: `Inbox (${contactMessages.length})` },
           { id: 'emails', label: `Emails (${emailLogs.length})` },
           { id: 'whatsapp', label: 'WhatsApp' },
@@ -2758,6 +2765,7 @@ export const AdminPage: React.FC = () => {
                   { id: 'enquiries', label: 'Inquiries & Leads', icon: <Inbox className="w-4 h-4" />, count: filteredEnquiries.length },
                   { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
                   { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
+                  { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-400" />, badge: '365' },
                   { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
                   { id: 'emails', label: 'Sent Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
                   { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageSquare className="w-4 h-4 text-emerald-400" /> },
@@ -2851,6 +2859,7 @@ export const AdminPage: React.FC = () => {
               { id: 'enquiries', label: 'Inquiries & Leads', icon: <Inbox className="w-4 h-4" />, count: filteredEnquiries.length },
               { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
               { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
+              { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-500 dark:text-pink-400" />, badge: '365' },
               { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
               { id: 'emails', label: 'Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
             ].map((item) => (
@@ -2962,6 +2971,7 @@ export const AdminPage: React.FC = () => {
               {activeTab === 'messages' && 'Direct Communication Inbox'}
               {activeTab === 'emails' && 'Sent Email Audit Ledger'}
               {activeTab === 'settings' && 'System Environment & Security'}
+              {activeTab === 'social' && 'Social Media Content Engine & Autopost Calendar'}
             </h1>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono flex items-center gap-2 mt-0.5">
               <span>Pyrow Technologies Enterprise</span>
@@ -4695,6 +4705,11 @@ export const AdminPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* -------------------------------------------------------- */}
+          {/* TAB: SOCIAL MEDIA CONTENT ENGINE & 365 AUTOPOST CALENDAR */}
+          {/* -------------------------------------------------------- */}
+          {activeTab === 'social' && <SocialContentManager />}
         </div>
       </div>
 

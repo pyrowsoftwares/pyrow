@@ -1,0 +1,278 @@
+// Supabase Edge Function: social-post
+// Pure Deno native implementation (Zero external dependency boots)
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const CLOUDFLARE_ACCOUNT_ID = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") || "";
+const CLOUDFLARE_API_TOKEN = Deno.env.get("CLOUDFLARE_API_TOKEN") || "";
+const BUFFER_TOKEN = Deno.env.get("BUFFER_ACCESS_TOKEN") || "";
+const BUFFER_LINKEDIN_ID = Deno.env.get("BUFFER_LINKEDIN_CHANNEL_ID") || "";
+const BUFFER_INSTAGRAM_ID = Deno.env.get("BUFFER_INSTAGRAM_CHANNEL_ID") || "";
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const url = new URL(req.url);
+    let body: any = {};
+    if (req.method === "POST") {
+      try {
+        body = await req.json();
+      } catch (_) {}
+    }
+
+    const action = body.action || url.searchParams.get("action") || "status";
+
+    // ── 1. ACTION: status ─────────────────────────────────────────────
+    if (action === "status") {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/social_content_calendar?select=id,day_number,status,headline_main`,
+        {
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+          },
+        }
+      );
+      const allRows: any[] = await res.json();
+      const total = allRows.length;
+      const completed = allRows.filter((r) => r.status === "completed").length;
+      const pending = allRows.filter((r) => r.status === "pending").length;
+      const nextPending = allRows
+        .filter((r) => r.status === "pending")
+        .sort((a, b) => a.day_number - b.day_number)[0];
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          total,
+          completed,
+          pending,
+          next_day: nextPending ? nextPending.day_number : null,
+          next_headline: nextPending ? nextPending.headline_main : null,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── 2. ACTION: reset-day ─────────────────────────────────────────
+    if (action === "reset-day") {
+      const dayNum = body.day_number || url.searchParams.get("day_number");
+      const id = body.id || url.searchParams.get("id");
+
+      let filter = id ? `id=eq.${id}` : `day_number=eq.${dayNum}`;
+      await fetch(`${SUPABASE_URL}/rest/v1/social_content_calendar?${filter}`, {
+        method: "PATCH",
+        headers: {
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          status: "pending",
+          published_at: null,
+          buffer_linkedin_id: null,
+          buffer_instagram_id: null,
+          updated_at: new Date().toISOString(),
+        }),
+      });
+
+      return new Response(
+        JSON.stringify({ success: true, message: `Day ${dayNum || id} reset to pending for reposting.` }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── 3. ACTION: run-daily-post / trigger-day / trigger-next ─────────
+    if (action === "run-daily-post" || action === "trigger-next" || action === "trigger-day") {
+      const dryRun = body.dry_run === true || url.searchParams.get("dry_run") === "true";
+      const targetDay = body.day_number || url.searchParams.get("day_number");
+
+      let fetchUrl = targetDay
+        ? `${SUPABASE_URL}/rest/v1/social_content_calendar?day_number=eq.${targetDay}&limit=1`
+        : `${SUPABASE_URL}/rest/v1/social_content_calendar?status=eq.pending&order=day_number.asc&limit=1`;
+
+      // A. Fetch row
+      const fetchRes = await fetch(fetchUrl, {
+        headers: {
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+        },
+      });
+      const rows: any[] = await fetchRes.json();
+      if (!rows || rows.length === 0) {
+        return new Response(
+          JSON.stringify({ success: false, error: "No matching row found in calendar." }),
+          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const row = rows[0];
+
+      // B. Generate FLUX.1 Image via Cloudflare AI
+      const prompt = `Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people`;
+
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ prompt }),
+        }
+      );
+
+      if (!cfRes.ok) {
+        const cfErr = await cfRes.text();
+        throw new Error(`Cloudflare AI error (${cfRes.status}): ${cfErr}`);
+      }
+
+      const cfJson = await cfRes.json();
+      const base64Data = cfJson.result?.image;
+      if (!base64Data) throw new Error("No image data returned from Cloudflare");
+
+      // C. Convert base64 to binary and upload to Supabase Storage
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      const fileName = `posts/day_${row.day_number}_${Date.now()}.png`;
+      const uploadRes = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/social_assets/${fileName}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "image/png",
+            "x-upsert": "true",
+          },
+          body: bytes,
+        }
+      );
+
+      if (!uploadRes.ok) {
+        const upErr = await uploadRes.text();
+        throw new Error(`Supabase Storage upload error: ${upErr}`);
+      }
+
+      const publicImageUrl = `${SUPABASE_URL}/storage/v1/object/public/social_assets/${fileName}`;
+
+      // D. Post via Buffer GraphQL
+      let linkedinPostId: string | null = null;
+      let instagramPostId: string | null = null;
+
+      if (!dryRun && BUFFER_TOKEN) {
+        const caption = [
+          `${row.headline_main} ${row.headline_highlight || ""}`.trim(),
+          row.slogan ? `\n${row.slogan}` : "",
+          "\n",
+          row.caption || "",
+          "\n",
+          row.cta_badge ? `👉 ${row.cta_badge}` : "",
+          "🌐 pyrow.in  |  📧 hello@pyrow.in\n",
+          row.hashtags || "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        const mutation = `
+          mutation CreatePost($input: CreatePostInput!) {
+            createPost(input: $input) {
+              ... on PostActionSuccess {
+                post { id status }
+              }
+              ... on UserError {
+                message
+              }
+            }
+          }
+        `;
+
+        const pushToBuffer = async (channelId: string) => {
+          const bRes = await fetch("https://api.buffer.com/graphql", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${BUFFER_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              query: mutation,
+              variables: {
+                input: {
+                  channelId,
+                  content: {
+                    text: caption,
+                    media: [{ url: publicImageUrl, altText: "PyRow Social Post" }],
+                  },
+                  scheduling: { type: "queue" },
+                },
+              },
+            }),
+          });
+          const bJson = await bRes.json();
+          return bJson.data?.createPost?.post?.id || null;
+        };
+
+        if (BUFFER_LINKEDIN_ID) linkedinPostId = await pushToBuffer(BUFFER_LINKEDIN_ID);
+        if (BUFFER_INSTAGRAM_ID) instagramPostId = await pushToBuffer(BUFFER_INSTAGRAM_ID);
+      }
+
+      // E. Mark row completed in Supabase
+      if (!dryRun) {
+        await fetch(`${SUPABASE_URL}/rest/v1/social_content_calendar?id=eq.${row.id}`, {
+          method: "PATCH",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            status: "completed",
+            image_url: publicImageUrl,
+            published_at: new Date().toISOString(),
+            buffer_linkedin_id: linkedinPostId,
+            buffer_instagram_id: instagramPostId,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          dry_run: dryRun,
+          day_number: row.day_number,
+          headline: row.headline_main,
+          image_url: publicImageUrl,
+          linkedin_post_id: linkedinPostId,
+          instagram_post_id: instagramPostId,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response(JSON.stringify({ error: `Unknown action '${action}'` }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ success: false, error: err.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
