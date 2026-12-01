@@ -68,8 +68,20 @@ Deno.serve(async (req: Request) => {
     if (action === "reset-day") {
       const dayNum = body.day_number || url.searchParams.get("day_number");
       const id = body.id || url.searchParams.get("id");
+      const clearImage = body.clear_image === true || url.searchParams.get("clear_image") === "true";
 
-      let filter = id ? `id=eq.${id}` : `day_number=eq.${dayNum}`;
+      const filter = id ? `id=eq.${id}` : `day_number=eq.${dayNum}`;
+      const resetPatch: Record<string, any> = {
+        status: "pending",
+        published_at: null,
+        buffer_linkedin_id: null,
+        buffer_instagram_id: null,
+        updated_at: new Date().toISOString(),
+      };
+      if (clearImage) {
+        resetPatch.image_url = null;
+      }
+
       await fetch(`${SUPABASE_URL}/rest/v1/social_content_calendar?${filter}`, {
         method: "PATCH",
         headers: {
@@ -78,13 +90,7 @@ Deno.serve(async (req: Request) => {
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
-        body: JSON.stringify({
-          status: "pending",
-          published_at: null,
-          buffer_linkedin_id: null,
-          buffer_instagram_id: null,
-          updated_at: new Date().toISOString(),
-        }),
+        body: JSON.stringify(resetPatch),
       });
 
       return new Response(
@@ -118,13 +124,27 @@ Deno.serve(async (req: Request) => {
       }
       const row = rows[0];
 
-      // B. Resolve Post Image (Use existing full luxury composite ad if available, else generate)
+      // B. Resolve Post Image (Use existing full luxury composite ad if available, else generate clean studio background)
       let publicImageUrl: string | null = row.image_url;
       const isBlankTest = !publicImageUrl || publicImageUrl.includes("1796053280810");
 
+      const buildPyRowPrompt = (r: any) => {
+        const style = String(r.ad_style || "").toLowerCase();
+        if (style.includes("split") || style.includes("comparison")) {
+          return "Dark luxury tech studio, cinematic dual lighting with subtle amber glow on left and vibrant neon purple and cyan raytracing on right, sleek reflective black glass desk, minimal composition, 8k resolution, Octane render, photorealistic, no text, no letters, no logos, no watermarks, no people, no spreadsheets, no tables";
+        }
+        if (style.includes("cyber") || style.includes("glassmorphic")) {
+          return "Futuristic 3D luxury tech digital art of floating crystalline geometric glass nodes, illuminated by vibrant glowing neon purple, ultraviolet and electric cyan laser lines, dark obsidian reflective surface, volumetric lighting, Octane render, 8k, photorealistic, no text, no letters, no logos, no watermarks, no people";
+        }
+        if (style.includes("blueprint") || style.includes("tech")) {
+          return "Deep midnight blue and ultraviolet architectural tech blueprint aesthetic, glowing 3D circuit pathways and sleek abstract geometric light lines on matte dark slate, minimal composition, 8k resolution, no text, no letters, no logos, no watermarks, no people";
+        }
+        return "Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people";
+      };
+
       if (isBlankTest) {
-        // Generate FLUX.1 Image via Cloudflare AI
-        const prompt = row.image_prompt || `Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people`;
+        // Generate clean FLUX.1 background via Cloudflare AI (never pass text/spreadsheet descriptions to FLUX)
+        const prompt = buildPyRowPrompt(row);
 
         const cfRes = await fetch(
           `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,

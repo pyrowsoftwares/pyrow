@@ -272,21 +272,35 @@ function renderCyberGlassmorphic({ headlineMain, headlineHighlight, slogan, ctaB
 // TEMPLATE 4: Tech Blueprint (Architectural Schematic Flow)
 // ═══════════════════════════════════════════════════════════════════════════════
 function renderTechBlueprint({ headlineMain, headlineHighlight, slogan, ctaBadge, category }) {
-  const hLines = wrapToLines(`${headlineMain} ${headlineHighlight}`.replace(/[🌟🚀]/g, ''), 26, 2);
+  const line1 = String(headlineMain || '').replace(/[🌟🚀]/g, '').trim();
+  const line2 = String(headlineHighlight || '').replace(/[🌟🚀]/g, '').trim();
+  const hLines = (line1 && line2)
+    ? [truncate(line1, 40), truncate(line2, 42)]
+    : wrapToLines(`${line1} ${line2}`.trim(), 38, 2);
+
+  const renderCardLines = (x, startY, text) => {
+    const lines = wrapToLines(text, 24, 3);
+    return lines
+      .map(
+        (ln, i) =>
+          `<text x="${x}" y="${startY + i * 24}" font-family="'Segoe UI', Arial, sans-serif" font-size="15" fill="rgba(255,255,255,0.78)">${esc(ln)}</text>`
+      )
+      .join('\n  ');
+  };
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   ${SHARED_DEFS}
-  <rect x="0" y="0" width="${W}" height="240" fill="url(#topVignette)"/>
+  <rect x="0" y="0" width="${W}" height="260" fill="url(#topVignette)"/>
   ${buildCategoryBadge(category)}
 
-  <text x="55" y="180" font-family="'Segoe UI', 'Arial Black', sans-serif" font-size="44" font-weight="900" fill="#FFFFFF" letter-spacing="-0.5">${esc(hLines[0] || '')}</text>
-  ${hLines[1] ? `<text x="55" y="235" font-family="'Segoe UI', 'Arial Black', sans-serif" font-size="44" font-weight="900" fill="#C084FC" letter-spacing="-0.5">${esc(hLines[1])}</text>` : ''}
+  <text x="55" y="185" font-family="'Segoe UI', 'Arial Black', sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" letter-spacing="-0.5">${esc(hLines[0] || '')}</text>
+  ${hLines[1] ? `<text x="55" y="236" font-family="'Segoe UI', 'Arial Black', sans-serif" font-size="38" font-weight="900" fill="#C084FC" letter-spacing="-0.5">${esc(hLines[1])}</text>` : ''}
 
   <!-- Step 1 -->
   <rect x="55" y="310" width="280" height="340" rx="20" fill="#110826" fill-opacity="0.94" stroke="#A855F7" stroke-width="1.5"/>
-  <text x="85" y="360" font-family="'Segoe UI', Arial, sans-serif" font-size="32">📁</text>
-  <text x="85" y="415" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">VIP Client Portal</text>
-  <text x="85" y="450" font-family="'Segoe UI', Arial, sans-serif" font-size="15" fill="rgba(255,255,255,0.7)">Instant secure access to project milestones, documents &amp; assets in one place.</text>
+  <text x="85" y="362" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="800" fill="#C084FC">01 • CLIENT PORTAL</text>
+  <text x="85" y="408" font-family="'Segoe UI', Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">VIP Client Portal</text>
+  ${renderCardLines(85, 448, 'Instant secure access to project milestones, docs & assets in one place.')}
   <rect x="85" y="580" width="130" height="30" rx="15" fill="rgba(168, 85, 247, 0.2)" stroke="#C084FC" stroke-width="1"/>
   <text x="150" y="600" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="800" fill="#E879F9" text-anchor="middle">ZERO EMAILS</text>
 
@@ -294,9 +308,9 @@ function renderTechBlueprint({ headlineMain, headlineHighlight, slogan, ctaBadge
 
   <!-- Step 2 -->
   <rect x="400" y="310" width="280" height="340" rx="20" fill="#110826" fill-opacity="0.94" stroke="#A855F7" stroke-width="1.5"/>
-  <text x="430" y="360" font-family="'Segoe UI', Arial, sans-serif" font-size="32">💳</text>
-  <text x="430" y="415" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">1-Click Billing</text>
-  <text x="430" y="450" font-family="'Segoe UI', Arial, sans-serif" font-size="15" fill="rgba(255,255,255,0.7)">Automated invoices, UPI/Stripe payments &amp; real-time payment verification.</text>
+  <text x="430" y="362" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="800" fill="#38BDF8">02 • PAYMENTS</text>
+  <text x="430" y="408" font-family="'Segoe UI', Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">1-Click Billing</text>
+  ${renderCardLines(430, 448, 'Automated GST invoices, UPI/Stripe payments & instant verification.')}
   <rect x="430" y="580" width="140" height="30" rx="15" fill="rgba(56, 189, 248, 0.2)" stroke="#38BDF8" stroke-width="1"/>
   <text x="500" y="600" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="800" fill="#38BDF8" text-anchor="middle">INSTANT PAY</text>
 
@@ -304,9 +318,9 @@ function renderTechBlueprint({ headlineMain, headlineHighlight, slogan, ctaBadge
 
   <!-- Step 3 -->
   <rect x="745" y="310" width="280" height="340" rx="20" fill="#110826" fill-opacity="0.94" stroke="#C084FC" stroke-width="2"/>
-  <text x="775" y="360" font-family="'Segoe UI', Arial, sans-serif" font-size="32">📈</text>
-  <text x="775" y="415" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">Realtime Status</text>
-  <text x="775" y="450" font-family="'Segoe UI', Arial, sans-serif" font-size="15" fill="rgba(255,255,255,0.7)">Clients track live development sprints without asking for manual updates.</text>
+  <text x="775" y="362" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="800" fill="#E879F9">03 • TRACKING</text>
+  <text x="775" y="408" font-family="'Segoe UI', Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">Realtime Status</text>
+  ${renderCardLines(775, 448, 'Clients track live sprints without asking for manual updates.')}
   <rect x="775" y="580" width="150" height="30" rx="15" fill="rgba(168, 85, 247, 0.2)" stroke="#C084FC" stroke-width="1"/>
   <text x="850" y="600" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="800" fill="#E879F9" text-anchor="middle">100% RETENTION</text>
 
