@@ -663,8 +663,15 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
   if (!email) return { success: false, error: 'Invoice has no client email address.' };
 
   const name = invoice.client_name?.trim() || 'Client';
-  const isPaid = invoice.status === 'paid';
-  const subject = `Tax Invoice & Receipt #${invoice.invoice_number} [${isPaid ? 'PAID' : 'DUE'}] — Pyrow Software`;
+  const totalAmount = Number(invoice.total_amount || 0);
+  const amountPaid = invoice.status === 'paid' ? totalAmount : Math.min(totalAmount, Math.max(0, Number(invoice.amount_paid || 0)));
+  const balanceRemaining = Math.max(0, totalAmount - amountPaid);
+  const monthlyMaintenance = Math.max(0, Number(invoice.monthly_maintenance || 0));
+  const extraActivitiesNote = invoice.extra_activities_note?.trim() || '';
+  const isPaid = invoice.status === 'paid' || (totalAmount > 0 && balanceRemaining === 0);
+  const isPartial = !isPaid && amountPaid > 0;
+
+  const subject = `Tax Invoice & Receipt #${invoice.invoice_number} [${isPaid ? 'PAID' : isPartial ? 'ADVANCE PAID / BALANCE DUE' : 'DUE'}] — Pyrow Software`;
 
   const detailsList: { label: string; value: string }[] = [
     { label: 'Invoice Reference', value: invoice.invoice_number },
@@ -672,10 +679,16 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
       label: 'Client / Enterprise',
       value: `${invoice.client_name}${invoice.client_company ? ` (${invoice.client_company})` : ''}`,
     },
-    { label: 'Payment Status', value: invoice.status.toUpperCase() },
-    { label: 'Total Invoice Amount', value: `₹${Number(invoice.total_amount).toLocaleString('en-IN')}` },
+    { label: 'Payment Status', value: isPaid ? 'PAID IN FULL' : isPartial ? 'ADVANCE PAID (BALANCE DUE)' : invoice.status.toUpperCase() },
+    { label: 'Total Invoice Amount', value: `₹${totalAmount.toLocaleString('en-IN')}` },
+    { label: 'Amount Paid (Advance)', value: `₹${amountPaid.toLocaleString('en-IN')}` },
+    { label: 'Balance To Be Paid', value: `₹${balanceRemaining.toLocaleString('en-IN')}` },
     { label: 'Due Date / Terms', value: invoice.due_date ? `Due: ${invoice.due_date}` : 'Immediate on Receipt' },
   ];
+
+  if (monthlyMaintenance > 0) {
+    detailsList.push({ label: 'Monthly Maintenance', value: `₹${monthlyMaintenance.toLocaleString('en-IN')} / month` });
+  }
 
   if (invoice.client_gstin) {
     detailsList.push({ label: 'Client GSTIN', value: invoice.client_gstin });
@@ -699,6 +712,27 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
     )
     .join('');
 
+  const maintenanceAndExtrasHtml =
+    monthlyMaintenance > 0 || extraActivitiesNote
+      ? `
+    <div style="margin: 16px 0; padding: 14px 16px; background-color: #14182b; border: 1px solid #2b3252; border-radius: 12px; font-family: monospace; font-size: 12px; color: #cbd5e1;">
+      <div style="color: #c084fc; font-weight: 700; text-transform: uppercase; font-size: 11px; margin-bottom: 6px;">
+        Recurring Maintenance & Extra Feature Charges
+      </div>
+      ${
+        monthlyMaintenance > 0
+          ? `<div style="margin-bottom: 6px;">• <strong style="color: #ffffff;">Monthly Maintenance Fee:</strong> <span style="color: #34d399; font-weight: 700;">₹${monthlyMaintenance.toLocaleString('en-IN')} / month</span></div>`
+          : ''
+      }
+      ${
+        extraActivitiesNote
+          ? `<div>• <strong style="color: #ffffff;">Extra Paid Features / Activities:</strong> ${escapeHtml(extraActivitiesNote)}</div>`
+          : ''
+      }
+    </div>
+  `
+      : '';
+
   const primaryMessage = `
     Please find attached your official Tax Invoice and Payment Ledger record for <strong>#${escapeHtml(
       invoice.invoice_number
@@ -707,7 +741,9 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
     ${
       isPaid
         ? '<span style="color: #34d399; font-weight: bold;">Status: PAYMENT RECEIVED & VERIFIED</span>'
-        : '<span style="color: #fbbf24; font-weight: bold;">Status: PAYMENT PENDING</span>'
+        : isPartial
+          ? `<span style="color: #fbbf24; font-weight: bold;">Status: ADVANCE PAID (₹${amountPaid.toLocaleString('en-IN')}) — BALANCE TO BE PAID: ₹${balanceRemaining.toLocaleString('en-IN')}</span>`
+          : '<span style="color: #fbbf24; font-weight: bold;">Status: PAYMENT PENDING</span>'
     }
     <div style="margin: 20px 0; background-color: #111422; border: 1px solid #20263b; border-radius: 12px; overflow: hidden;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
@@ -721,20 +757,27 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
         <tbody>
           ${itemsTableHtml}
           <tr>
-            <td colspan="2" align="right" style="padding: 10px 12px; font-size: 12px; color: #94a3b8; font-family: monospace; font-weight: 600;">Total Amount (INR):</td>
-            <td align="right" style="padding: 10px 12px; font-size: 15px; color: #10b981; font-family: monospace; font-weight: 800;">₹${Number(
-              invoice.total_amount
-            ).toLocaleString('en-IN')}</td>
+            <td colspan="2" align="right" style="padding: 8px 12px; font-size: 12px; color: #94a3b8; font-family: monospace; font-weight: 600;">Total Invoice Amount (INR):</td>
+            <td align="right" style="padding: 8px 12px; font-size: 13px; color: #ffffff; font-family: monospace; font-weight: 700;">₹${totalAmount.toLocaleString('en-IN')}</td>
+          </tr>
+          <tr>
+            <td colspan="2" align="right" style="padding: 6px 12px; font-size: 12px; color: #34d399; font-family: monospace; font-weight: 600;">Amount Paid (Advance):</td>
+            <td align="right" style="padding: 6px 12px; font-size: 13px; color: #34d399; font-family: monospace; font-weight: 700;">- ₹${amountPaid.toLocaleString('en-IN')}</td>
+          </tr>
+          <tr style="background-color: #161a2c; border-top: 1px solid #242b42;">
+            <td colspan="2" align="right" style="padding: 10px 12px; font-size: 12px; color: #fbbf24; font-family: monospace; font-weight: 700;">Balance Remaining (To Be Paid):</td>
+            <td align="right" style="padding: 10px 12px; font-size: 15px; color: ${balanceRemaining > 0 ? '#fbbf24' : '#10b981'}; font-family: monospace; font-weight: 800;">₹${balanceRemaining.toLocaleString('en-IN')}</td>
           </tr>
         </tbody>
       </table>
     </div>
+    ${maintenanceAndExtrasHtml}
   `;
 
   const html = buildPyrowEmailHtml({
     recipientName: name,
     headline: `Invoice #${invoice.invoice_number}`,
-    subheadline: isPaid ? 'Official Payment Receipt' : 'Payment Invoice Due',
+    subheadline: isPaid ? 'Official Payment Receipt' : isPartial ? 'Advance Payment Receipt & Balance Due' : 'Payment Invoice Due',
     primaryMessage,
     detailsList,
     callToAction: {
@@ -748,7 +791,7 @@ export async function sendInvoiceEmail(invoice: InvoiceRecord): Promise<SendEmai
     to: [email],
     displayName: 'Pyrow Software',
     subject,
-    text: `Invoice #${invoice.invoice_number} from Pyrow Software. Total Amount: ₹${invoice.total_amount}. Status: ${invoice.status}.`,
+    text: `Invoice #${invoice.invoice_number} from Pyrow Software. Total: ₹${totalAmount}, Paid (Advance): ₹${amountPaid}, Balance To Be Paid: ₹${balanceRemaining}.${monthlyMaintenance > 0 ? ` Monthly Maintenance: ₹${monthlyMaintenance}/month.` : ''}${extraActivitiesNote ? ` Extra Features/Activities: ${extraActivitiesNote}` : ''}`,
     html,
     bcc: ['support@pyrow.in'],
     emailType: 'invoice',

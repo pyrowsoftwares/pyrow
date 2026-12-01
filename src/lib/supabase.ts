@@ -97,6 +97,9 @@ export interface InvoiceRecord {
   tax_rate?: number;
   tax_amount?: number;
   total_amount: number;
+  amount_paid?: number;
+  monthly_maintenance?: number;
+  extra_activities_note?: string;
   status: 'paid' | 'pending' | 'overdue' | 'cancelled';
   due_date?: string;
   payment_mode?: string;

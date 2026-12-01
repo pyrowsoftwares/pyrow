@@ -497,6 +497,29 @@ export const AdminPage: React.FC = () => {
     terms: '50% advance upon contract signing, 50% upon final staging approval and production go-live.',
   });
 
+  const DEFAULT_EXTRA_ACTIVITIES_NOTE =
+    'Extra features & third-party activities (WhatsApp Business API notifications, SMS alerts, extra cloud storage, or new add-on modules) are billed separately as applicable.';
+
+  const getInvoiceFinancials = (inv: Partial<InvoiceRecord>) => {
+    const total = Math.max(0, Number(inv.total_amount || 0));
+    const rawPaid = inv.status === 'paid' ? total : Math.max(0, Number(inv.amount_paid || 0));
+    const amountPaid = Math.min(total, rawPaid);
+    const balanceDue = Math.max(0, total - amountPaid);
+    const isPaidInFull = inv.status === 'paid' || (total > 0 && balanceDue === 0);
+    const isPartial = !isPaidInFull && amountPaid > 0;
+    const monthlyMaintenance = Math.max(0, Number(inv.monthly_maintenance || 0));
+    const extraActivitiesNote = (inv.extra_activities_note || '').trim();
+    return {
+      total,
+      amountPaid,
+      balanceDue,
+      isPaidInFull,
+      isPartial,
+      monthlyMaintenance,
+      extraActivitiesNote,
+    };
+  };
+
   // Billing & Invoice State
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [activeInvoicePreview, setActiveInvoicePreview] = useState<InvoiceRecord | null>(null);
@@ -516,6 +539,9 @@ export const AdminPage: React.FC = () => {
     tax_rate: 18,
     tax_amount: 0,
     total_amount: 0,
+    amount_paid: 0,
+    monthly_maintenance: 0,
+    extra_activities_note: '',
     status: 'pending',
     due_date: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
     payment_mode: 'UPI',
@@ -915,7 +941,24 @@ export const AdminPage: React.FC = () => {
     const subtotal = Number(invoice.subtotal || 0);
     const taxRate = Number(invoice.tax_rate ?? 18);
     const taxAmount = Number(invoice.tax_amount || 0);
-    const totalAmount = Number(invoice.total_amount || 0);
+    const {
+      total: totalAmount,
+      amountPaid,
+      balanceDue,
+      isPaidInFull,
+      isPartial,
+      monthlyMaintenance,
+      extraActivitiesNote,
+    } = getInvoiceFinancials(invoice);
+
+    const statusBadgeText = isPaidInFull
+      ? 'PAYMENT DONE ✓'
+      : isPartial
+        ? 'ADVANCE PAID'
+        : 'PAYMENT PENDING';
+    const statusBadgeStyle = isPaidInFull
+      ? 'background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;'
+      : 'background: #fef3c7; color: #92400e; border: 1px solid #fde68a;';
 
     const html = `<!DOCTYPE html>
 <html lang="en">
@@ -1179,6 +1222,7 @@ export const AdminPage: React.FC = () => {
           <img class="brand-icon" src="${origin}/assets/pyrow-icon-transparent.png" alt="Pyrow Icon" />
           <img class="brand-wordmark" src="${origin}/assets/pyrow-logo-transparent.png" alt="Pyrow" />
           <span class="badge">${taxRate > 0 ? 'Tax Invoice' : 'Commercial Invoice'}</span>
+          <span class="badge" style="${statusBadgeStyle}">${statusBadgeText}</span>
         </div>
         <div class="subhead">${taxRate > 0 ? 'GSTIN: 33AAACP9842K1Z9 • HSN/SAC: 998314' : 'Enterprise Software Engineering • Cloud Architecture'}</div>
         <div class="contact">support@pyrow.in • +91 73581 63590 • https://pyrow.in</div>
@@ -1226,6 +1270,24 @@ export const AdminPage: React.FC = () => {
       <strong>Amount in Words:</strong> ${numberToIndianWords(totalAmount)}
     </div>
 
+    ${(monthlyMaintenance > 0 || extraActivitiesNote) ? `
+      <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #7c3aed; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-family: monospace; font-size: 11px; color: #1e293b;">
+        <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #6d28d9; margin-bottom: 6px;">
+          Recurring Maintenance & Extra Paid Features
+        </div>
+        ${monthlyMaintenance > 0 ? `
+          <div style="margin-bottom: ${extraActivitiesNote ? '5px' : '0'};">
+            <strong>Monthly Maintenance Amount:</strong> <span style="color: #059669; font-weight: 800;">₹${monthlyMaintenance.toLocaleString('en-IN')} / month</span> (Cloud hosting, backups, monitoring & ongoing support)
+          </div>
+        ` : ''}
+        ${extraActivitiesNote ? `
+          <div style="line-height: 1.5;">
+            <strong>Extra Activities / Paid Features:</strong> ${extraActivitiesNote.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+
     <div class="footer-section" style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
       <div class="totals-area">
         <div class="totals-row">
@@ -1247,9 +1309,17 @@ export const AdminPage: React.FC = () => {
             <span>₹0.00 (Without GST / 0%)</span>
           </div>
         `}
-        <div class="totals-row grand">
-          <span>Total Payable:</span>
-          <span class="amount">₹${totalAmount.toLocaleString('en-IN')}</span>
+        <div class="totals-row" style="border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 4px; font-weight: 700; color: #0f172a;">
+          <span>Total Invoice Amount:</span>
+          <span>₹${totalAmount.toLocaleString('en-IN')}</span>
+        </div>
+        <div class="totals-row" style="color: #059669; font-weight: 700;">
+          <span>Amount Paid (Advance):</span>
+          <span>- ₹${amountPaid.toLocaleString('en-IN')}</span>
+        </div>
+        <div class="totals-row grand" style="background: ${balanceDue > 0 ? '#fffbeb' : '#ecfdf5'}; padding: 8px 10px; border-radius: 8px; border-top: 2px solid #0f172a;">
+          <span>Balance To Be Paid:</span>
+          <span class="amount" style="color: ${balanceDue > 0 ? '#b45309' : '#059669'};">₹${balanceDue.toLocaleString('en-IN')}</span>
         </div>
       </div>
     </div>
@@ -1392,6 +1462,9 @@ export const AdminPage: React.FC = () => {
       tax_rate: 18,
       tax_amount: 0,
       total_amount: 0,
+      amount_paid: 0,
+      monthly_maintenance: 0,
+      extra_activities_note: DEFAULT_EXTRA_ACTIVITIES_NOTE,
       status: 'pending',
       due_date: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
       payment_mode: 'UPI',
@@ -1893,6 +1966,9 @@ export const AdminPage: React.FC = () => {
       tax_rate: Number(quote.tax_rate ?? 18),
       tax_amount: Number(quote.tax_amount || 0),
       total_amount: Number(quote.total_amount || 0),
+      amount_paid: 0,
+      monthly_maintenance: 0,
+      extra_activities_note: DEFAULT_EXTRA_ACTIVITIES_NOTE,
       payment_mode: 'UPI',
       status: 'pending',
       due_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
@@ -2088,9 +2164,19 @@ export const AdminPage: React.FC = () => {
   const handleSaveInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
     soundFX.playChime();
+    const totalAmt = Math.max(0, Number(invoiceFormData.total_amount || 0));
+    const enteredPaid = Math.max(0, Number(invoiceFormData.amount_paid || 0));
+    const finalPaid = invoiceFormData.status === 'paid' ? totalAmt : Math.min(totalAmt, enteredPaid);
+    const finalStatus: InvoiceRecord['status'] =
+      totalAmt > 0 && finalPaid >= totalAmt ? 'paid' : invoiceFormData.status || 'pending';
+
     const payload = {
       ...invoiceFormData,
       invoice_number: invoiceFormData.invoice_number || `INV-${Date.now()}`,
+      amount_paid: finalPaid,
+      monthly_maintenance: Math.max(0, Number(invoiceFormData.monthly_maintenance || 0)),
+      extra_activities_note: (invoiceFormData.extra_activities_note || '').trim(),
+      status: finalStatus,
     };
 
     if (editingInvoiceId) {
@@ -2128,6 +2214,9 @@ export const AdminPage: React.FC = () => {
       client_phone: inv.client_phone || '',
       client_company: inv.client_company || '',
       client_gstin: inv.client_gstin || '',
+      amount_paid: inv.status === 'paid' ? Number(inv.total_amount || 0) : Number(inv.amount_paid || 0),
+      monthly_maintenance: Number(inv.monthly_maintenance || 0),
+      extra_activities_note: inv.extra_activities_note || '',
       status: inv.status || 'pending',
       due_date: inv.due_date || new Date().toISOString().slice(0, 10),
       items: (inv.items && inv.items.length > 0)
@@ -2164,19 +2253,22 @@ export const AdminPage: React.FC = () => {
     if (!invoice.id) return;
 
     if (newStatus === 'paid') {
+      const { balanceDue, amountPaid } = getInvoiceFinancials(invoice);
       const confirmed = await confirmAction({
         title: 'Mark Payment as Received?',
-        text: `Record payment received for Tax Invoice #${invoice.invoice_number} (₹${Number(invoice.total_amount).toLocaleString('en-IN')}) from ${invoice.client_name}? Status will update to PAID.`,
+        text: `Record full clearance for Tax Invoice #${invoice.invoice_number} (${amountPaid > 0 && balanceDue > 0 ? `Balance ₹${balanceDue.toLocaleString('en-IN')} of Total ₹${Number(invoice.total_amount).toLocaleString('en-IN')}` : `₹${Number(invoice.total_amount).toLocaleString('en-IN')}`}) from ${invoice.client_name}? Status will update to PAID.`,
         confirmButtonText: 'Yes, Payment Done',
         danger: false,
       });
       if (!confirmed) return;
     }
 
+    const updatedPaid = newStatus === 'paid' ? Number(invoice.total_amount || 0) : 0;
+
     soundFX.playClick();
     const { error } = await supabase
       .from('invoices')
-      .update({ status: newStatus })
+      .update({ status: newStatus, amount_paid: updatedPaid })
       .eq('id', invoice.id);
 
     if (error) {
@@ -2184,10 +2276,12 @@ export const AdminPage: React.FC = () => {
     } else {
       soundFX.playChime();
       setInvoices((prev) =>
-        prev.map((i) => (i.id === invoice.id ? { ...i, status: newStatus } : i))
+        prev.map((i) => (i.id === invoice.id ? { ...i, status: newStatus, amount_paid: updatedPaid } : i))
       );
       if (activeInvoicePreview?.id === invoice.id) {
-        setActiveInvoicePreview((prev) => (prev ? { ...prev, status: newStatus } : null));
+        setActiveInvoicePreview((prev) =>
+          prev ? { ...prev, status: newStatus, amount_paid: updatedPaid } : null
+        );
       }
       showAlert({
         title: newStatus === 'paid' ? 'Payment Recorded!' : 'Status Updated',
@@ -2544,8 +2638,10 @@ export const AdminPage: React.FC = () => {
 
   // Billing Metrics
   const totalInvoiced = invoices.reduce((sum, i) => sum + Number(i.total_amount || 0), 0);
-  const totalCollected = invoices.filter((i) => i.status === 'paid').reduce((sum, i) => sum + Number(i.total_amount || 0), 0);
-  const totalPending = invoices.filter((i) => i.status === 'pending').reduce((sum, i) => sum + Number(i.total_amount || 0), 0);
+  const totalCollected = invoices.reduce((sum, i) => sum + getInvoiceFinancials(i).amountPaid, 0);
+  const totalPending = invoices
+    .filter((i) => i.status !== 'cancelled')
+    .reduce((sum, i) => sum + getInvoiceFinancials(i).balanceDue, 0);
   const totalGst = invoices.reduce((sum, i) => sum + Number(i.tax_amount || 0), 0);
 
   if (authLoading) {
@@ -3524,7 +3620,19 @@ export const AdminPage: React.FC = () => {
                           </td>
                         </tr>
                       ) : (
-                        invoices.map((inv) => (
+                        invoices.map((inv) => {
+                          const {
+                            total,
+                            amountPaid,
+                            balanceDue,
+                            isPaidInFull,
+                            isPartial,
+                            monthlyMaintenance,
+                            extraActivitiesNote,
+                          } = getInvoiceFinancials(inv);
+                          const waText = `Dear ${inv.client_name}, here is your GST Tax Invoice ${inv.invoice_number} from Pyrow Technologies. Total: ₹${total.toLocaleString('en-IN')}, Amount Paid (Advance): ₹${amountPaid.toLocaleString('en-IN')}, Balance To Be Paid: ₹${balanceDue.toLocaleString('en-IN')}.${monthlyMaintenance > 0 ? ` Monthly Maintenance: ₹${monthlyMaintenance.toLocaleString('en-IN')}/mo.` : ''}${extraActivitiesNote ? ` Extra Features Note: ${extraActivitiesNote}` : ''} Due date: ${inv.due_date || 'Immediate'}. Thank you!`;
+
+                          return (
                           <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
                             <td className="py-3 text-violet-600 dark:text-violet-400 font-bold">{inv.invoice_number}</td>
                             <td className="py-3 text-slate-900 dark:text-white font-medium">
@@ -3553,28 +3661,62 @@ export const AdminPage: React.FC = () => {
                               <div>{new Date(inv.created_at || '').toLocaleDateString('en-IN')}</div>
                               <div className="text-[10px] text-slate-400 dark:text-zinc-500">Due: {inv.due_date || 'Immediate'}</div>
                             </td>
-                            <td className="py-3 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                              ₹{Number(inv.total_amount).toLocaleString('en-IN')}
+                            <td className="py-3">
+                              <div className="text-slate-900 dark:text-white font-bold text-sm">
+                                ₹{total.toLocaleString('en-IN')}
+                              </div>
+                              {amountPaid > 0 && balanceDue > 0 ? (
+                                <div className="text-[10px] space-y-0.5 mt-0.5">
+                                  <div className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                    Paid: ₹{amountPaid.toLocaleString('en-IN')}
+                                  </div>
+                                  <div className="text-amber-600 dark:text-amber-400 font-bold">
+                                    To Be Paid: ₹{balanceDue.toLocaleString('en-IN')}
+                                  </div>
+                                </div>
+                              ) : balanceDue > 0 ? (
+                                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                                  To Be Paid: ₹{balanceDue.toLocaleString('en-IN')}
+                                </div>
+                              ) : (
+                                <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                                  Paid in Full
+                                </div>
+                              )}
+                              {monthlyMaintenance > 0 && (
+                                <div className="text-[10px] text-violet-600 dark:text-violet-400 font-semibold mt-0.5">
+                                  + ₹{monthlyMaintenance.toLocaleString('en-IN')}/mo maint.
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 text-slate-700 dark:text-zinc-300">{inv.payment_mode || 'UPI'}</td>
                             <td className="py-3">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateInvoiceStatus(inv, inv.status === 'paid' ? 'pending' : 'paid')}
-                                className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-mono font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs hover:scale-105 active:scale-95 ${inv.status === 'paid'
+                                onClick={() => handleUpdateInvoiceStatus(inv, isPaidInFull ? 'pending' : 'paid')}
+                                className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-mono font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs hover:scale-105 active:scale-95 ${isPaidInFull
                                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
-                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                                  : isPartial
+                                    ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 hover:bg-violet-500/25'
+                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
                                 }`}
                                 title={
-                                  inv.status === 'paid'
+                                  isPaidInFull
                                     ? 'Payment Done ✓ — Click to change to Pending'
-                                    : 'Payment Pending — Click to Mark Payment Done'
+                                    : isPartial
+                                      ? `Advance Paid (₹${amountPaid.toLocaleString('en-IN')}) — Click to Mark Full Payment Done`
+                                      : 'Payment Pending — Click to Mark Payment Done'
                                 }
                               >
-                                {inv.status === 'paid' ? (
+                                {isPaidInFull ? (
                                   <>
                                     <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                     <span>Payment Done ✓</span>
+                                  </>
+                                ) : isPartial ? (
+                                  <>
+                                    <Clock className="w-3 h-3 text-violet-600 dark:text-violet-400" />
+                                    <span>Advance Paid</span>
                                   </>
                                 ) : (
                                   <>
@@ -3586,7 +3728,7 @@ export const AdminPage: React.FC = () => {
                             </td>
                             <td className="py-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
-                                {inv.status !== 'paid' ? (
+                                {!isPaidInFull ? (
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateInvoiceStatus(inv, 'paid')}
@@ -3641,7 +3783,7 @@ export const AdminPage: React.FC = () => {
                                 {inv.client_phone && (
                                   <button
                                     type="button"
-                                    onClick={() => handleSendWhatsAppDirect(inv.client_phone!, `Dear ${inv.client_name}, here is your GST Tax Invoice ${inv.invoice_number} from Pyrow Technologies for ₹${Number(inv.total_amount).toLocaleString('en-IN')}. Due date: ${inv.due_date || 'Immediate'}. Status: ${inv.status}. Thank you!`, 'invoice_bill')}
+                                    onClick={() => handleSendWhatsAppDirect(inv.client_phone!, waText, 'invoice_bill')}
                                     className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 cursor-pointer"
                                     title="Send Bill via WhatsApp"
                                   >
@@ -3665,7 +3807,8 @@ export const AdminPage: React.FC = () => {
                               </div>
                             </td>
                           </tr>
-                        ))
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
@@ -5451,58 +5594,298 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* PAYMENT STATUS TOGGLE */}
-                <div className="space-y-1.5">
-                  <label className="text-slate-700 dark:text-zinc-400 block mb-1 font-bold flex items-center justify-between">
-                    <span>Payment Status *</span>
-                    <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-normal">Controls collected vs pending ledger balance</span>
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setInvoiceFormData({ ...invoiceFormData, status: 'pending' })}
-                      className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                        invoiceFormData.status !== 'paid'
-                          ? 'bg-amber-500/20 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md shadow-amber-500/20'
-                          : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <Clock className="w-4 h-4 text-amber-500" />
-                      <span>Pending Payment</span>
-                    </button>
+                {/* ADVANCE PAID & BALANCE REMAINING */}
+                {(() => {
+                  const totalAmt = Math.max(0, Number(invoiceFormData.total_amount || 0));
+                  const paidAmt = invoiceFormData.status === 'paid'
+                    ? totalAmt
+                    : Math.min(totalAmt, Math.max(0, Number(invoiceFormData.amount_paid || 0)));
+                  const remainingBalance = Math.max(0, totalAmt - paidAmt);
+                  const maintAmt = Math.max(0, Number(invoiceFormData.monthly_maintenance || 0));
 
-                    <button
-                      type="button"
-                      onClick={() => setInvoiceFormData({ ...invoiceFormData, status: 'paid' })}
-                      className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                        invoiceFormData.status === 'paid'
-                          ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-md shadow-emerald-500/20'
-                          : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <CheckCircle className="w-4 h-4 text-emerald-500" />
-                      <span>Payment Done ✓</span>
-                    </button>
-                  </div>
-                </div>
+                  const appendExtraSnippet = (snippet: string) => {
+                    const current = (invoiceFormData.extra_activities_note || '').trim();
+                    if (current.toLowerCase().includes(snippet.toLowerCase())) return;
+                    setInvoiceFormData((prev) => ({
+                      ...prev,
+                      extra_activities_note: current ? `${current} ${snippet}` : snippet,
+                    }));
+                  };
 
-                {/* Calculation Box */}
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-slate-600 dark:text-zinc-400">
-                    <span>Subtotal Value:</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">₹{Number(invoiceFormData.subtotal).toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600 dark:text-zinc-400">
-                    <span>GST (SAC 998314):</span>
-                    <span className={Number(invoiceFormData.tax_rate) === 0 ? 'text-slate-500 dark:text-zinc-500 font-bold' : 'text-slate-900 dark:text-white'}>
-                      {Number(invoiceFormData.tax_rate) === 0 ? '₹0.00 (Without GST - 0% Tax)' : `₹${Number(invoiceFormData.tax_amount).toLocaleString('en-IN')} (18%)`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-slate-900 dark:text-white font-bold text-sm pt-2 border-t border-slate-200 dark:border-white/10">
-                    <span>Total Invoiced:</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-black">₹{Number(invoiceFormData.total_amount).toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
+                  return (
+                    <>
+                      <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/15 border border-amber-200 dark:border-amber-500/30 space-y-3">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <label className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                            <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                            <span>Advance / Amount Paid &amp; Balance Remaining</span>
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInvoiceFormData((prev) => ({
+                                  ...prev,
+                                  amount_paid: 0,
+                                  status: 'pending',
+                                }))
+                              }
+                              className="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 cursor-pointer"
+                            >
+                              0% Paid
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInvoiceFormData((prev) => {
+                                  const t = Math.max(0, Number(prev.total_amount || 0));
+                                  return {
+                                    ...prev,
+                                    amount_paid: Math.round(t / 2),
+                                    status: t > 0 ? 'pending' : prev.status,
+                                  };
+                                })
+                              }
+                              className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                            >
+                              50% Advance
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInvoiceFormData((prev) => {
+                                  const t = Math.max(0, Number(prev.total_amount || 0));
+                                  return {
+                                    ...prev,
+                                    amount_paid: t,
+                                    status: 'paid',
+                                  };
+                                })
+                              }
+                              className="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                            >
+                              100% Full Paid
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[11px] text-slate-700 dark:text-zinc-300 font-semibold block mb-1">
+                              Amount Paid / Advance Paid (₹)
+                            </label>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={paidAmt > 0 ? String(paidAmt) : ''}
+                              onChange={(e) => {
+                                const clean = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+                                const val = clean === '' ? 0 : parseInt(clean, 10);
+                                setInvoiceFormData((prev) => {
+                                  const t = Math.max(0, Number(prev.total_amount || 0));
+                                  const clamped = t > 0 ? Math.min(t, val) : val;
+                                  return {
+                                    ...prev,
+                                    amount_paid: clamped,
+                                    status: t > 0 && clamped >= t ? 'paid' : 'pending',
+                                  };
+                                });
+                              }}
+                              placeholder="0 (Enter advance paid)"
+                              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-amber-300 dark:border-amber-500/40 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] text-slate-700 dark:text-zinc-300 font-semibold block mb-1">
+                              Balance Remaining (To Be Paid)
+                            </label>
+                            <div
+                              className={`w-full px-3 py-2.5 rounded-xl border font-mono font-black text-sm flex items-center justify-between ${
+                                remainingBalance > 0
+                                  ? 'bg-white dark:bg-black/50 border-amber-400 dark:border-amber-500/50 text-amber-700 dark:text-amber-400'
+                                  : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
+                              }`}
+                            >
+                              <span>₹{remainingBalance.toLocaleString('en-IN')}</span>
+                              <span className="text-[10px] font-semibold uppercase">
+                                {remainingBalance > 0 ? 'To Be Paid' : 'Cleared ✓'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* MONTHLY MAINTENANCE & EXTRA PAID FEATURES */}
+                      <div className="p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/15 border border-violet-200 dark:border-violet-500/30 space-y-3">
+                        <div className="flex items-center justify-between flex-wrap gap-1">
+                          <label className="text-xs font-bold text-violet-900 dark:text-violet-300 flex items-center gap-1.5">
+                            <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                            <span>Monthly Maintenance &amp; Extra Paid Activities</span>
+                          </label>
+                          <span className="text-[10px] text-violet-600 dark:text-violet-400 font-mono">
+                            Shown on Invoice &amp; PDF
+                          </span>
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] text-slate-700 dark:text-zinc-300 font-semibold block mb-1">
+                            Monthly Maintenance Amount (₹ / Month)
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={maintAmt > 0 ? String(maintAmt) : ''}
+                            onChange={(e) => {
+                              const clean = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+                              const val = clean === '' ? 0 : parseInt(clean, 10);
+                              setInvoiceFormData({ ...invoiceFormData, monthly_maintenance: val });
+                            }}
+                            placeholder="e.g. 1500 or 2500 (Leave 0 if none)"
+                            className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-violet-300 dark:border-violet-500/40 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-violet-500"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between flex-wrap gap-1">
+                            <label className="text-[11px] text-slate-700 dark:text-zinc-300 font-semibold">
+                              Extra Activities / Add-on Paid Features Note
+                            </label>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  appendExtraSnippet(
+                                    'WhatsApp Business API & messaging charges are billed separately based on usage.'
+                                  )
+                                }
+                                className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                              >
+                                + WhatsApp API
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  appendExtraSnippet(
+                                    'Cloud server, domain renewal & SSL extra usage payable separately.'
+                                  )
+                                }
+                                className="px-2 py-0.5 rounded-md bg-violet-500/10 border border-violet-500/30 text-[10px] font-bold text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 cursor-pointer"
+                              >
+                                + Server/Domain
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  appendExtraSnippet(
+                                    'Any new custom features, third-party APIs, or SMS gateway integrations will be charged extra.'
+                                  )
+                                }
+                                className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/30 text-[10px] font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/20 cursor-pointer"
+                              >
+                                + Custom Add-ons
+                              </button>
+                            </div>
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={invoiceFormData.extra_activities_note || ''}
+                            onChange={(e) =>
+                              setInvoiceFormData({ ...invoiceFormData, extra_activities_note: e.target.value })
+                            }
+                            placeholder="Mention extra chargeable activities like WhatsApp Business API, SMS alerts, or custom feature add-ons..."
+                            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/50 border border-violet-300 dark:border-violet-500/40 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-violet-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* PAYMENT STATUS TOGGLE */}
+                      <div className="space-y-1.5">
+                        <label className="text-slate-700 dark:text-zinc-400 block mb-1 font-bold flex items-center justify-between">
+                          <span>Payment Status *</span>
+                          <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-normal">Controls collected vs pending ledger balance</span>
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInvoiceFormData((prev) => {
+                                const t = Math.max(0, Number(prev.total_amount || 0));
+                                const prevPaid = Number(prev.amount_paid || 0);
+                                return {
+                                  ...prev,
+                                  status: 'pending',
+                                  amount_paid: prevPaid >= t ? 0 : prevPaid,
+                                };
+                              })
+                            }
+                            className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                              invoiceFormData.status !== 'paid'
+                                ? 'bg-amber-500/20 border-amber-500 text-amber-700 dark:text-amber-400 shadow-md shadow-amber-500/20'
+                                : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                            }`}
+                          >
+                            <Clock className="w-4 h-4 text-amber-500" />
+                            <span>{paidAmt > 0 && remainingBalance > 0 ? 'Advance Paid (Balance Due)' : 'Pending Payment'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInvoiceFormData((prev) => ({
+                                ...prev,
+                                status: 'paid',
+                                amount_paid: Math.max(0, Number(prev.total_amount || 0)),
+                              }))
+                            }
+                            className={`py-2.5 px-4 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                              invoiceFormData.status === 'paid'
+                                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-md shadow-emerald-500/20'
+                                : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                            }`}
+                          >
+                            <CheckCircle className="w-4 h-4 text-emerald-500" />
+                            <span>Payment Done ✓</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Calculation Box */}
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 space-y-1.5 text-xs">
+                        <div className="flex justify-between text-slate-600 dark:text-zinc-400">
+                          <span>Subtotal Value:</span>
+                          <span className="font-semibold text-slate-900 dark:text-white">₹{Number(invoiceFormData.subtotal).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-600 dark:text-zinc-400">
+                          <span>GST (SAC 998314):</span>
+                          <span className={Number(invoiceFormData.tax_rate) === 0 ? 'text-slate-500 dark:text-zinc-500 font-bold' : 'text-slate-900 dark:text-white'}>
+                            {Number(invoiceFormData.tax_rate) === 0 ? '₹0.00 (Without GST - 0% Tax)' : `₹${Number(invoiceFormData.tax_amount).toLocaleString('en-IN')} (18%)`}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-slate-900 dark:text-white font-bold pt-2 border-t border-slate-200 dark:border-white/10">
+                          <span>Total Invoiced:</span>
+                          <span>₹{totalAmt.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                          <span>Amount Paid (Advance):</span>
+                          <span>- ₹{paidAmt.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-900 dark:text-white font-bold text-sm pt-2 border-t border-slate-200 dark:border-white/10">
+                          <span>Balance Remaining (To Be Paid):</span>
+                          <span className={`${remainingBalance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'} font-black`}>
+                            ₹{remainingBalance.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        {maintAmt > 0 && (
+                          <div className="flex justify-between text-violet-600 dark:text-violet-400 font-semibold pt-1">
+                            <span>Monthly Maintenance (Recurring):</span>
+                            <span>₹{maintAmt.toLocaleString('en-IN')} / month</span>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
 
                 <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-white/10">
                   <button
@@ -5558,12 +5941,16 @@ export const AdminPage: React.FC = () => {
                     </span>
                     <span
                       className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded border ${
-                        activeInvoicePreview.status === 'paid'
+                        getInvoiceFinancials(activeInvoicePreview).isPaidInFull
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                           : 'bg-amber-100 text-amber-800 border-amber-300'
                       }`}
                     >
-                      {activeInvoicePreview.status === 'paid' ? 'PAYMENT DONE ✓' : 'PAYMENT PENDING'}
+                      {getInvoiceFinancials(activeInvoicePreview).isPaidInFull
+                        ? 'PAYMENT DONE ✓'
+                        : getInvoiceFinancials(activeInvoicePreview).isPartial
+                          ? 'ADVANCE PAID'
+                          : 'PAYMENT PENDING'}
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-600 font-mono font-medium pt-0.5">
@@ -5658,28 +6045,85 @@ export const AdminPage: React.FC = () => {
               </table>
 
               {/* Calculation Area */}
-              <div className="flex items-center justify-end pt-2">
-                <div className="space-y-1 text-xs font-mono text-right max-w-xs">
-                  <div className="text-slate-600">Subtotal: ₹{Number(activeInvoicePreview.subtotal).toLocaleString('en-IN')}</div>
-                  {Number(activeInvoicePreview.tax_rate) > 0 ? (
-                    <>
-                      <div className="text-slate-600">CGST (9%): ₹{(Number(activeInvoicePreview.tax_amount) / 2).toLocaleString('en-IN')}</div>
-                      <div className="text-slate-600">SGST (9%): ₹{(Number(activeInvoicePreview.tax_amount) / 2).toLocaleString('en-IN')}</div>
-                    </>
-                  ) : (
-                    <div className="text-emerald-700 font-bold">GST: ₹0.00 (Without GST / 0%)</div>
-                  )}
-                  <div className="text-base font-black text-slate-900 pt-1 border-t border-slate-900">
-                    Total: ₹{Number(activeInvoicePreview.total_amount).toLocaleString('en-IN')}
-                  </div>
-                </div>
-              </div>
+              {(() => {
+                const { total, amountPaid, balanceDue, monthlyMaintenance, extraActivitiesNote } =
+                  getInvoiceFinancials(activeInvoicePreview);
+                return (
+                  <>
+                    <div className="flex items-center justify-end pt-2">
+                      <div className="space-y-1.5 text-xs font-mono text-right w-full max-w-xs">
+                        <div className="flex justify-between text-slate-600">
+                          <span>Subtotal:</span>
+                          <span className="font-semibold text-slate-900">₹{Number(activeInvoicePreview.subtotal).toLocaleString('en-IN')}</span>
+                        </div>
+                        {Number(activeInvoicePreview.tax_rate) > 0 ? (
+                          <>
+                            <div className="flex justify-between text-slate-600">
+                              <span>CGST (9%):</span>
+                              <span>₹{(Number(activeInvoicePreview.tax_amount) / 2).toLocaleString('en-IN')}</span>
+                            </div>
+                            <div className="flex justify-between text-slate-600">
+                              <span>SGST (9%):</span>
+                              <span>₹{(Number(activeInvoicePreview.tax_amount) / 2).toLocaleString('en-IN')}</span>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-between text-emerald-700 font-bold">
+                            <span>GST:</span>
+                            <span>₹0.00 (Without GST / 0%)</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between text-sm font-bold text-slate-900 pt-1.5 border-t border-slate-300">
+                          <span>Total Amount:</span>
+                          <span>₹{total.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between text-emerald-700 font-bold">
+                          <span>Amount Paid (Advance):</span>
+                          <span>- ₹{amountPaid.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div
+                          className={`flex justify-between items-center text-base font-black pt-2 px-3 py-2 rounded-xl border-t-2 border-slate-900 ${
+                            balanceDue > 0 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'
+                          }`}
+                        >
+                          <span>Balance To Be Paid:</span>
+                          <span>₹{balanceDue.toLocaleString('en-IN')}</span>
+                        </div>
+                      </div>
+                    </div>
 
-              {/* Amount in Words */}
-              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-mono text-emerald-950">
-                <span className="font-bold text-emerald-900">Amount in Words: </span>
-                <span>{numberToIndianWords(Number(activeInvoicePreview.total_amount))}</span>
-              </div>
+                    {/* Amount in Words */}
+                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-mono text-emerald-950">
+                      <span className="font-bold text-emerald-900">Amount in Words: </span>
+                      <span>{numberToIndianWords(total)}</span>
+                    </div>
+
+                    {/* Recurring Maintenance & Extra Activities Mention */}
+                    {(monthlyMaintenance > 0 || extraActivitiesNote) && (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-violet-600 text-xs font-mono space-y-1.5">
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-violet-700">
+                          Recurring Maintenance &amp; Extra Paid Features
+                        </div>
+                        {monthlyMaintenance > 0 && (
+                          <div className="text-slate-800">
+                            <span className="font-bold">Monthly Maintenance Amount: </span>
+                            <span className="font-extrabold text-emerald-700">
+                              ₹{monthlyMaintenance.toLocaleString('en-IN')} / month
+                            </span>{' '}
+                            <span className="text-slate-500">(Cloud hosting, backups, monitoring &amp; support)</span>
+                          </div>
+                        )}
+                        {extraActivitiesNote && (
+                          <div className="text-slate-700 leading-relaxed">
+                            <span className="font-bold text-slate-900">Extra Activities / Paid Features: </span>
+                            <span>{extraActivitiesNote}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between no-print gap-3">
                 <button
