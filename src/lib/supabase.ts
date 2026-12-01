@@ -416,7 +416,10 @@ export async function recordEmailLog(log: Omit<EmailLogRecord, 'id' | 'created_a
 
   // 1. Persist to Supabase
   try {
-    await supabase.from('email_logs').insert([newEntry]);
+    const { error } = await supabase.from('email_logs').insert([newEntry]);
+    if (error) {
+      console.warn('[recordEmailLog] Supabase insert warning:', error.message);
+    }
   } catch (err) {
     // Non-blocking fallback to local ledger
   }
@@ -440,15 +443,14 @@ export async function recordEmailLog(log: Omit<EmailLogRecord, 'id' | 'created_a
 export async function fetchEmailLogs(): Promise<EmailLogRecord[]> {
   let records: EmailLogRecord[] = [];
 
-  // One-time automatic purge of legacy demo/seed records
+  // One-time cleanup: clear any accidental cleared-at timestamp set by the legacy v3 purge bug
+  // so real Supabase email logs (like sent invoices) always remain visible.
   if (typeof window !== 'undefined') {
     try {
-      const isPurged = localStorage.getItem('pyrow_legacy_email_logs_purged_v3');
-      if (!isPurged) {
-        localStorage.removeItem('pyrow_email_logs');
-        localStorage.setItem('pyrow_cleared_email_logs_at', new Date().toISOString());
-        localStorage.setItem('pyrow_deleted_email_ids', '[]');
-        localStorage.setItem('pyrow_legacy_email_logs_purged_v3', 'true');
+      const isFixedV4 = localStorage.getItem('pyrow_email_logs_fix_v4');
+      if (!isFixedV4) {
+        localStorage.removeItem('pyrow_cleared_email_logs_at');
+        localStorage.setItem('pyrow_email_logs_fix_v4', 'true');
       }
     } catch {}
   }

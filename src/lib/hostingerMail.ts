@@ -120,17 +120,19 @@ export async function sendHostingerEmail(options: SendEmailOptions): Promise<Sen
     }
   }
 
-  // 3. Automatically record to Sent Email Ledger for admin tracking
-  recordEmailLog({
-    recipient_email: validRecipients.join(', '),
-    recipient_name: displayName || HOSTINGER_MAIL_CONFIG.defaultDisplayName,
-    subject: subject.trim(),
-    email_type: options.emailType || 'direct',
-    sender: HOSTINGER_MAIL_CONFIG.senderEmail,
-    status: result.success ? 'sent' : 'failed',
-    error_message: result.error,
-    preview_text: text ? text.slice(0, 160) : '',
-  }).catch(() => {});
+  // 3. Automatically record to Sent Email Ledger for admin tracking (awaited so UI refresh sees it immediately)
+  try {
+    await recordEmailLog({
+      recipient_email: validRecipients.join(', '),
+      recipient_name: displayName || HOSTINGER_MAIL_CONFIG.defaultDisplayName,
+      subject: subject.trim(),
+      email_type: options.emailType || 'direct',
+      sender: HOSTINGER_MAIL_CONFIG.senderEmail,
+      status: result.success ? 'sent' : 'failed',
+      error_message: result.error,
+      preview_text: text ? text.slice(0, 160) : '',
+    });
+  } catch {}
 
   // 4. Trigger professional SweetAlert toast bottom-right ("right side below")
   if (typeof window !== 'undefined') {
