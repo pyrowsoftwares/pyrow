@@ -29,8 +29,16 @@ const ICON_PATH = path.join(__dirname, 'assets', 'pyrow-icon-transparent.png');
 const W = 1080;
 const H = 1080;
 
-function esc(str) {
+function stripEmojis(str) {
   return String(str ?? '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/[\uD800-\uDFFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function esc(str) {
+  return stripEmojis(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -39,13 +47,13 @@ function esc(str) {
 }
 
 function truncate(text, maxChars) {
-  const s = String(text ?? '').trim();
+  const s = stripEmojis(text);
   if (s.length <= maxChars) return s;
   return s.slice(0, maxChars - 1).trim() + '…';
 }
 
 function wrapToLines(text, maxCharsPerLine, maxLines = 2) {
-  const words = String(text ?? '').trim().split(/\s+/);
+  const words = stripEmojis(text).split(/\s+/);
   const lines = [];
   let current = '';
 
@@ -337,7 +345,11 @@ function renderTechBlueprint({ headlineMain, headlineHighlight, slogan, ctaBadge
 // TEMPLATE 5: Metric Callout (The Big Number / Stat Showcase)
 // ═══════════════════════════════════════════════════════════════════════════════
 function renderMetricCallout({ headlineMain, headlineHighlight, slogan, ctaBadge, category }) {
-  const hLines = wrapToLines(`${headlineMain} ${headlineHighlight}`.replace(/[⚡⏳📈]/g, ''), 26, 2);
+  const line1 = String(headlineMain || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+  const line2 = String(headlineHighlight || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+  const hLines = (line1 && line2)
+    ? [truncate(line1, 38), truncate(line2, 40)]
+    : wrapToLines(`${line1} ${line2}`.trim(), 36, 2);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   ${SHARED_DEFS}
@@ -436,7 +448,15 @@ function renderBoldQuoteInsight({ headlineMain, headlineHighlight, slogan, ctaBa
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   ${SHARED_DEFS}
+  <defs>
+    <linearGradient id="quoteBottomDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070412" stop-opacity="0"/>
+      <stop offset="55%" stop-color="#070412" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#05030D" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
   <rect x="0" y="0" width="${W}" height="200" fill="url(#topVignette)"/>
+  <rect x="0" y="540" width="${W}" height="540" fill="url(#quoteBottomDark)"/>
   ${buildCategoryBadge(category)}
 
   <!-- Big Decorative Quotation Mark -->
@@ -550,7 +570,6 @@ const WEEKLY_SCHEDULE = [
   'metric_callout',      // Day 5 / Fri
   'tech_blueprint',      // Day 6 / Sat
   'bold_quote_insight',  // Day 7 / Sun
-  'feature_matrix',      // Bonus / Week 4 rotation
 ];
 
 export async function compositeAd({

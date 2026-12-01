@@ -130,16 +130,70 @@ Deno.serve(async (req: Request) => {
 
       const buildPyRowPrompt = (r: any) => {
         const style = String(r.ad_style || "").toLowerCase();
+        const weekIdx = Math.floor(((Number(r.day_number) || 1) - 1) / 7) % 4;
+        const cleanSuffix = "ultra-realistic 8K, commercial luxury aesthetic, no text, no letters, no logos, no watermarks, no people, no spreadsheets, no tables";
+
         if (style.includes("split") || style.includes("comparison")) {
-          return "Dark luxury tech studio, cinematic dual lighting with subtle amber glow on left and vibrant neon purple and cyan raytracing on right, sleek reflective black glass desk, minimal composition, 8k resolution, Octane render, photorealistic, no text, no letters, no logos, no watermarks, no people, no spreadsheets, no tables";
+          const variants = [
+            "Dark luxury tech studio, cinematic dual lighting with subtle amber glow on left and vibrant neon purple and cyan raytracing on right, sleek reflective black glass desk",
+            "Split-tone modern obsidian architectural corridor, warm bronze light on left contrasting with cool ultraviolet and electric blue glow on right, glossy floor",
+            "Minimalist dark hardware showcase desk with warm coral rim light left and deep violet neon edge right, moody studio atmosphere",
+            "Futuristic dual-spectrum glass prism chamber, warm gold reflection left and crisp indigo-cyan laser refraction right, dark obsidian backdrop",
+          ];
+          return `${variants[weekIdx]}, ${cleanSuffix}`;
         }
         if (style.includes("cyber") || style.includes("glassmorphic")) {
-          return "Futuristic 3D luxury tech digital art of floating crystalline geometric glass nodes, illuminated by vibrant glowing neon purple, ultraviolet and electric cyan laser lines, dark obsidian reflective surface, volumetric lighting, Octane render, 8k, photorealistic, no text, no letters, no logos, no watermarks, no people";
+          const variants = [
+            "Futuristic 3D luxury tech digital art of floating crystalline geometric glass nodes, illuminated by vibrant glowing neon purple, ultraviolet and electric cyan laser lines, dark obsidian reflective surface",
+            "Abstract 3D translucent frosted glass spheres suspended in dark space with glowing magenta and cyan volumetric light beams",
+            "Sleek dark cybernetic obsidian monoliths with subtle glowing violet edge illumination and floating refractive glass shards",
+            "Luxury dark futuristic neural mesh sculpture made of polished obsidian and glowing electric purple fiber optics",
+          ];
+          return `${variants[weekIdx]}, Octane render, ${cleanSuffix}`;
+        }
+        if (style.includes("checklist") || style.includes("audit")) {
+          const variants = [
+            "Minimalist ultra-modern dark architectural office lounge with soft violet ambient cove lighting, matte obsidian marble desk, sleek glass accent",
+            "Executive twilight glass boardroom overlooking city lights, subtle purple LED architectural ceiling strips, clean dark stone table",
+            "Luxury dark slate minimalist studio desk with warm recessed lighting and deep indigo shadow gradients, shallow depth of field",
+            "Contemporary dark concrete and smoked glass executive suite at dusk with soft lavender ambient reflections",
+          ];
+          return `${variants[weekIdx]}, ${cleanSuffix}`;
+        }
+        if (style.includes("metric") || style.includes("stat")) {
+          const variants = [
+            "Abstract 3D luxury purple and obsidian glass ribbons rising in dynamic upward momentum, dramatic rim lighting, glowing cyan highlights, deep dark space",
+            "Sleek 3D ascending geometric crystal steps illuminated by vibrant violet and emerald-cyan volumetric light rays",
+            "Minimalist 3D sculpted liquid chrome and ultraviolet waves sweeping upward against matte obsidian backdrop",
+            "Futuristic 3D precision optical light trails curving upward in a dark luxury obsidian chamber, neon purple and cyan accents",
+          ];
+          return `${variants[weekIdx]}, Octane render, ${cleanSuffix}`;
         }
         if (style.includes("blueprint") || style.includes("tech")) {
-          return "Deep midnight blue and ultraviolet architectural tech blueprint aesthetic, glowing 3D circuit pathways and sleek abstract geometric light lines on matte dark slate, minimal composition, 8k resolution, no text, no letters, no logos, no watermarks, no people";
+          const variants = [
+            "Deep midnight blue and ultraviolet architectural tech blueprint aesthetic, glowing 3D circuit pathways and sleek abstract geometric light lines on matte dark slate",
+            "Isometric 3D glowing glass server modules connected by luminous cyan and violet fiber optic beams on dark obsidian ground",
+            "Clean architectural dark indigo grid chamber with subtle glowing laser topology lines and floating translucent glass planes",
+            "Modern dark aerospace-grade matte slate surface with precision glowing violet and electric blue schematic light traces",
+          ];
+          return `${variants[weekIdx]}, ${cleanSuffix}`;
         }
-        return "Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light, ultra-realistic 8K, luxury corporate aesthetic, shallow depth of field, sharp focus, clean composition, no text, no letters, no logos, no watermarks, no people";
+        if (style.includes("quote") || style.includes("insight")) {
+          const variants = [
+            "Atmospheric moody executive studio lighting over dark brushed metal and subtle violet velvet texture, minimalist luxury editorial backdrop",
+            "Dramatic soft overhead spotlight on dark obsidian architectural stone with deep purple ambient edge glow",
+            "Minimalist dark luxury stage with subtle volumetric violet mist and matte charcoal acoustic wall texture",
+            "Moody high-contrast editorial studio backdrop of dark anodized titanium with soft indigo rim lighting",
+          ];
+          return `${variants[weekIdx]}, ${cleanSuffix}`;
+        }
+        const execVariants = [
+          "Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light",
+          "Bright sunlit Scandinavian-luxury founder studio desk with sleek aluminum laptop, ceramic espresso cup, minimalist glass divider, overlooking morning city skyline",
+          "High-end modern architectural office desk at sunset with warm amber sunlight, clean white marble surface, closed sleek dark laptop and indoor bonsai plant",
+          "Contemporary executive penthouse workspace bathed in soft morning light, clean desk on right with modern monitor and greenery, panoramic glass city view",
+        ];
+        return `${execVariants[weekIdx]}, shallow depth of field, sharp focus, ${cleanSuffix}`;
       };
 
       if (isBlankTest) {

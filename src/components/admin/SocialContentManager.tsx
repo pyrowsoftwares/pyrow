@@ -135,6 +135,22 @@ export const SocialContentManager: React.FC = () => {
     loadData();
   }, []);
 
+  // Close top-most open modal when pressing Escape
+  useEffect(() => {
+    if (!editingPost && !detailModalPost) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.swal2-container')) return;
+      if (editingPost) {
+        setEditingPost(null);
+      } else if (detailModalPost) {
+        setDetailModalPost(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editingPost, detailModalPost]);
+
   // 2. Computed Metrics
   const stats = useMemo(() => {
     const total = records.length;

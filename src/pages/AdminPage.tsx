@@ -1658,6 +1658,48 @@ export const AdminPage: React.FC = () => {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Close top-most open Admin modal or mobile drawer when pressing Escape
+  useEffect(() => {
+    const hasOpenModal =
+      showEditWaLogModal ||
+      showEditEnquiryModal ||
+      Boolean(replyRecipient) ||
+      Boolean(activeInvoicePreview) ||
+      showInvoiceModal ||
+      Boolean(activeQuotePreview) ||
+      showQuoteModal ||
+      mobileNavOpen;
+
+    if (!hasOpenModal) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.swal2-container')) return;
+
+      if (showEditWaLogModal) setShowEditWaLogModal(false);
+      else if (showEditEnquiryModal) setShowEditEnquiryModal(false);
+      else if (replyRecipient && !mailSending) setReplyRecipient(null);
+      else if (activeInvoicePreview) setActiveInvoicePreview(null);
+      else if (showInvoiceModal) setShowInvoiceModal(false);
+      else if (activeQuotePreview) setActiveQuotePreview(null);
+      else if (showQuoteModal) setShowQuoteModal(false);
+      else if (mobileNavOpen) setMobileNavOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    showEditWaLogModal,
+    showEditEnquiryModal,
+    replyRecipient,
+    mailSending,
+    activeInvoicePreview,
+    showInvoiceModal,
+    activeQuotePreview,
+    showQuoteModal,
+    mobileNavOpen,
+  ]);
+
   // Fetch all tables from Supabase with realistic fallback data
   const fetchAllData = async () => {
     setDataLoading(true);

@@ -379,8 +379,8 @@ const PILLARS = [
   }
 ];
 
-function generateCaption(item, day) {
-  return `Day ${day} • ${item.category} Insights 💡\n\n${item.concept}\n\n👉 Key Takeaway: ${item.slogan}\n\nAt PyRow, we bridge the gap between world-class software development and high-converting growth marketing. We engineer custom web apps, automated business systems, and scalable cloud architectures designed to drive real revenue.\n\n🌐 Explore our solutions: https://pyrow.in\n📩 DM us or connect to turn your business idea into reality.\n\n#PyRow #SoftwareDevelopment #GrowthMarketing #CustomSoftware #BusinessAutomation #ConversionOptimization #TechVelocity #B2B #Startups #DigitalTransformation`;
+function generateCaption(item, day, category) {
+  return `Day ${day} • ${category || item.category || 'Enterprise Tech'} Insights 💡\n\n${item.concept}\n\n👉 Key Takeaway: ${item.slogan}\n\nAt PyRow, we bridge the gap between world-class software development and high-converting growth marketing. We engineer custom web apps, automated business systems, and scalable cloud architectures designed to drive real revenue.\n\n🌐 Explore our solutions: https://pyrow.in\n📩 DM us or connect to turn your business idea into reality.\n\n#PyRow #SoftwareDevelopment #GrowthMarketing #CustomSoftware #BusinessAutomation #ConversionOptimization #TechVelocity #B2B #Startups #DigitalTransformation`;
 }
 
 function escapeSql(str) {
@@ -408,6 +408,16 @@ async function seedMingled365Days() {
   console.log('🚀 Generating 365 MINGLED days blending Development, Marketing, Operations & Growth...');
   const rows = [];
   
+  const WEEKLY_7_TEMPLATES = [
+    'executive_strategy',
+    'split_comparison',
+    'cyber_glassmorphic',
+    'checklist_audit',
+    'metric_callout',
+    'tech_blueprint',
+    'bold_quote_insight',
+  ];
+
   // Interleave across all 12 pillars round-robin so every day and every week is varied!
   let day = 1;
   while (day <= 365) {
@@ -421,14 +431,14 @@ async function seedMingled365Days() {
     const item = {
       day_number: day,
       category: pillar.category,
-      ad_style: pillar.ad_style,
+      ad_style: WEEKLY_7_TEMPLATES[(day - 1) % 7],
       headline_main: template.main,
       headline_highlight: template.highlight,
       slogan: template.slogan,
       cta_badge: template.cta,
       concept: template.concept,
       image_prompt: template.ad_prompt,
-      caption: generateCaption(template, day),
+      caption: generateCaption(template, day, pillar.category),
       hashtags: ['PyRow', 'SoftwareDevelopment', 'GrowthMarketing', 'BusinessAutomation', 'B2B', 'TechVelocity'],
       status: 'pending'
     };
