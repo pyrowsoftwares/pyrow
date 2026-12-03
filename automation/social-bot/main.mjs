@@ -441,7 +441,7 @@ function buildCaption(row) {
 
   // CTA
   if (row.cta_badge) parts.push(`👉 ${row.cta_badge}`);
-  parts.push('\n🌐 pyrow.in  |  📧 hello@pyrow.in');
+  parts.push('\n🌐 pyrow.in  |  📧 support@pyrow.in');
 
   // Hashtags
   if (row.hashtags) parts.push(`\n\n${row.hashtags}`);

@@ -219,7 +219,7 @@ export const SocialContentManager: React.FC = () => {
       record.caption || '',
       '\n',
       record.cta_badge ? `👉 ${record.cta_badge}` : '',
-      '🌐 pyrow.in  |  📧 hello@pyrow.in\n',
+      '🌐 pyrow.in  |  📧 support@pyrow.in\n',
       record.hashtags || '',
     ]
       .filter(Boolean)

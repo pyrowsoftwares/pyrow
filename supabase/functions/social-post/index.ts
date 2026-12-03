@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
     if (req.method === "POST") {
       try {
         body = await req.json();
-      } catch (_) {}
+      } catch (_) { }
     }
 
     const action = body.action || url.searchParams.get("action") || "status";
@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
           row.caption || "",
           "\n",
           row.cta_badge ? `👉 ${row.cta_badge}` : "",
-          "🌐 pyrow.in  |  📧 hello@pyrow.in\n",
+          "🌐 pyrow.in  |  📧 support@pyrow.in\n",
           row.hashtags || "",
         ]
           .filter(Boolean)
