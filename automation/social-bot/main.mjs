@@ -87,79 +87,114 @@ function buildPyRowPrompt(row) {
   const style = String(row.ad_style || '').toLowerCase();
   const day = Number(row.day_number) || 1;
   const weekIdx = Math.floor((day - 1) / 7) % 4;
-  const cleanSuffix = 'ultra-realistic 8K, commercial luxury aesthetic, no text, no letters, no logos, no watermarks, no people, no spreadsheets, no tables';
+  const studioFrame = 'centered 3D commercial product photography on dark obsidian studio pedestal, dramatic neon purple and emerald-cyan rim lighting, clean dark background at top and bottom, ultra-realistic 8K, Octane render, no text, no letters, no words, no logos, no watermarks, no people';
 
   if (style.includes('split') || style.includes('comparison')) {
-    const variants = [
-      'Dark luxury tech studio, cinematic dual lighting with subtle amber glow on left and vibrant neon purple and cyan raytracing on right, sleek reflective black glass desk',
-      'Split-tone modern obsidian architectural corridor, warm bronze light on left contrasting with cool ultraviolet and electric blue glow on right, glossy floor',
-      'Minimalist dark hardware showcase desk with warm coral rim light left and deep violet neon edge right, moody studio atmosphere',
-      'Futuristic dual-spectrum glass prism chamber, warm gold reflection left and crisp indigo-cyan laser refraction right, dark obsidian backdrop',
+    const scenes = [
+      'Sleek modern touchscreen POS billing terminal with thermal receipt printer on dark glass counter',
+      'Modern dual-screen enterprise ERP workstation on dark obsidian desk with glowing purple and cyan accents',
+      'Sleek black tablet and smartphone displaying clean geometric UI cards on dark studio surface',
+      'Minimalist dark hardware payment terminal and laptop side-by-side on glowing purple podium',
     ];
-    return `${variants[weekIdx]}, ${cleanSuffix}`;
+    return `${scenes[weekIdx]}, ${studioFrame}`;
   }
-
   if (style.includes('cyber') || style.includes('glassmorphic')) {
-    const variants = [
-      'Futuristic 3D luxury tech digital art of floating crystalline geometric glass nodes, illuminated by vibrant glowing neon purple, ultraviolet and electric cyan laser lines, dark obsidian reflective surface',
-      'Abstract 3D translucent frosted glass spheres suspended in dark space with glowing magenta and cyan volumetric light beams',
-      'Sleek dark cybernetic obsidian monoliths with subtle glowing violet edge illumination and floating refractive glass shards',
-      'Luxury dark futuristic neural mesh sculpture made of polished obsidian and glowing electric purple fiber optics',
+    const scenes = [
+      'Glowing 3D laptop on dark stone pedestal surrounded by four floating neon purple and cyan glass app icon cards',
+      'Futuristic 3D smartphone floating above dark obsidian surface with glowing WhatsApp-style chat bubbles and AI bot orb',
+      '3D holographic analytics cube hovering above sleek dark laptop with rising neon emerald growth bars',
+      'Floating crystalline 3D automation nodes connected by glowing purple and cyan fiber-optic lines',
     ];
-    return `${variants[weekIdx]}, Octane render, ${cleanSuffix}`;
+    return `${scenes[weekIdx]}, ${studioFrame}`;
   }
-
   if (style.includes('checklist') || style.includes('audit')) {
-    const variants = [
-      'Minimalist ultra-modern dark architectural office lounge with soft violet ambient cove lighting, matte obsidian marble desk, sleek glass accent',
-      'Executive twilight glass boardroom overlooking city lights, subtle purple LED architectural ceiling strips, clean dark stone table',
-      'Luxury dark slate minimalist studio desk with warm recessed lighting and deep indigo shadow gradients, shallow depth of field',
-      'Contemporary dark concrete and smoked glass executive suite at dusk with soft lavender ambient reflections',
+    const scenes = [
+      'Sleek modern laptop and iPhone side-by-side showcasing clean purple e-commerce product cards on dark studio desk',
+      'Minimalist dark glass tablet showing clean UI wireframes with glowing purple and emerald accents',
+      'Modern ultrawide curved monitor on dark matte desk with subtle purple ambient backlighting',
+      'Sleek dark aluminum laptop angled at 30 degrees with glowing purple screen reflection on obsidian surface',
     ];
-    return `${variants[weekIdx]}, ${cleanSuffix}`;
+    return `${scenes[weekIdx]}, ${studioFrame}`;
   }
-
-  if (style.includes('metric') || style.includes('callout') || style.includes('stat')) {
-    const variants = [
-      'Abstract 3D luxury purple and obsidian glass ribbons rising in dynamic upward momentum, dramatic rim lighting, glowing cyan highlights, deep dark space',
-      'Sleek 3D ascending geometric crystal steps illuminated by vibrant violet and emerald-cyan volumetric light rays',
-      'Minimalist 3D sculpted liquid chrome and ultraviolet waves sweeping upward against matte obsidian backdrop',
-      'Futuristic 3D precision optical light trails curving upward in a dark luxury obsidian chamber, neon purple and cyan accents',
+  if (style.includes('metric') || style.includes('stat')) {
+    const scenes = [
+      '3D glowing ascending bar chart and neon cyan arrow rising behind a sleek dark laptop on obsidian pedestal',
+      'Futuristic 3D speedometer gauge and glowing emerald-purple light trails in dark studio',
+      'Sleek dark smartphone and laptop with 3D glowing upward growth curve hovering above',
+      'Abstract 3D precision purple and cyan glass ribbons sweeping upward in dark studio space',
     ];
-    return `${variants[weekIdx]}, Octane render, ${cleanSuffix}`;
+    return `${scenes[weekIdx]}, ${studioFrame}`;
   }
-
-  if (style.includes('quote') || style.includes('insight')) {
-    const variants = [
-      'Atmospheric moody executive studio lighting over dark brushed metal and subtle violet velvet texture, minimalist luxury editorial backdrop',
-      'Dramatic soft overhead spotlight on dark obsidian architectural stone with deep purple ambient edge glow',
-      'Minimalist dark luxury stage with subtle volumetric violet mist and matte charcoal acoustic wall texture',
-      'Moody high-contrast editorial studio backdrop of dark anodized titanium with soft indigo rim lighting',
-    ];
-    return `${variants[weekIdx]}, ${cleanSuffix}`;
-  }
-
   if (style.includes('blueprint') || style.includes('tech')) {
-    const variants = [
-      'Deep midnight blue and ultraviolet architectural tech blueprint aesthetic, glowing 3D circuit pathways and sleek abstract geometric light lines on matte dark slate',
-      'Isometric 3D glowing glass server modules connected by luminous cyan and violet fiber optic beams on dark obsidian ground',
-      'Clean architectural dark indigo grid chamber with subtle glowing laser topology lines and floating translucent glass planes',
-      'Modern dark aerospace-grade matte slate surface with precision glowing violet and electric blue schematic light traces',
+    const scenes = [
+      'Isometric 3D glowing glass cloud server modules connected by neon purple and cyan laser pathways',
+      'Sleek dark laptop connected to floating 3D database and API shield icons on obsidian surface',
+      'Futuristic 3D architectural tech blueprint grid with glowing violet circuit lines on dark slate',
+      'Modern dark server rack core with luminous purple and electric cyan optical fiber glow',
     ];
-    return `${variants[weekIdx]}, ${cleanSuffix}`;
+    return `${scenes[weekIdx]}, ${studioFrame}`;
   }
-
-  const execVariants = [
-    'Modern luxury startup office workspace at golden hour, commercial advertising photography. On the right side of the clean white desk sits a sleek modern laptop with glowing purple screen, coffee mug, and indoor green plant. Large floor-to-ceiling windows show a stunning modern city skyline bathed in warm sunset golden light',
-    'Bright sunlit Scandinavian-luxury founder studio desk with sleek aluminum laptop, ceramic espresso cup, minimalist glass divider, overlooking morning city skyline',
-    'High-end modern architectural office desk at sunset with warm amber sunlight, clean white marble surface, closed sleek dark laptop and indoor bonsai plant',
-    'Contemporary executive penthouse workspace bathed in soft morning light, clean desk on right with modern monitor and greenery, panoramic glass city view',
+  if (style.includes('quote') || style.includes('insight')) {
+    const scenes = [
+      'Sleek touchscreen retail POS terminal with coffee cup in warm-dark luxury cafe background',
+      'Minimalist dark brushed-metal desk with sleek closed laptop and glowing purple ambient spotlight',
+      'Modern executive dark marble desk with tablet, stylus, and subtle violet rim lighting',
+      'Luxury dark architectural studio podium with glowing purple glass prism centerpiece',
+    ];
+    return `${scenes[weekIdx]}, ${studioFrame}`;
+  }
+  const execScenes = [
+    'Modern luxury startup office desk at golden hour with sleek laptop, coffee mug, and indoor plant overlooking city skyline',
+    'Sleek 3D laptop on circular dark stone pedestal with glowing purple screen and subtle cyan studio rim light',
+    'Bright sunlit founder studio desk with aluminum laptop, ceramic cup, and modern glass partition',
+    'Contemporary executive workspace at sunset with sleek laptop, warm amber light, and panoramic city view',
   ];
-  return `${execVariants[weekIdx]}, shallow depth of field, sharp focus, ${cleanSuffix}`;
+  return `${execScenes[weekIdx]}, ultra-realistic 8K, commercial photography, no text, no letters, no logos, no watermarks, no people`;
 }
 
-async function generateFluxImage(row) {
-  const fullPrompt = buildPyRowPrompt(row);
+async function generateCreativeBrief(row) {
+  const apiKey = ENV.OPENROUTER_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const sys = `You are a senior Creative Art Director for PyRow (an enterprise software, AI automation, POS, and growth agency). Given a social post topic, output ONLY valid JSON (no markdown) with:
+- "short_headline_1": punchy 2-4 word white headline (MAX 22 chars, complete words, NO ellipsis)
+- "short_headline_2": punchy 2-4 word gradient headline (MAX 22 chars, complete words, NO ellipsis)
+- "short_slogan": crisp 1-line subheadline (MAX 55 chars, complete sentence, NO ellipsis)
+- "short_cta": punchy 2-3 word button text (MAX 20 chars, e.g. "Book Live Demo", "Upgrade Your Site")
+- "flux_scene_prompt": a 30-45 word futuristic, highly innovative 3D commercial product render on a dark obsidian studio pedestal — featuring levitating sleek tech devices, glowing holographic glass orbits, rising 3D neon purple & emerald-cyan light arrows, or interconnected floating 3D nodes, filling 75% of the frame with dynamic depth and energy. NEVER use plain static boxes, plain server racks, dashboards, landing pages, or words. Always end with "abstract glowing aura, no text, no letters, no words, no numbers, no logos, no watermarks, no people"
+- "metric_1_val": short stat (e.g. "98/100", "0.8s", "30s", "3x")
+- "metric_1_lbl": 2-word label (e.g. "Speed Score")
+- "metric_2_val": short stat (e.g. "+42%", "100%")
+- "metric_2_lbl": 2-word label (e.g. "Conversion Lift")
+- "pill_1_val": short stat
+- "pill_1_lbl": 2-word label
+- "pill_2_val": short stat
+- "pill_2_lbl": 2-word label`;
+    const usr = `Topic: ${row.headline_main} ${row.headline_highlight || ''}\nCategory: ${row.category}\nSlogan: ${row.slogan}`;
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: ENV.OPENROUTER_MODEL || 'openrouter/free',
+        messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }],
+        temperature: 0.7,
+      }),
+    });
+    const json = await res.json();
+    const raw = json?.choices?.[0]?.message?.content || '';
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    const parsed = JSON.parse(match[0]);
+    console.log(`[ArtDirector] ✅ Generated unique brief for Day #${row.day_number}`);
+    return parsed;
+  } catch (err) {
+    console.warn('[ArtDirector] Fallback to static theme:', err.message);
+    return null;
+  }
+}
+
+async function generateFluxImage(row, aiBrief) {
+  const fullPrompt = aiBrief?.flux_scene_prompt || buildPyRowPrompt(row);
   console.log(`[FLUX] Prompt: "${fullPrompt.substring(0, 110)}..."`);
 
   const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
@@ -189,7 +224,7 @@ async function generateFluxImage(row) {
 }
 
 // ── Step 3: Composite ad creative ────────────────────────────────────────────
-async function buildAdCreative(row, fluxBase64) {
+async function buildAdCreative(row, fluxBase64, aiBrief) {
   const outPath = path.join(__dirname, `day_${row.day_number}_ad.png`);
 
   await compositeAd({
@@ -201,6 +236,7 @@ async function buildAdCreative(row, fluxBase64) {
     category: row.category || 'Enterprise Tech',
     adStyle: row.ad_style || 'executive_strategy',
     dayNumber: row.day_number,
+    aiBrief,
     outputPath: outPath,
   });
 
@@ -370,23 +406,30 @@ async function run() {
   const row = await fetchPendingRow();
   console.log(`      → Day ${row.day_number}: "${row.headline_main}" | category: ${row.category}`);
 
-  // 2. Generate FLUX image
-  console.log('\n[2/6] Generating AI image via Cloudflare FLUX.1 (PyRow Brand Aesthetics)...');
-  const fluxBase64 = await generateFluxImage(row);
+  let publicImageUrl = row.image_url;
+  let localPath = null;
 
-  // 3. Build ad creative
-  console.log('\n[3/6] Compositing PyRow ad creative (logo + text)...');
-  let localPath;
-  try {
-    localPath = await buildAdCreative(row, fluxBase64);
-    console.log(`      → Saved to: ${localPath}`);
-  } catch (err) {
-    throw new Error(`Creative compositing failed: ${err.message}`);
+  if (publicImageUrl) {
+    console.log(`\n[2-4/6] Using existing verified image_url: ${publicImageUrl}`);
+  } else {
+    // 2. AI Creative Art Director + FLUX image
+    console.log('\n[2/6] Designing unique creative brief (OpenRouter) & generating FLUX.1 scene...');
+    const aiBrief = await generateCreativeBrief(row);
+    const fluxBase64 = await generateFluxImage(row, aiBrief);
+
+    // 3. Build ad creative
+    console.log('\n[3/6] Compositing PyRow ad creative (logo + text)...');
+    try {
+      localPath = await buildAdCreative(row, fluxBase64, aiBrief);
+      console.log(`      → Saved to: ${localPath}`);
+    } catch (err) {
+      throw new Error(`Creative compositing failed: ${err.message}`);
+    }
+
+    // 4. Upload to Supabase Storage
+    console.log('\n[4/6] Uploading to Supabase Storage...');
+    publicImageUrl = await uploadToSupabase(localPath, row.day_number);
   }
-
-  // 4. Upload to Supabase Storage
-  console.log('\n[4/6] Uploading to Supabase Storage...');
-  const publicImageUrl = await uploadToSupabase(localPath, row.day_number);
 
   // 5. Post via Buffer (or skip on dry run)
   let linkedinUpdateId = null;

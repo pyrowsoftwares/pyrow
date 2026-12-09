@@ -30,6 +30,7 @@ import {
   Tag,
   AlertCircle,
   Play,
+  Pause,
 } from 'lucide-react';
 import {
   fetchSocialCalendar,
@@ -114,6 +115,36 @@ export const SocialContentManager: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [triggeringPostId, setTriggeringPostId] = useState<string | null>(null);
   const [triggeringGeneral, setTriggeringGeneral] = useState(false);
+  const [automationPaused, setAutomationPaused] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('pyrow_social_automation_paused');
+    return saved === null ? true : saved === 'true';
+  });
+
+  const handleToggleAutomation = async () => {
+    const nextPaused = !automationPaused;
+    const confirmed = await confirmAction({
+      title: nextPaused ? 'Pause Daily Automation?' : 'Resume Daily Automation?',
+      text: nextPaused
+        ? 'Daily 9:00 AM IST automatic posting will be paused. You can still trigger posts manually.'
+        : 'Daily 9:00 AM IST automatic posting will be marked active.',
+      confirmButtonText: nextPaused ? 'Yes, Pause' : 'Yes, Resume',
+      cancelButtonText: 'Cancel',
+      danger: nextPaused,
+    });
+    if (!confirmed) return;
+    setAutomationPaused(nextPaused);
+    try {
+      localStorage.setItem('pyrow_social_automation_paused', String(nextPaused));
+    } catch {}
+    await showAlert({
+      title: nextPaused ? 'Automation Paused' : 'Automation Resumed',
+      text: nextPaused
+        ? 'Daily auto-posting is now paused.'
+        : 'Daily auto-posting is now active.',
+      icon: 'success',
+    });
+  };
 
   // 1. Load Data
   const loadData = async (isRefresh = false) => {
@@ -283,6 +314,47 @@ export const SocialContentManager: React.FC = () => {
     }
   };
 
+  // Generate or Regenerate Image ONLY (does not post to Buffer)
+  const handleGenerateImage = async (record: SocialContentRecord) => {
+    setTriggeringPostId(record.id);
+    try {
+      const res = await fetch(
+        `https://dgpkfrkhmkvywsgezhxh.supabase.co/functions/v1/social-post?action=generate-image&day_number=${record.day_number}`,
+        { method: 'POST' }
+      );
+      const json = await res.json();
+      if (json.success && json.image_url) {
+        const updated: SocialContentRecord = {
+          ...record,
+          image_url: json.image_url,
+        };
+        setRecords((prev) => prev.map((r) => (r.id === record.id ? updated : r)));
+        if (detailModalPost && detailModalPost.id === record.id) {
+          setDetailModalPost(updated);
+        }
+        await showAlert({
+          title: record.image_url ? 'Image Regenerated!' : 'Image Generated!',
+          text: `Day #${record.day_number} image is ready to preview. Click Post when you are satisfied.`,
+          icon: 'success',
+        });
+      } else {
+        await showAlert({
+          title: 'Image Generation Failed',
+          text: json.error || 'Failed to generate image.',
+          icon: 'error',
+        });
+      }
+    } catch (err: any) {
+      await showAlert({
+        title: 'Error',
+        text: err.message || 'An unexpected error occurred.',
+        icon: 'error',
+      });
+    } finally {
+      setTriggeringPostId(null);
+    }
+  };
+
   // Trigger post immediately via Supabase Edge Function
   const handleTriggerSpecificDay = async (record: SocialContentRecord) => {
     setTriggeringPostId(record.id);
@@ -417,29 +489,77 @@ export const SocialContentManager: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* ── 0. SUPABASE CLOUD CRON LIVE STATUS CARD ─────────────────────── */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-violet-500/10 to-indigo-500/10 border border-emerald-500/30 dark:border-emerald-500/30 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* ── 0. AUTOMATION STATUS CARD ─────────────────────────────────── */}
+      <div
+        className={`p-4 sm:p-5 rounded-2xl bg-gradient-to-r ${
+          automationPaused
+            ? 'from-amber-500/10 via-slate-500/10 to-amber-500/5 border-amber-500/30'
+            : 'from-emerald-500/10 via-violet-500/10 to-indigo-500/10 border-emerald-500/30'
+        } border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4`}
+      >
         <div className="flex items-start sm:items-center gap-3">
           <div className="relative mt-1 sm:mt-0 flex-shrink-0">
-            <div className="w-3 h-3 rounded-full bg-emerald-500 animate-ping absolute inset-0" />
-            <div className="w-3 h-3 rounded-full bg-emerald-500 relative" />
+            {!automationPaused && (
+              <div className="w-3 h-3 rounded-full bg-emerald-500 animate-ping absolute inset-0" />
+            )}
+            <div
+              className={`w-3 h-3 rounded-full relative ${
+                automationPaused ? 'bg-amber-500' : 'bg-emerald-500'
+              }`}
+            />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider">
-                Supabase pg_cron Active
+              <span
+                className={`text-xs font-mono font-bold uppercase tracking-wider ${
+                  automationPaused
+                    ? 'text-amber-800 dark:text-amber-400'
+                    : 'text-emerald-800 dark:text-emerald-400'
+                }`}
+              >
+                {automationPaused ? 'Daily Automation Paused' : 'Daily Automation Active'}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold border border-emerald-300 dark:border-emerald-500/30">
-                Job ID: #1 • 30 3 * * *
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                  automationPaused
+                    ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/30'
+                    : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/30'
+                }`}
+              >
+                {automationPaused ? 'Paused • Manual Only' : '9:00 AM IST • 30 3 * * *'}
               </span>
             </div>
             <p className="text-xs text-slate-700 dark:text-zinc-300 font-mono mt-0.5">
-              Automated 9:00 AM IST daily release via <code className="text-violet-600 dark:text-violet-400 font-bold">social-post</code> Edge Function → Buffer (LinkedIn & Instagram). 100% serverless in cloud.
+              {automationPaused
+                ? 'Automatic daily posting is paused. Click Resume Automation to re-enable or trigger individual posts manually.'
+                : 'Automated 9:00 AM IST daily release via AI Art Director + Creative Studio → Buffer (LinkedIn & Instagram).'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-wrap flex-shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleAutomation}
+            className={`px-4 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer transition-all border ${
+              automationPaused
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-emerald-500/20'
+                : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border-amber-500/40'
+            }`}
+          >
+            {automationPaused ? (
+              <>
+                <Play className="w-3.5 h-3.5" />
+                <span>Resume Automation</span>
+              </>
+            ) : (
+              <>
+                <Pause className="w-3.5 h-3.5" />
+                <span>Pause Automation</span>
+              </>
+            )}
+          </button>
+
           <button
             onClick={handleTriggerToday}
             disabled={triggeringGeneral}
@@ -877,16 +997,31 @@ export const SocialContentManager: React.FC = () => {
                         <span>{isProcessingThis ? 'Processing...' : 'Redo / Repost'}</span>
                       </button>
                     ) : (
-                      /* Post Now Button (for pending posts) */
-                      <button
-                        onClick={() => handleTriggerSpecificDay(post)}
-                        disabled={isProcessingThis}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-violet-600 hover:bg-violet-500 text-white flex items-center gap-1 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
-                        title="Generate & Post Immediately"
-                      >
-                        <Play className={`w-3 h-3 ${isProcessingThis ? 'animate-spin' : ''}`} />
-                        <span>{isProcessingThis ? 'Queuing...' : 'Post Now'}</span>
-                      </button>
+                      <>
+                        {/* Generate / Regenerate Image Button */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleGenerateImage(post);
+                          }}
+                          disabled={isProcessingThis}
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 cursor-pointer transition-all disabled:opacity-50"
+                          title={post.image_url ? 'Regenerate Image' : 'Generate Image'}
+                        >
+                          <ImageIcon className="w-3 h-3" />
+                          <span>{post.image_url ? 'Regen Img' : 'Gen Img'}</span>
+                        </button>
+                        {/* Post Now Button (for pending posts) */}
+                        <button
+                          onClick={() => handleTriggerSpecificDay(post)}
+                          disabled={isProcessingThis}
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-violet-600 hover:bg-violet-500 text-white flex items-center gap-1 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
+                          title="Generate & Post Immediately"
+                        >
+                          <Play className={`w-3 h-3 ${isProcessingThis ? 'animate-spin' : ''}`} />
+                          <span>{isProcessingThis ? 'Posting...' : 'Post Now'}</span>
+                        </button>
+                      </>
                     )}
 
                     {/* View Details Button */}

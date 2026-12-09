@@ -99,9 +99,15 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // ── 3. ACTION: run-daily-post / trigger-day / trigger-next ─────────
-    if (action === "run-daily-post" || action === "trigger-next" || action === "trigger-day") {
-      const dryRun = body.dry_run === true || url.searchParams.get("dry_run") === "true";
+    // ── 3. ACTION: generate-image / run-daily-post / trigger-day / trigger-next ──
+    if (
+      action === "generate-image" ||
+      action === "run-daily-post" ||
+      action === "trigger-next" ||
+      action === "trigger-day"
+    ) {
+      const isGenerateOnly = action === "generate-image";
+      const dryRun = isGenerateOnly || body.dry_run === true || url.searchParams.get("dry_run") === "true";
       const targetDay = body.day_number || url.searchParams.get("day_number");
 
       let fetchUrl = targetDay
@@ -124,8 +130,8 @@ Deno.serve(async (req: Request) => {
       }
       const row = rows[0];
 
-      // B. Resolve Post Image (Use existing full luxury composite ad if available, else generate clean studio background)
-      let publicImageUrl: string | null = row.image_url;
+      // B. Resolve Post Image (Use existing image_url when posting, or force-generate if action=generate-image)
+      let publicImageUrl: string | null = isGenerateOnly ? null : row.image_url;
       const isBlankTest = !publicImageUrl || publicImageUrl.includes("1796053280810");
 
       const buildPyRowPrompt = (r: any) => {
@@ -365,8 +371,22 @@ Deno.serve(async (req: Request) => {
         if (BUFFER_INSTAGRAM_ID) instagramPostId = await pushToBuffer(BUFFER_INSTAGRAM_ID, true);
       }
 
-      // E. Mark row completed in Supabase
-      if (!dryRun) {
+      // E. Save generated image_url (if generate-only) or mark row completed in Supabase
+      if (isGenerateOnly) {
+        await fetch(`${SUPABASE_URL}/rest/v1/social_content_calendar?id=eq.${row.id}`, {
+          method: "PATCH",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            image_url: publicImageUrl,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      } else if (!dryRun) {
         await fetch(`${SUPABASE_URL}/rest/v1/social_content_calendar?id=eq.${row.id}`, {
           method: "PATCH",
           headers: {
