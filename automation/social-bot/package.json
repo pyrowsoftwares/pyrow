@@ -1,0 +1,15 @@
+{
+  "name": "pyrow-social-bot",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "PyRow daily social media auto-post bot: Cloudflare FLUX.1 → sharp composite → Supabase → Buffer",
+  "scripts": {
+    "start": "node main.mjs",
+    "dry-run": "DRY_RUN=true node main.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@supabase/supabase-js": "^2.47.3",
+    "sharp": "^0.35.6"
+  }
+}

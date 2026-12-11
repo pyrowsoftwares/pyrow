@@ -97,6 +97,9 @@ export interface InvoiceRecord {
   tax_rate?: number;
   tax_amount?: number;
   total_amount: number;
+  amount_paid?: number;
+  monthly_maintenance?: number;
+  extra_activities_note?: string;
   status: 'paid' | 'pending' | 'overdue' | 'cancelled';
   due_date?: string;
   payment_mode?: string;
@@ -163,6 +166,30 @@ export interface VisitorGeo {
   country: string;
   country_code: string;
   isp: string;
+}
+
+export interface SocialContentRecord {
+  id: string;
+  day_number: number;
+  category: string;
+  ad_style: string;
+  headline_main: string;
+  headline_highlight?: string;
+  slogan?: string;
+  key_point_1?: string;
+  key_point_2?: string;
+  key_point_3?: string;
+  key_point_4?: string;
+  cta_badge?: string;
+  caption?: string;
+  hashtags?: string;
+  status: 'pending' | 'completed' | 'failed' | 'paused';
+  image_url?: string | null;
+  published_at?: string | null;
+  buffer_linkedin_id?: string | null;
+  buffer_instagram_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 let cachedGeo: VisitorGeo | null = null;
@@ -389,7 +416,10 @@ export async function recordEmailLog(log: Omit<EmailLogRecord, 'id' | 'created_a
 
   // 1. Persist to Supabase
   try {
-    await supabase.from('email_logs').insert([newEntry]);
+    const { error } = await supabase.from('email_logs').insert([newEntry]);
+    if (error) {
+      console.warn('[recordEmailLog] Supabase insert warning:', error.message);
+    }
   } catch (err) {
     // Non-blocking fallback to local ledger
   }
@@ -413,15 +443,14 @@ export async function recordEmailLog(log: Omit<EmailLogRecord, 'id' | 'created_a
 export async function fetchEmailLogs(): Promise<EmailLogRecord[]> {
   let records: EmailLogRecord[] = [];
 
-  // One-time automatic purge of legacy demo/seed records
+  // One-time cleanup: clear any accidental cleared-at timestamp set by the legacy v3 purge bug
+  // so real Supabase email logs (like sent invoices) always remain visible.
   if (typeof window !== 'undefined') {
     try {
-      const isPurged = localStorage.getItem('pyrow_legacy_email_logs_purged_v3');
-      if (!isPurged) {
-        localStorage.removeItem('pyrow_email_logs');
-        localStorage.setItem('pyrow_cleared_email_logs_at', new Date().toISOString());
-        localStorage.setItem('pyrow_deleted_email_ids', '[]');
-        localStorage.setItem('pyrow_legacy_email_logs_purged_v3', 'true');
+      const isFixedV4 = localStorage.getItem('pyrow_email_logs_fix_v4');
+      if (!isFixedV4) {
+        localStorage.removeItem('pyrow_cleared_email_logs_at');
+        localStorage.setItem('pyrow_email_logs_fix_v4', 'true');
       }
     } catch {}
   }
@@ -558,3 +587,82 @@ export async function clearAllEmailLogs(): Promise<boolean> {
 
   return true;
 }
+
+/**
+ * Fetch all social media calendar records from Supabase
+ */
+export async function fetchSocialCalendar(options?: {
+  status?: string;
+  category?: string;
+  search?: string;
+}): Promise<SocialContentRecord[]> {
+  try {
+    let query = supabase
+      .from('social_content_calendar')
+      .select('*')
+      .order('day_number', { ascending: true });
+
+    if (options?.status && options.status !== 'all') {
+      query = query.eq('status', options.status);
+    }
+    if (options?.category && options.category !== 'all') {
+      query = query.eq('category', options.category);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      console.error('[Pyrow Supabase] Failed to fetch social content calendar:', error);
+      return [];
+    }
+
+    let records: SocialContentRecord[] = data || [];
+
+    if (options?.search && options.search.trim()) {
+      const q = options.search.toLowerCase().trim();
+      records = records.filter(
+        (r) =>
+          r.day_number.toString().includes(q) ||
+          r.headline_main?.toLowerCase().includes(q) ||
+          r.headline_highlight?.toLowerCase().includes(q) ||
+          r.slogan?.toLowerCase().includes(q) ||
+          r.category?.toLowerCase().includes(q) ||
+          r.caption?.toLowerCase().includes(q) ||
+          r.hashtags?.toLowerCase().includes(q)
+      );
+    }
+
+    return records;
+  } catch (err) {
+    console.error('[Pyrow Supabase] Exception fetching social content calendar:', err);
+    return [];
+  }
+}
+
+/**
+ * Update an existing social content calendar record
+ */
+export async function updateSocialPost(
+  id: string,
+  updates: Partial<SocialContentRecord>
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const payload = {
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await supabase
+      .from('social_content_calendar')
+      .update(payload)
+      .eq('id', id);
+
+    if (error) {
+      console.error('[Pyrow Supabase] Failed to update social post:', error);
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (err: any) {
+    console.error('[Pyrow Supabase] Exception updating social post:', err);
+    return { success: false, error: err.message };
+  }
+}
+
