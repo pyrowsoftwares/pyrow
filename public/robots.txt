@@ -3,6 +3,9 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /admin/*
+Disallow: /hr
+Disallow: /hr/
+Disallow: /hr/*
 
 # Sitemap declaration
 Sitemap: https://pyrow.in/sitemap.xml

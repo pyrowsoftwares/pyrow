@@ -82,8 +82,11 @@ import { useRouter } from '../context/RouterContext';
 import { soundFX } from '../components/ui/sound-effects';
 import { showEmailAlert, confirmAction, showAlert } from '../lib/sweetAlert';
 import { numberToIndianWords } from '../lib/utils';
+import { ClientProjectsTab } from '../components/admin/ClientProjectsTab';
+import { ClientProjectRecord, ClientActivityLogRecord } from '../lib/clientService';
+import { HrEmployee, HrTask, HrTaskDailyUpdate, HrTaskSubmission } from '../lib/hrService';
 
-type AdminTab = 'dashboard' | 'enquiries' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings';
+type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings';
 
 interface SoftwarePackagePreset {
   name: string;
@@ -292,6 +295,11 @@ const TAB_ALIASES: Record<string, AdminTab> = {
   enquiry: 'enquiries',
   leads: 'enquiries',
   lead: 'enquiries',
+  clients: 'clients',
+  client: 'clients',
+  projects: 'clients',
+  project: 'clients',
+  crm: 'clients',
   quotations: 'quotations',
   quotation: 'quotations',
   quotes: 'quotations',
@@ -441,6 +449,13 @@ export const AdminPage: React.FC = () => {
 
   // Data states
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [clientProjects, setClientProjects] = useState<ClientProjectRecord[]>([]);
+  const [clientLogs, setClientLogs] = useState<ClientActivityLogRecord[]>([]);
+  const [hrEmployees, setHrEmployees] = useState<HrEmployee[]>([]);
+  const [hrTasks, setHrTasks] = useState<HrTask[]>([]);
+  const [hrDailyUpdates, setHrDailyUpdates] = useState<HrTaskDailyUpdate[]>([]);
+  const [hrSubmissions, setHrSubmissions] = useState<HrTaskSubmission[]>([]);
+  const [clientCreateSeed, setClientCreateSeed] = useState<Partial<ClientProjectRecord> | null>(null);
   const [quotations, setQuotations] = useState<QuotationRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [whatsappLogs, setWhatsappLogs] = useState<WhatsAppLogRecord[]>([]);
@@ -1557,23 +1572,42 @@ export const AdminPage: React.FC = () => {
     }
   }, []);
 
-  // Initial auth check
+  // Initial auth check (enforces Executive / HR Admin access only)
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setAuthLoading(false);
-      if (session) {
-        fetchAllData();
+    const verifyAndLoadAdmin = async (activeSession: any) => {
+      if (!activeSession?.user) {
+        setSession(null);
+        setAuthLoading(false);
+        return;
       }
+      const emailLower = (activeSession.user.email || '').toLowerCase();
+      if (emailLower !== 'support@pyrow.in') {
+        const { data: hrRow } = await supabase
+          .from('hr_employees')
+          .select('role, is_founder, status')
+          .or(`auth_user_id.eq.${activeSession.user.id},email.ilike.${emailLower}`)
+          .maybeSingle();
+        const allowed = hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr');
+        if (!allowed) {
+          setSession(null);
+          setLoginError('Executive / HR Admin permission required for /admin. Team members should use /hr.');
+          setAuthLoading(false);
+          return;
+        }
+      }
+      setSession(activeSession);
+      setAuthLoading(false);
+      fetchAllData();
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      verifyAndLoadAdmin(session);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      if (session) {
-        fetchAllData();
-      }
+      verifyAndLoadAdmin(session);
     });
 
     return () => subscription.unsubscribe();
@@ -1583,18 +1617,30 @@ export const AdminPage: React.FC = () => {
   const fetchAllData = async () => {
     setDataLoading(true);
     try {
-      const [enqRes, quoteRes, invRes, waRes, pvRes] = await Promise.all([
+      const [enqRes, quoteRes, invRes, waRes, pvRes, clRes, clLogRes, hrEmpRes, hrTaskRes, hrUpdRes, hrSubRes] = await Promise.all([
         supabase.from('enquiries').select('*').order('created_at', { ascending: false }),
         supabase.from('quotations').select('*').order('created_at', { ascending: false }),
         supabase.from('invoices').select('*').order('created_at', { ascending: false }),
         supabase.from('whatsapp_logs').select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from('page_views').select('*').order('created_at', { ascending: false }).limit(200),
+        supabase.from('client_projects').select('*').order('updated_at', { ascending: false }),
+        supabase.from('client_activity_logs').select('*').order('created_at', { ascending: false }),
+        supabase.from('hr_employees').select('*').order('employee_code', { ascending: true }),
+        supabase.from('hr_tasks').select('*').order('created_at', { ascending: false }),
+        supabase.from('hr_task_daily_updates').select('*').order('day_number', { ascending: true }),
+        supabase.from('hr_task_submissions').select('*').order('created_at', { ascending: false }),
       ]);
 
       // Set real live data strictly from Supabase without injecting any mock or sample records
       setEnquiries(enqRes.data || []);
       setQuotations(quoteRes.data || []);
       setInvoices(invRes.data || []);
+      setClientProjects((clRes.data as ClientProjectRecord[]) || []);
+      setClientLogs((clLogRes.data as ClientActivityLogRecord[]) || []);
+      setHrEmployees((hrEmpRes.data as HrEmployee[]) || []);
+      setHrTasks((hrTaskRes.data as HrTask[]) || []);
+      setHrDailyUpdates((hrUpdRes.data as HrTaskDailyUpdate[]) || []);
+      setHrSubmissions((hrSubRes.data as HrTaskSubmission[]) || []);
 
       if (waRes.data) setWhatsappLogs(waRes.data);
       if (pvRes.data) setPageViews(pvRes.data);
@@ -1626,6 +1672,21 @@ export const AdminPage: React.FC = () => {
       });
 
       if (!error && data?.session) {
+        const emailLower = (data.session.user.email || '').toLowerCase();
+        if (emailLower !== 'support@pyrow.in') {
+          const { data: hrRow } = await supabase
+            .from('hr_employees')
+            .select('role, is_founder, status')
+            .or(`auth_user_id.eq.${data.session.user.id},email.ilike.${emailLower}`)
+            .maybeSingle();
+          const allowed = hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr');
+          if (!allowed) {
+            await supabase.auth.signOut();
+            setLoginError('Restricted to Executive / HR Admin only. Use /hr for team portal.');
+            soundFX.playClick(300);
+            return;
+          }
+        }
         setSession(data.session);
         soundFX.playChime();
         fetchAllData();
@@ -2710,6 +2771,7 @@ export const AdminPage: React.FC = () => {
         {[
           { id: 'dashboard', label: 'Overview' },
           { id: 'enquiries', label: `Leads (${enquiries.length})` },
+          { id: 'clients', label: `Clients (${clientProjects.length})` },
           { id: 'quotations', label: `Quotes (${quotations.length})` },
           { id: 'billing', label: `Billing (${invoices.length})` },
           { id: 'messages', label: `Inbox (${contactMessages.length})` },
@@ -2756,6 +2818,7 @@ export const AdminPage: React.FC = () => {
                 {[
                   { id: 'dashboard', label: 'Overview Intelligence', icon: <LayoutDashboard className="w-4 h-4" /> },
                   { id: 'enquiries', label: 'Inquiries & Leads', icon: <Inbox className="w-4 h-4" />, count: filteredEnquiries.length },
+                  { id: 'clients', label: 'Clients & Projects', icon: <Briefcase className="w-4 h-4 text-violet-400" />, count: clientProjects.length },
                   { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
                   { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
                   { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
@@ -2849,6 +2912,7 @@ export const AdminPage: React.FC = () => {
             {[
               { id: 'dashboard', label: 'Overview Intelligence', icon: <LayoutDashboard className="w-4 h-4" />, count: null },
               { id: 'enquiries', label: 'Inquiries & Leads', icon: <Inbox className="w-4 h-4" />, count: filteredEnquiries.length },
+              { id: 'clients', label: 'Clients & Projects', icon: <Briefcase className="w-4 h-4 text-violet-500 dark:text-violet-400" />, count: clientProjects.length },
               { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
               { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
               { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
@@ -2928,11 +2992,19 @@ export const AdminPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <button
+              onClick={() => navigate('/hr')}
+              className="flex-1 py-2 px-3 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-violet-500/20"
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>HR Portal</span>
+            </button>
+
+            <button
               onClick={handleExitToPortfolio}
               className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white text-xs font-mono flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-white/[0.06]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Exit Site</span>
+              <span>Exit</span>
             </button>
 
             <button
@@ -2954,6 +3026,7 @@ export const AdminPage: React.FC = () => {
             <h1 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               {activeTab === 'dashboard' && 'Executive Operations Intelligence'}
               {activeTab === 'enquiries' && 'Customer Pipeline & Inquiries'}
+              {activeTab === 'clients' && 'Client CRM & Live Project Delivery'}
               {activeTab === 'quotations' && 'Software Quotation Studio'}
               {activeTab === 'billing' && 'Billing & Invoicing Ledger'}
               {activeTab === 'whatsapp' && 'Meta WhatsApp Cloud Automations'}
@@ -3870,6 +3943,29 @@ export const AdminPage: React.FC = () => {
                               <span>To Invoice</span>
                             </button>
 
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setClientCreateSeed({
+                                  client_name: q.client_name,
+                                  company_name: q.client_company || '',
+                                  contact_email: q.client_email || '',
+                                  contact_phone: q.client_phone || '',
+                                  project_name: q.project_title,
+                                  contract_value: Number(q.total_amount || 0),
+                                  scope_summary: (q.items || []).map((i) => i.description).filter(Boolean).join(', '),
+                                  source_quotation_id: q.id || null,
+                                  project_phase: 'development',
+                                });
+                                handleTabChange('clients');
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/10 dark:hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-200/80 dark:border-violet-500/20 text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                              title="Onboard into Client Projects & Delivery CRM"
+                            >
+                              <Briefcase className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                              <span>To Client</span>
+                            </button>
+
                             {q.client_phone && (
                               <button
                                 type="button"
@@ -4077,6 +4173,27 @@ export const AdminPage: React.FC = () => {
                             )}
                             <button
                               type="button"
+                              onClick={() => {
+                                setClientCreateSeed({
+                                  client_name: item.name || 'Client',
+                                  company_name: item.company || '',
+                                  contact_email: item.email || '',
+                                  contact_phone: item.phone || '',
+                                  project_name: item.software_requested || item.service || `${item.company || item.name || 'Client'} Project`,
+                                  scope_summary: item.message || '',
+                                  source_enquiry_id: item.id || null,
+                                  project_phase: 'discovery',
+                                });
+                                handleTabChange('clients');
+                              }}
+                              className="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                              title="Convert Lead to Client Project"
+                            >
+                              <Briefcase className="w-3.5 h-3.5" />
+                              <span>To Client</span>
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => handleOpenEditEnquiry(item)}
                               className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-violet-500/10 dark:hover:bg-violet-500/20 text-slate-700 dark:text-violet-300 border border-slate-200 dark:border-violet-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
                               title="Edit Inquiry Details"
@@ -4110,8 +4227,26 @@ export const AdminPage: React.FC = () => {
           )}
 
           {/* -------------------------------------------------------- */}
-          {/* TAB: TRAFFIC & GEOLOCATION */}
+          {/* TAB: CLIENTS & PROJECTS CRM */}
           {/* -------------------------------------------------------- */}
+          {activeTab === 'clients' && (
+            <ClientProjectsTab
+              clients={clientProjects}
+              clientLogs={clientLogs}
+              hrEmployees={hrEmployees}
+              hrTasks={hrTasks}
+              hrDailyUpdates={hrDailyUpdates}
+              hrSubmissions={hrSubmissions}
+              quotations={quotations}
+              invoices={invoices}
+              adminEmail={session?.user?.email || 'support@pyrow.in'}
+              externalCreateSeed={clientCreateSeed}
+              onClearExternalSeed={() => setClientCreateSeed(null)}
+              onRefresh={fetchAllData}
+              onNavigateHrTasks={() => navigate('/hr/tasks')}
+            />
+          )}
+
           {/* -------------------------------------------------------- */}
           {/* TAB: TRAFFIC & GEOLOCATION */}
           {/* -------------------------------------------------------- */}

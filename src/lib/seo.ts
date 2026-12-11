@@ -97,6 +97,11 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     description: 'Pyrow Operations, Invoicing Ledger, and Business Intelligence Portal.',
     canonical: 'https://pyrow.in/admin',
   },
+  '/hr': {
+    title: 'HR & Team Task Operations Portal | Pyrow',
+    description: 'Pyrow Internal HR, Task Assignment, Work Deliverables & Team Operations Portal.',
+    canonical: 'https://pyrow.in/hr',
+  },
 };
 
 /**
@@ -107,7 +112,13 @@ export function updatePageSEO(path: string) {
   if (typeof document === 'undefined') return;
 
   const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
-  const seo = ROUTE_SEO[normalized] || (normalized.startsWith('/admin') ? ROUTE_SEO['/admin'] : ROUTE_SEO['/']);
+  const seo =
+    ROUTE_SEO[normalized] ||
+    (normalized.startsWith('/admin')
+      ? ROUTE_SEO['/admin']
+      : normalized.startsWith('/hr')
+        ? ROUTE_SEO['/hr']
+        : ROUTE_SEO['/']);
 
   // 1. Update Title
   document.title = seo.title;

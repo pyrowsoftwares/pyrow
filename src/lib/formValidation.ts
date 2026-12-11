@@ -27,8 +27,18 @@ export const VALIDATION_REGEX = {
   // Email: Standard RFC-compliant email regex
   EMAIL: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
 
-  // Repeated single character sequence (e.g., 'aaaaa', '1111111111')
-  REPEATED_CHARS: /(.)\1{4,}/i,
+  // Indian GSTIN (15 chars), PAN (10 chars / masked middle digits), UPI ID, Masked Bank Acct, UTR, URL
+  GSTIN: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/,
+  PAN_OR_MASKED: /^[A-Z]{5}[0-9*]{4}[A-Z]$/,
+  UPI_ID: /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/,
+  ACCOUNT_MASKED: /^(?=.*[0-9*])[A-Za-z0-9*\s-]{4,24}$/,
+  TRANSACTION_REF: /^[A-Za-z0-9/_-]{4,40}$/,
+  HTTP_URL: /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d{2,5})?(\/[^\s]*)?$/i,
+  STRONG_PORTAL_PASSWORD: /^(?=.*[A-Za-z])(?=.*[\d@$!%*?&.#_-]).{8,64}$/,
+
+  // Repeated single character sequence (e.g., 'aaaaa', '1111111111', 'gggg')
+  REPEATED_CHARS: /(.)\1{3,}/i,
+  CONSONANT_MASH: /\b[bcdfghjklmnpqrstvwxz]{5,}\b/i,
   REPEATED_DIGITS: /^(\d)\1{9,}$/,
 };
 
@@ -77,8 +87,8 @@ export function validateName(name: string): ValidationResult {
     return { isValid: false, error: 'Name must start with a letter and contain only letters and spaces.' };
   }
 
-  // Detect repeated characters (e.g., 'aaaaa', 'zzzzz') via regex
-  if (VALIDATION_REGEX.REPEATED_CHARS.test(trimmed.toLowerCase())) {
+  // Detect repeated characters (e.g., 'aaaa', 'zzzz') or no-vowel keyboard mash (e.g., 'sgfggg')
+  if (VALIDATION_REGEX.REPEATED_CHARS.test(trimmed.toLowerCase()) || VALIDATION_REGEX.CONSONANT_MASH.test(trimmed)) {
     return { isValid: false, error: 'Please enter a genuine personal name.' };
   }
 
@@ -194,7 +204,7 @@ export function validatePhone(phone: string): ValidationResult {
  * - Strict RFC compliance
  * - Rejects dummy domains and junk addresses
  */
-export function validateEmail(email: string): ValidationResult {
+export function validateEmail(email: string, allowInternalLocalParts = false): ValidationResult {
   if (!email || typeof email !== 'string') {
     return { isValid: false, error: 'Email address is required.' };
   }
@@ -223,9 +233,11 @@ export function validateEmail(email: string): ValidationResult {
     return { isValid: false, error: 'Temporary or test email addresses are not accepted.' };
   }
 
-  const blockedLocalParts = ['test', 'admin', 'root', 'dummy', 'fake', 'asdf'];
-  if (blockedLocalParts.includes(localPart)) {
-    return { isValid: false, error: 'Please enter your genuine email address.' };
+  if (!allowInternalLocalParts) {
+    const blockedLocalParts = ['test', 'admin', 'root', 'dummy', 'fake', 'asdf'];
+    if (blockedLocalParts.includes(localPart)) {
+      return { isValid: false, error: 'Please enter your genuine email address.' };
+    }
   }
 
   return { isValid: true, cleanedValue: trimmed };
@@ -271,5 +283,149 @@ export function validateMessage(message: string, isRequired = true): ValidationR
     return { isValid: false, error: 'Please provide a clear project description.' };
   }
 
+  return { isValid: true, cleanedValue: trimmed };
+}
+
+/**
+ * Validates Indian 15-character GSTIN (e.g. 33AABCP1234K1Z5).
+ */
+export function validateGSTIN(gstin: string): ValidationResult {
+  const cleaned = (gstin || '').trim().toUpperCase();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.GSTIN.test(cleaned)) {
+    return {
+      isValid: false,
+      error: 'Invalid GSTIN format. Must be 15 characters (e.g. 33AABCP1234K1Z5).',
+    };
+  }
+  return { isValid: true, cleanedValue: cleaned };
+}
+
+/**
+ * Validates Indian 10-character PAN (or masked format like ABCDE****F).
+ */
+export function validatePAN(pan: string): ValidationResult {
+  const cleaned = (pan || '').trim().toUpperCase();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.PAN_OR_MASKED.test(cleaned)) {
+    return {
+      isValid: false,
+      error: 'Invalid PAN format. Enter 10 characters (e.g. ABCDE1234F or ABCDE****F).',
+    };
+  }
+  return { isValid: true, cleanedValue: cleaned };
+}
+
+/**
+ * Validates UPI ID / VPA (e.g. name@okicici, 9876543210@ybl).
+ */
+export function validateUpiId(upi: string): ValidationResult {
+  const cleaned = (upi || '').trim().toLowerCase();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.UPI_ID.test(cleaned)) {
+    return {
+      isValid: false,
+      error: 'Invalid UPI ID format (e.g. name@okicici or mobile@ybl).',
+    };
+  }
+  return { isValid: true, cleanedValue: cleaned };
+}
+
+/**
+ * Validates bank account or masked account number (e.g. XXXX 4821).
+ */
+export function validateAccountMasked(acct: string): ValidationResult {
+  const cleaned = (acct || '').trim();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.ACCOUNT_MASKED.test(cleaned)) {
+    return {
+      isValid: false,
+      error: 'Account / Ref must be 4-24 characters (digits, X/*, spaces or hyphens).',
+    };
+  }
+  return { isValid: true, cleanedValue: cleaned };
+}
+
+/**
+ * Validates UTR / IMPS / UPI transaction reference string.
+ */
+export function validateTransactionRef(ref: string): ValidationResult {
+  const cleaned = (ref || '').trim();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.TRANSACTION_REF.test(cleaned)) {
+    return {
+      isValid: false,
+      error: 'UTR / Transaction Reference must be 4-40 alphanumeric characters (letters, digits, /, -, _).',
+    };
+  }
+  return { isValid: true, cleanedValue: cleaned };
+}
+
+/**
+ * Validates a single HTTP/HTTPS URL and normalizes missing protocol to https://.
+ */
+export function validateSingleUrl(raw: string, label = 'URL'): ValidationResult {
+  const cleaned = (raw || '').trim();
+  if (!cleaned) return { isValid: true, cleanedValue: '' };
+  if (!VALIDATION_REGEX.HTTP_URL.test(cleaned)) {
+    return {
+      isValid: false,
+      error: `${label} "${cleaned}" is not a valid web link (e.g. https://example.com).`,
+    };
+  }
+  const normalized = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  return { isValid: true, cleanedValue: normalized };
+}
+
+/**
+ * Validates an array of URLs, returning normalized https:// URLs or first error.
+ */
+export function validateUrlList(urls: string[], label = 'URL'): {
+  isValid: boolean;
+  error?: string;
+  cleanedUrls: string[];
+} {
+  const cleanedUrls: string[] = [];
+  for (const url of urls) {
+    const res = validateSingleUrl(url, label);
+    if (!res.isValid) {
+      return { isValid: false, error: res.error, cleanedUrls: [] };
+    }
+    if (res.cleanedValue) cleanedUrls.push(res.cleanedValue);
+  }
+  return { isValid: true, cleanedUrls };
+}
+
+/**
+ * Sanitizes positive numeric / money input (blocks leading-zero concatenation like "0433").
+ */
+export function cleanNumericInput(raw: string, allowZero = true): string {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '';
+  return allowZero ? digits.replace(/^0+(?=\d)/, '') : digits.replace(/^0+/, '');
+}
+
+/**
+ * Validates business, project, designation, or bank text fields against empty/HTML/gibberish input.
+ */
+export function validateDescriptiveText(
+  value: string,
+  label: string,
+  options: { required?: boolean; minLen?: number; maxLen?: number } = {}
+): ValidationResult {
+  const { required = false, minLen = 2, maxLen = 120 } = options;
+  const trimmed = (value || '').trim();
+  if (!trimmed) {
+    return required ? { isValid: false, error: `${label} is required.` } : { isValid: true, cleanedValue: '' };
+  }
+  if (trimmed.length < minLen || trimmed.length > maxLen) {
+    return { isValid: false, error: `${label} must be between ${minLen} and ${maxLen} characters.` };
+  }
+  if (/[<>]/.test(trimmed)) {
+    return { isValid: false, error: `${label} cannot contain < or > characters.` };
+  }
+  if (VALIDATION_REGEX.REPEATED_CHARS.test(trimmed.toLowerCase()) || VALIDATION_REGEX.CONSONANT_MASH.test(trimmed)) {
+    return { isValid: false, error: `Please enter a valid ${label.toLowerCase()}.` };
+  }
   return { isValid: true, cleanedValue: trimmed };
 }

@@ -1,0 +1,394 @@
+import { supabase } from './supabase';
+import { buildPyrowEmailHtml, sendHostingerEmail } from './hostingerMail';
+
+export type HrRole = 'founder' | 'hr' | 'manager' | 'employee' | 'intern';
+export type HrTaskStatus = 'assigned' | 'in_progress' | 'pending_review' | 'revision' | 'completed';
+export type HrPriority = 'low' | 'medium' | 'high' | 'urgent';
+
+export interface HrEmployee {
+  id: string;
+  auth_user_id: string | null;
+  employee_code: string;
+  full_name: string;
+  email: string;
+  phone?: string | null;
+  role: HrRole;
+  department: string;
+  designation: string;
+  manager_id?: string | null;
+  is_founder: boolean;
+  joining_date: string;
+  status: 'active' | 'inactive';
+  created_at: string;
+}
+
+export interface HrChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface HrTask {
+  id: string;
+  task_code: string;
+  title: string;
+  description?: string | null;
+  checklist: HrChecklistItem[];
+  project_name?: string | null;
+  client_project_id?: string | null;
+  department: string;
+  priority: HrPriority;
+  required_proof_type: string;
+  reference_links: string[];
+  assigned_by?: string | null;
+  assigned_to: string;
+  status: HrTaskStatus;
+  start_date?: string | null;
+  require_daily_update?: boolean;
+  total_days?: number;
+  progress_percent?: number;
+  due_at?: string | null;
+  started_at?: string | null;
+  submitted_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HrSubmissionFile {
+  name: string;
+  path: string;
+  size: number;
+  type: string;
+}
+
+export interface HrTaskSubmission {
+  id: string;
+  task_id: string;
+  submitted_by: string;
+  submission_notes?: string | null;
+  external_links: string[];
+  files: HrSubmissionFile[];
+  hours_spent?: number | null;
+  review_status: 'pending' | 'approved' | 'revision_requested';
+  reviewed_by?: string | null;
+  reviewer_comment?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+}
+
+export interface HrTaskDailyUpdate {
+  id: string;
+  task_id: string;
+  employee_id: string;
+  day_number: number;
+  update_date: string;
+  update_note: string;
+  blockers?: string | null;
+  progress_percent: number;
+  hours_spent?: number | null;
+  files: HrSubmissionFile[];
+  external_links: string[];
+  created_at: string;
+}
+
+export interface HrAttendance {
+  id: string;
+  employee_id: string;
+  work_date: string;
+  check_in_at: string;
+  check_out_at?: string | null;
+  work_mode: 'office' | 'wfh' | 'field';
+  eod_summary?: string | null;
+  created_at: string;
+}
+
+export type HrSalaryPaymentStatus = 'pending' | 'processing' | 'paid';
+
+export interface HrCompensation {
+  id: string;
+  employee_id: string;
+  base_monthly_salary: number;
+  hra_allowance: number;
+  bank_name?: string | null;
+  account_masked?: string | null;
+  upi_id?: string | null;
+  pan_masked?: string | null;
+  updated_at: string;
+}
+
+export interface HrSalaryRecord {
+  id: string;
+  payslip_number: string;
+  employee_id: string;
+  salary_month: string;
+  basic_salary: number;
+  hra_allowance: number;
+  bonus: number;
+  deductions: number;
+  gross_salary: number;
+  net_salary: number;
+  working_days: number;
+  present_days: number;
+  payment_status: HrSalaryPaymentStatus;
+  payment_mode: string;
+  transaction_ref?: string | null;
+  paid_at?: string | null;
+  notes?: string | null;
+  created_by?: string | null;
+  created_at: string;
+}
+
+export const HR_PAYMENT_MODES = [
+  'Bank Transfer / NEFT',
+  'UPI',
+  'IMPS',
+  'Cheque',
+  'Cash',
+];
+
+/**
+ * Computes gross and net salary safely from earnings and deductions.
+ */
+export function computeSalaryTotals(params: {
+  basic: number;
+  hra: number;
+  bonus: number;
+  deductions: number;
+}) {
+  const gross = Math.max(0, Number(params.basic || 0) + Number(params.hra || 0) + Number(params.bonus || 0));
+  const net = Math.max(0, gross - Math.max(0, Number(params.deductions || 0)));
+  return { gross, net };
+}
+
+/**
+ * Formats YYYY-MM string into human-readable month label (e.g., "December 2026").
+ */
+export function formatSalaryMonthLabel(ym: string): string {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym;
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+}
+
+export interface HrLeave {
+  id: string;
+  employee_id: string;
+  leave_type: 'casual' | 'sick' | 'earned' | 'unpaid';
+  start_date: string;
+  end_date: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewed_by?: string | null;
+  reviewer_note?: string | null;
+  created_at: string;
+}
+
+export const HR_DEPARTMENTS = [
+  'Executive & Engineering',
+  'Engineering',
+  'UI/UX & Graphic Design',
+  'Digital Marketing',
+  'Sales & Operations',
+  'HR & Administration',
+];
+
+export const HR_PROOF_TYPES = [
+  'Any Proof (File or Link)',
+  'Design / Screenshot Image',
+  'GitHub PR / Live URL',
+  'PDF / Document / ZIP',
+  'Video / Screen Recording',
+];
+
+export const HR_ROLE_LABELS: Record<HrRole, string> = {
+  founder: 'Founder & CEO',
+  hr: 'HR Admin',
+  manager: 'Manager',
+  employee: 'Employee',
+  intern: 'Intern',
+};
+
+/**
+ * Calculates total task duration in days (1..90) between start_date and due_at.
+ */
+export function computeTaskDayCount(startDate?: string | null, dueAt?: string | null): number {
+  if (!dueAt) return 1;
+  const start = startDate ? new Date(`${startDate.slice(0, 10)}T00:00:00`) : new Date();
+  const due = new Date(`${dueAt.slice(0, 10)}T00:00:00`);
+  const diffDays = Math.round((due.getTime() - start.getTime()) / 86400000);
+  if (Number.isNaN(diffDays)) return 1;
+  return Math.max(1, Math.min(90, diffDays === 0 ? 1 : diffDays));
+}
+
+/**
+ * Computes which day number (1..totalDays) corresponds to today for a task.
+ */
+export function getCurrentTaskDayNumber(startDate?: string | null, totalDays = 1): number {
+  if (!startDate) return 1;
+  const start = new Date(`${startDate.slice(0, 10)}T00:00:00`);
+  const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00`);
+  const diff = Math.floor((today.getTime() - start.getTime()) / 86400000) + 1;
+  return Math.max(1, Math.min(totalDays, diff));
+}
+
+/**
+ * Fetches the active HR employee profile linked to the signed-in Supabase user.
+ */
+export async function fetchCurrentHrProfile(authUserId: string, email?: string): Promise<HrEmployee | null> {
+  const { data: byUid } = await supabase
+    .from('hr_employees')
+    .select('*')
+    .eq('auth_user_id', authUserId)
+    .maybeSingle();
+
+  if (byUid) return byUid as HrEmployee;
+
+  if (email) {
+    const { data: byEmail } = await supabase
+      .from('hr_employees')
+      .select('*')
+      .ilike('email', email.trim())
+      .maybeSingle();
+    if (byEmail) return byEmail as HrEmployee;
+  }
+
+  return null;
+}
+
+/**
+ * Requests a short-lived signed upload token from `cloudinary-sign` and uploads
+ * all deliverables/images directly from the browser to Cloudinary.
+ */
+export async function uploadDeliverableFiles(taskCode: string, files: File[]): Promise<HrSubmissionFile[]> {
+  if (files.length === 0) return [];
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Authentication session expired. Please sign in again.');
+  }
+
+  const { data: signData, error: signErr } = await supabase.functions.invoke('cloudinary-sign', {
+    body: { folder: taskCode },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (signErr || !signData?.signature || !signData?.cloudName || !signData?.apiKey) {
+    throw new Error(signErr?.message || signData?.error || 'Unable to authorize Cloudinary upload.');
+  }
+
+  const uploadUrl = `https://api.cloudinary.com/v1_1/${signData.cloudName}/auto/upload`;
+  const uploaded: HrSubmissionFile[] = [];
+
+  for (const file of files) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('api_key', String(signData.apiKey));
+    formData.append('timestamp', String(signData.timestamp));
+    formData.append('folder', String(signData.folder));
+    formData.append('signature', String(signData.signature));
+
+    const res = await fetch(uploadUrl, {
+      method: 'POST',
+      body: formData,
+    });
+    const resJson = await res.json().catch(() => ({}));
+
+    if (!res.ok || !resJson?.secure_url) {
+      throw new Error(`Upload failed for ${file.name}: ${resJson?.error?.message || res.statusText}`);
+    }
+
+    uploaded.push({
+      name: file.name,
+      path: String(resJson.secure_url),
+      size: file.size,
+      type: file.type || 'application/octet-stream',
+    });
+  }
+
+  return uploaded;
+}
+
+/**
+ * Returns the direct Cloudinary HTTPS URL when stored on Cloudinary, or falls
+ * back to generating a temporary signed URL for legacy Supabase storage paths.
+ */
+export async function getDeliverableSignedUrl(path: string): Promise<string> {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  const { data, error } = await supabase.storage
+    .from('hr-deliverables')
+    .createSignedUrl(path, 3600);
+
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message || 'Unable to generate secure file link');
+  }
+  return data.signedUrl;
+}
+
+/**
+ * Invokes the privileged `hr-manage-user` Edge Function to create/update/reset staff login accounts.
+ */
+export async function manageHrUser(payload: Record<string, unknown>): Promise<any> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Authentication session expired. Please sign in again.');
+  }
+
+  const { data, error } = await supabase.functions.invoke('hr-manage-user', {
+    body: payload,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (error) {
+    throw new Error(error.message || 'User management request failed');
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data;
+}
+
+/**
+ * Sends a branded notification email for HR task assignment, upload, approval, or revision.
+ */
+export async function notifyHrTaskEmail(params: {
+  recipientEmail: string;
+  recipientName: string;
+  subject: string;
+  headline: string;
+  subheadline: string;
+  primaryMessage: string;
+  detailsList: { label: string; value: string }[];
+}) {
+  if (!params.recipientEmail || !params.recipientEmail.includes('@')) return;
+
+  const html = buildPyrowEmailHtml({
+    recipientName: params.recipientName,
+    headline: params.headline,
+    subheadline: params.subheadline,
+    primaryMessage: params.primaryMessage,
+    detailsList: params.detailsList,
+    callToAction: {
+      label: 'Open Pyrow HR Portal',
+      url: 'https://pyrow.in/hr',
+    },
+    noteText: 'This is an automated task & deliverable notification from Pyrow HR Portal.',
+  });
+
+  await sendHostingerEmail({
+    to: [params.recipientEmail],
+    displayName: 'Pyrow HR & Ops',
+    subject: params.subject,
+    text: `${params.headline}\n\n${params.primaryMessage}\n\nOpen: https://pyrow.in/hr`,
+    html,
+    emailType: 'direct',
+  });
+}

@@ -42,6 +42,7 @@ import { CareersPage } from './pages/CareersPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 import { AdminPage } from './pages/AdminPage';
+import { HrPage } from './pages/HrPage';
 import { ServicesPage } from './pages/ServicesPage';
 
 // Interactive UI and Modals
@@ -160,6 +161,11 @@ function AppContent() {
     // Route any /admin or /admin/* to AdminPage
     if (normalized.startsWith('/admin')) {
       return <AdminPage />;
+    }
+
+    // Route any /hr or /hr/* to HrPage
+    if (normalized.startsWith('/hr')) {
+      return <HrPage />;
     }
 
     switch (normalized) {
@@ -290,7 +296,7 @@ function AppContent() {
         <CustomCursor theme={theme} />
 
         {/* Global Navigation Bar */}
-        {!currentPath.startsWith('/admin') && (
+        {!currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
           <Navigation
             onOpenStrategyCall={() => handleOpenStrategyCall()}
             onOpenDemoRequest={handleOpenDemoRequest}
@@ -306,7 +312,7 @@ function AppContent() {
         </main>
 
         {/* Section 11: Global Footer */}
-        {!currentPath.startsWith('/admin') && (
+        {!currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
           <Footer
             onOpenStrategyCall={() => handleOpenStrategyCall()}
             onOpenDemoRequest={handleOpenDemoRequest}
@@ -314,7 +320,7 @@ function AppContent() {
         )}
 
         {/* Floating Scroll-To-Top & Quick Action Pill */}
-        {showScrollTop && !currentPath.startsWith('/admin') && (
+        {showScrollTop && !currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
           <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
             <button
               onClick={() => {
