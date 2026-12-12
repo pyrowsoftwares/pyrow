@@ -27,10 +27,10 @@ import { LuxurySectionHeading } from '../ui/LuxurySectionHeading';
 type ProductKey = 'pos' | 'assist' | 'contentflow' | 'erp';
 
 const PRODUCT_LIST: { id: ProductKey; num: string; label: string; tag: string; badge: string }[] = [
-  { id: 'pos', num: '01', label: 'Pyrow POS', tag: 'Offline-First Billing', badge: '0.8s Sub-Second' },
-  { id: 'assist', num: '02', label: 'Pyrow Assist', tag: '24/7 AI Assistant', badge: 'WhatsApp Cloud' },
-  { id: 'contentflow', num: '03', label: 'ContentFlow AI', tag: 'Autonomous Marketing', badge: 'Multi-Channel' },
-  { id: 'erp', num: '04', label: 'Pyrow Flow ERP', tag: 'Enterprise Cloud', badge: '99.99% Uptime' },
+  { id: 'pos', num: '01', label: 'Pyrow POS', tag: 'Works Even Without Internet', badge: 'Fast Billing' },
+  { id: 'assist', num: '02', label: 'Pyrow Assist', tag: '24/7 Smart Assistant', badge: 'WhatsApp Auto-Reply' },
+  { id: 'contentflow', num: '03', label: 'ContentFlow AI', tag: 'Auto Social Posting', badge: 'All Platforms' },
+  { id: 'erp', num: '04', label: 'Pyrow Flow ERP', tag: 'All-in-One Business', badge: '99.99% Uptime' },
 ];
 
 export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: string) => void }> = ({
@@ -202,16 +202,16 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
 
       {/* Header */}
       <LuxurySectionHeading
-        badge="Autonomous Product Showcase"
+        badge="Live Product Preview"
         title={
           <span>
-            Software Built to Scale,{' '}
+            Easy Business Software.{' '}
             <span className="text-violet-600 dark:text-violet-400 font-bold">
-              Tested in Production.
+              Try It Live Below.
             </span>
           </span>
         }
-        subtitle="Scroll through the 4 live products below. The showcase automatically switches as you scroll, demonstrating our sub-second billing engine, WhatsApp AI assistant, and autonomous marketing pipelines."
+        subtitle="See how our 4 main products work in real life—fast shop billing, 24/7 WhatsApp replies, auto social posting, and complete business management."
         align="center"
         className="mb-14"
       />
@@ -280,17 +280,17 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
             </h3>
 
             <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed mb-6">
-              Designed for supermarkets, high-footfall grocery chains, and restaurant QSR counters. Operates at <strong>sub-second 0.8s speed</strong> completely offline with SQLite and auto-syncs when reconnected. Zero frozen queues during internet outages.
+              Designed for supermarkets, grocery shops, and busy restaurants. Prints bills in <strong>under 1 second</strong> and keeps working smoothly even if your internet goes down—saving locally and syncing automatically when back online.
             </p>
 
             <div className="space-y-2 mb-6 text-xs sm:text-sm text-slate-700 dark:text-zinc-300 font-medium">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Sub-0.8s Barcode scan to thermal invoice print</span>
+                <span>Fast barcode scan to thermal receipt print</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>100% Offline resilience with local database sync</span>
+                <span>Works offline during internet cuts with automatic cloud sync</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -298,17 +298,31 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                soundFX.playClick();
-                if (onOpenDemoRequest) onOpenDemoRequest('Pyrow POS Retail Suite');
-                else navigate('/products');
-              }}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
-            >
-              <span>Request POS Demo</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => {
+                  soundFX.playClick();
+                  if (onOpenDemoRequest) onOpenDemoRequest('Pyrow POS Retail Suite');
+                  else navigate('/products/pos-software');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
+              >
+                <span>Request POS Demo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="/products/pos-software"
+                onClick={(e) => {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate('/products/pos-software');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs hover:bg-emerald-500/10 transition-colors"
+              >
+                <span>Full Product Guide</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* PRODUCT 2: PYROW ASSIST */}
@@ -323,9 +337,9 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           >
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20">
-                02 / AI CONVERSATIONAL AGENT
+                02 / 24/7 CHAT ASSISTANT
               </span>
-              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Meta Cloud API</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Official WhatsApp</span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
@@ -333,13 +347,13 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
             </h3>
 
             <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed mb-6">
-              Never lose an inquiry outside business hours. Integrates directly with the official <strong>Meta WhatsApp Cloud API</strong> and your website to answer queries, qualify leads, and schedule appointments on your calendar 24/7.
+              Never miss a customer enquiry after closing hours. Connects directly to your <strong>Official WhatsApp Business</strong> and website to answer questions, share prices, and book appointments 24/7.
             </p>
 
             <div className="space-y-2 mb-6 text-xs sm:text-sm text-slate-700 dark:text-zinc-300 font-medium">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />
-                <span>Multilingual natural NLP (English, Tamil, Hindi)</span>
+                <span>Natural replies in English, Tamil &amp; Hindi</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />
@@ -351,17 +365,31 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                soundFX.playClick();
-                if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Assist AI Engine');
-                else navigate('/products');
-              }}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
-            >
-              <span>Request AI Assistant Demo</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => {
+                  soundFX.playClick();
+                  if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Assist AI Engine');
+                  else navigate('/products/pyrow-assist');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
+              >
+                <span>Request AI Assistant Demo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="/products/pyrow-assist"
+                onClick={(e) => {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate('/products/pyrow-assist');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-violet-500/30 text-violet-700 dark:text-violet-300 font-bold text-xs hover:bg-violet-500/10 transition-colors"
+              >
+                <span>Full Product Guide</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* PRODUCT 3: CONTENTFLOW AI */}
@@ -378,7 +406,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               <span className="text-sm font-mono font-bold text-fuchsia-600 dark:text-fuchsia-400 px-3 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20">
                 03 / MARKETING AUTOMATION
               </span>
-              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">One-Prompt Engine</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">1-Click Post Creator</span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
@@ -386,7 +414,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
             </h3>
 
             <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed mb-6">
-              With one prompt, ContentFlow AI generates platform-optimized content for LinkedIn, Instagram, and Twitter in your authentic brand voice, complete with hashtags and scheduling hooks.
+              Type one short idea and ContentFlow AI writes ready-to-post updates for Instagram, Facebook, and LinkedIn in your brand&apos;s own style—complete with hashtags and scheduled posting.
             </p>
 
             <div className="space-y-2 mb-6 text-xs sm:text-sm text-slate-700 dark:text-zinc-300 font-medium">
@@ -404,17 +432,31 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                soundFX.playClick();
-                if (onOpenDemoRequest) onOpenDemoRequest('ContentFlow AI');
-                else navigate('/products');
-              }}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
-            >
-              <span>Request Marketing Demo</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => {
+                  soundFX.playClick();
+                  if (onOpenDemoRequest) onOpenDemoRequest('ContentFlow AI');
+                  else navigate('/products/contentflow-ai');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
+              >
+                <span>Request Marketing Demo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="/products/contentflow-ai"
+                onClick={(e) => {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate('/products/contentflow-ai');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-fuchsia-500/30 text-fuchsia-700 dark:text-fuchsia-300 font-bold text-xs hover:bg-fuchsia-500/10 transition-colors"
+              >
+                <span>Full Product Guide</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* PRODUCT 4: PYROW FLOW ERP */}
@@ -429,9 +471,9 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           >
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
-                04 / ENTERPRISE ERP
+                04 / ALL-IN-ONE BUSINESS
               </span>
-              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">PostgreSQL 17</span>
+              <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Safe Cloud Storage</span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
@@ -439,35 +481,49 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
             </h3>
 
             <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed mb-6">
-              Multi-warehouse inventory, automated employee payroll with biometric sync, vendor purchase reconciliation, and real-time executive P&L analytics — customized to your exact operations.
+              Manage stock across multiple shops, track staff attendance and monthly salaries, record purchases, and view daily profit reports — all from one simple screen.
             </p>
 
             <div className="space-y-2 mb-6 text-xs sm:text-sm text-slate-700 dark:text-zinc-300 font-medium">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>Multi-tenant isolated schemas with daily automated snapshots</span>
+                <span>Private, secure cloud storage with automatic daily backups</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>Biometric attendance & automated 1-click payroll slips</span>
+                <span>Staff attendance tracking &amp; 1-click monthly salary slips</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>100% intellectual property & source code handover on Day 1</span>
+                <span>100% ownership of your software and business data</span>
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                soundFX.playClick();
-                if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Flow ERP');
-                else navigate('/products');
-              }}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
-            >
-              <span>Request ERP Demo</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => {
+                  soundFX.playClick();
+                  if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Flow ERP');
+                  else navigate('/products/erp-software');
+                }}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:scale-105"
+              >
+                <span>Request ERP Demo</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="/products/erp-software"
+                onClick={(e) => {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate('/products/erp-software');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold text-xs hover:bg-indigo-500/10 transition-colors"
+              >
+                <span>Full Product Guide</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
 

@@ -336,21 +336,29 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onOpenStrategyCall }
                 </div>
 
                 {/* Card CTA Footer */}
-                <div className="mt-8 pt-5 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between">
+                <div className="mt-8 pt-5 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between gap-2 flex-wrap">
+                  <a
+                    href={`/services/${service.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      soundFX.playClick();
+                      navigate(`/services/${service.id}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline transition-colors cursor-pointer group/btn"
+                  >
+                    <span>Read Full Details</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
+                  </a>
+
                   <button
                     onClick={() => {
                       soundFX.playClick();
                       onOpenStrategyCall(service.title);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors cursor-pointer group/btn"
+                    className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300 text-xs font-semibold hover:bg-violet-600 hover:text-white transition-all cursor-pointer"
                   >
-                    <span>Inquire About {service.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
+                    Inquire
                   </button>
-
-                  <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500">
-                    Pyrow Growth Standard
-                  </span>
                 </div>
               </motion.div>
             ))}

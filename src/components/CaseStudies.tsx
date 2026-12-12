@@ -154,16 +154,16 @@ export const CaseStudies: React.FC<{
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <LuxurySectionHeading
-          badge="Proven Deliverables"
+          badge="Real Client Results"
           title={
             <span>
-              Production Track Record.{' '}
+              Proven Track Record.{' '}
               <span className="text-violet-600 dark:text-violet-400 font-bold">
-                Tested In Real Operations.
+                Tested in Real Businesses.
               </span>
             </span>
           }
-          subtitle="Real systems, verified uptime SLAs, and balance-sheet growth engineered for high-velocity brands and enterprise operators. Filter by system domain below."
+          subtitle="See how shops, hospitals, logistics teams, and growing brands saved hours of manual work and increased sales."
           align="center"
           className="mb-10"
         />

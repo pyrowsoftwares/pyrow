@@ -1,3 +1,5 @@
+import { LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
+
 export interface PageSEO {
   title: string;
   description: string;
@@ -92,6 +94,19 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     description: 'Terms and conditions governing Pyrow Technologies software development contracts, intellectual property, and service agreements.',
     canonical: 'https://pyrow.in/terms',
   },
+  '/pricing': {
+    title: 'Software, Website & Marketing Pricing | Pyrow',
+    description: 'Simple, transparent pricing for GST Billing, POS Software, CRM, Cloud ERP, Websites, and Digital Marketing across Puducherry, Karaikal & Tamil Nadu.',
+    canonical: 'https://pyrow.in/pricing',
+    keywords: 'POS Software Price, GST Billing Software Price, Website Development Cost Puducherry Tamil Nadu',
+  },
+  '/locations': {
+    title: 'Software Solutions in Puducherry, Karaikal & Tamil Nadu | Pyrow',
+    description:
+      'POS Software, GST Billing, CRM & Cloud ERP deployed across Puducherry, Karaikal, and all 38 districts of Tamil Nadu with local support.',
+    canonical: 'https://pyrow.in/locations',
+    keywords: 'POS Software Puducherry, Billing Software Karaikal, ERP Tamil Nadu, CRM Software Chennai Coimbatore Madurai',
+  },
   '/admin': {
     title: 'Executive Operations Intelligence | Pyrow Admin',
     description: 'Pyrow Operations, Invoicing Ledger, and Business Intelligence Portal.',
@@ -104,6 +119,62 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
   },
 };
 
+function resolveDynamicSEO(normalized: string): PageSEO | null {
+  if (normalized.startsWith('/products/')) {
+    const prodSlug = normalized.slice('/products/'.length).split('/')[0];
+    const prod = PRODUCT_BY_SLUG[prodSlug];
+    if (prod) {
+      return {
+        title: `${prod.name} (${prod.shortName}) — Complete Guide | Pyrow`,
+        description: prod.summary,
+        canonical: `https://pyrow.in/products/${prod.slug}`,
+        keywords: `${prod.name}, ${prod.shortName}, ${prod.name} Tamil Nadu, ${prod.name} Puducherry, Pyrow`,
+      };
+    }
+  }
+
+  if (normalized.startsWith('/services/')) {
+    const svcSlug = normalized.slice('/services/'.length).split('/')[0];
+    const svc = SERVICE_BY_SLUG[svcSlug];
+    if (svc) {
+      return {
+        title: `${svc.name} (${svc.shortName}) — Complete Guide | Pyrow`,
+        description: svc.summary,
+        canonical: `https://pyrow.in/services/${svc.slug}`,
+        keywords: `${svc.name}, ${svc.shortName}, ${svc.name} Tamil Nadu, ${svc.name} Puducherry, Pyrow`,
+      };
+    }
+  }
+
+  if (normalized.startsWith('/locations/')) {
+    const parts = normalized.slice('/locations/'.length).split('/').filter(Boolean);
+    const loc = parts[0] ? LOCATION_BY_SLUG[parts[0]] : undefined;
+    const prod = parts[1] ? PRODUCT_BY_SLUG[parts[1]] : undefined;
+    const svc = parts[1] ? SERVICE_BY_SLUG[parts[1]] : undefined;
+    const item = prod || svc;
+
+    if (loc && item) {
+      return {
+        title: `${item.name} in ${loc.name} | Pyrow`,
+        description: `${item.tagline} in ${loc.name} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 3).join(', ')} with full setup and local support.`,
+        canonical: `https://pyrow.in/locations/${loc.slug}/${item.slug}`,
+        keywords: `${item.name} in ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}, ${loc.region}`,
+      };
+    }
+
+    if (loc) {
+      return {
+        title: `POS, Billing, CRM, ERP & Websites in ${loc.name} | Pyrow`,
+        description: `${loc.localContext} Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
+        canonical: `https://pyrow.in/locations/${loc.slug}`,
+        keywords: `Software Company ${loc.name}, POS Software ${loc.name}, GST Billing Software ${loc.name}, Website ${loc.name}`,
+      };
+    }
+  }
+
+  return null;
+}
+
 /**
  * Dynamically synchronizes document title, description, canonical link,
  * OpenGraph, and Twitter tags on route navigation for search engine indexing.
@@ -114,6 +185,7 @@ export function updatePageSEO(path: string) {
   const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
   const seo =
     ROUTE_SEO[normalized] ||
+    resolveDynamicSEO(normalized) ||
     (normalized.startsWith('/admin')
       ? ROUTE_SEO['/admin']
       : normalized.startsWith('/hr')
@@ -169,4 +241,26 @@ export function updatePageSEO(path: string) {
 
   updateMetaName('twitter:title', seo.title);
   updateMetaName('twitter:description', seo.description);
+
+  // 6. Update Structured Data JSON-LD for search engines
+  const ldId = 'pyrow-route-jsonld';
+  let ldScript = document.getElementById(ldId) as HTMLScriptElement | null;
+  if (!ldScript) {
+    ldScript = document.createElement('script');
+    ldScript.id = ldId;
+    ldScript.type = 'application/ld+json';
+    document.head.appendChild(ldScript);
+  }
+  ldScript.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: seo.title,
+    description: seo.description,
+    url: seo.canonical,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'Pyrow Technologies',
+      url: 'https://pyrow.in',
+    },
+  });
 }

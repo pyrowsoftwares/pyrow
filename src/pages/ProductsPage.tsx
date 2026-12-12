@@ -22,6 +22,7 @@ import {
   Calendar,
   MessageSquare,
 } from 'lucide-react';
+import { useRouter } from '../context/RouterContext';
 import { soundFX } from '../components/ui/sound-effects';
 
 interface ProductsPageProps {
@@ -33,6 +34,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   onOpenStrategyCall,
   onOpenDemoRequest,
 }) => {
+  const { navigate } = useRouter();
   const [activeTab, setActiveTab] = useState<'all' | 'ai' | 'pos' | 'saas' | 'industry'>('all');
 
   const categories = [
@@ -46,6 +48,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   const products = [
     {
       id: 'zassist',
+      detailSlug: 'pyrow-assist',
       name: 'Pyrow Assist',
       tag: 'Flagship AI Assistant',
       category: 'ai',
@@ -66,6 +69,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'content-flow',
+      detailSlug: 'contentflow-ai',
       name: 'ContentFlow AI',
       tag: 'AI Content Strategy',
       category: 'ai',
@@ -86,6 +90,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zpos',
+      detailSlug: 'pos-software',
       name: 'Pyrow POS',
       tag: 'Retail & Restaurant POS',
       category: 'pos',
@@ -107,6 +112,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zbills',
+      detailSlug: 'billing-software',
       name: 'Pyrow ZBills',
       tag: 'Free Lightweight Billing',
       category: 'pos',
@@ -126,6 +132,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zcrm',
+      detailSlug: 'crm-software',
       name: 'Pyrow CRM',
       tag: 'Omnichannel Sales CRM',
       category: 'saas',
@@ -146,6 +153,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'pyrow-flow-erp',
+      detailSlug: 'erp-software',
       name: 'Pyrow Flow ERP',
       tag: 'Enterprise Management',
       category: 'saas',
@@ -165,6 +173,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zaloon',
+      detailSlug: 'zaloon-suite',
       name: 'Pyrow Zaloon Suite',
       tag: 'Salons & Spas',
       category: 'industry',
@@ -183,6 +192,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zwash',
+      detailSlug: 'zwash-autocare',
       name: 'Pyrow Zwash AutoCare',
       tag: 'Automotive & Detailing',
       category: 'industry',
@@ -201,6 +211,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     },
     {
       id: 'zlms',
+      detailSlug: 'zlms-academy',
       name: 'Pyrow ZLMS Academy',
       tag: 'Education & Schools',
       category: 'industry',
@@ -314,27 +325,29 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   </div>
                 </div>
 
-                {/* Footer Action Button */}
-                <div className="pt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
+                {/* Footer Action Buttons */}
+                <div className="pt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between gap-2 flex-wrap">
+                  <a
+                    href={`/products/${prod.detailSlug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      soundFX.playClick();
+                      navigate(`/products/${prod.detailSlug}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
+                  >
+                    <span>Read Full Details</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+
                   <button
                     onClick={() => {
                       soundFX.playClick();
                       onOpenDemoRequest(prod.name);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
-                  >
-                    <span>Request Live Demo</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      soundFX.playClick();
-                      onOpenStrategyCall();
-                    }}
                     className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300 text-xs font-semibold hover:bg-violet-600 hover:text-white transition-all cursor-pointer"
                   >
-                    Get Pricing
+                    Request Demo
                   </button>
                 </div>
               </LuxuryScrollCard>

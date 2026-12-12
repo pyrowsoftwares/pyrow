@@ -69,7 +69,7 @@ export const HomeIndustries: React.FC = () => {
           }}
           className="inline-flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
         >
-          <span>Explore all industry vertical platforms</span>
+          <span>See solutions for your business type</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

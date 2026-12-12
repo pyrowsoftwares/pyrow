@@ -27,63 +27,63 @@ export const EssentialMolecules: React.FC = () => {
   const molecules: MoleculeItem[] = [
     {
       id: 'perf',
-      number: 'MOL_01',
-      title: 'Sub-Second Performance',
+      number: '01',
+      title: 'Fast Speed Everywhere',
       accent: 'text-violet-600 dark:text-violet-400',
-      badge: '< 500ms TTFB',
-      desc: 'Optimized server-side rendering, code-split bundles, and global edge caching guarantee 99+ Core Web Vitals on mobile and desktop.',
+      badge: 'Under 1 Sec Load',
+      desc: 'Websites, bills, and reports open right away on both mobile phones and shop computers—even on regular 4G internet.',
       icon: <Zap className="w-5 h-5 text-violet-600 dark:text-violet-400" />,
-      specs: ['99+ PageSpeed Mobile Score', 'Edge Asset Optimization', 'Sub-second Database Queries'],
+      specs: ['99+ Google Speed Score', 'Works Smoothly on Mobile', 'Instant Search & Reports'],
     },
     {
       id: 'resilience',
-      number: 'MOL_02',
-      title: 'Cloud High-Availability',
+      number: '02',
+      title: 'Always Running, Never Down',
       accent: 'text-cyan-600 dark:text-cyan-400',
       badge: '99.99% Uptime',
-      desc: 'Self-healing Kubernetes clusters, multi-AZ database replication, and automated failover keep your operations running 24/7/365.',
+      desc: 'Reliable cloud hosting and automatic daily backups keep your billing, website, and customer data safe every day.',
       icon: <Server className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />,
-      specs: ['Multi-AZ Auto-Healing', 'Automated Daily Backups', 'Zero-Downtime Blue/Green Deploys'],
+      specs: ['Automatic Cloud Recovery', 'Daily Auto Backups', 'Zero-Downtime Updates'],
     },
     {
       id: 'security',
-      number: 'MOL_03',
-      title: 'Enterprise Cyber Security',
+      number: '03',
+      title: 'Safe & Private Data',
       accent: 'text-emerald-600 dark:text-emerald-400',
-      badge: 'Bank-Grade Safe',
-      desc: 'End-to-end encryption at rest and in transit, strict RBAC permissions, tokenized auth, and proactive vulnerability scanning.',
+      badge: 'Bank-Level Safe',
+      desc: 'Strong encryption, staff-wise login permissions, and protected accounts keep your business numbers strictly yours.',
       icon: <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />,
-      specs: ['SOC2 Type II Aligned', 'AES-256 Data Encryption', 'Penetration Tested Code'],
+      specs: ['Protected Customer Records', 'Role-Based Staff Logins', 'Regular Security Checks'],
     },
     {
       id: 'ux',
-      number: 'MOL_04',
-      title: 'Intuitive Human UX',
+      number: '04',
+      title: 'Easy for Anyone to Use',
       accent: 'text-purple-600 dark:text-purple-400',
-      badge: '60fps Delight',
-      desc: 'Designed around real user behaviors to eliminate cognitive friction. Smooth 60fps micro-interactions that dramatically increase conversion rates.',
+      badge: '10-Min Learning',
+      desc: 'Clean, clutter-free screens designed for real shop owners and office staff—no technical training needed.',
       icon: <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />,
-      specs: ['WCAG 2.1 AA Compliant', 'Frictionless Checkout Flows', 'Fluid Spring Micro-Interactions'],
+      specs: ['Clear Big Buttons', 'Simple Checkout & Forms', 'Easy on Mobile & Desktop'],
     },
     {
       id: 'scale',
-      number: 'MOL_05',
-      title: 'Autonomous Elastic Scale',
+      number: '05',
+      title: 'Grows With Your Business',
       accent: 'text-fuchsia-600 dark:text-fuchsia-400',
-      badge: '100k+ Concurrency',
-      desc: 'Horizontal auto-scaling pods that dynamically expand compute during flash sales and traffic spikes without manual intervention.',
+      badge: 'Handles Rush Hours',
+      desc: 'Stays fast whether you have 1 shop or 25 branches—built to handle festival rush traffic and thousands of bills.',
       icon: <Layers className="w-5 h-5 text-fuchsia-600 dark:text-fuchsia-400" />,
-      specs: ['Dynamic Pod Auto-Scaling', 'Distributed Redis Queues', 'Load Balanced Ingress'],
+      specs: ['Ready for Multiple Branches', 'Smooth During Peak Rush', 'Live Sync Across Devices'],
     },
     {
       id: 'ip',
-      number: 'MOL_06',
-      title: '100% Client IP Ownership',
+      number: '06',
+      title: '100% Yours From Day 1',
       accent: 'text-amber-600 dark:text-amber-400',
-      badge: 'Zero Lock-in',
-      desc: 'You own every line of code, design file, API credential, and cloud account from Day 1. Full contractual transfer with zero recurring licensing fees.',
+      badge: 'No Lock-In',
+      desc: 'You own your website, domain, software, and customer data completely—with zero hidden licensing traps.',
       icon: <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
-      specs: ['Direct Git Repo Handover', 'Complete Architectural Docs', 'Clean Transfer of All Rights'],
+      specs: ['Full Account & Code Handover', 'Clear Documentation', 'Complete Data Ownership'],
     },
   ];
 
@@ -96,18 +96,18 @@ export const EssentialMolecules: React.FC = () => {
           badge={
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 dark:border-violet-500/30 text-xs font-mono text-violet-700 dark:text-violet-300 font-semibold shadow-sm backdrop-blur-sm transition-colors">
               <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-              <span>Architecture Standards</span>
+              <span>Our Quality Promise</span>
             </div>
           }
           title={
             <>
-              A Great Digital Solution is Never a Coincidence.{' '}
+              Great Software Shouldn&apos;t Be Complicated.{' '}
               <span className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400 bg-clip-text text-transparent">
-                It is Built When These Core Molecules Align.
+                Built on 6 Simple Promises.
               </span>
             </>
           }
-          subtitle="Every platform we build is engineered according to these 6 uncompromised technical principles."
+          subtitle="Every website, app, and billing system we create follows these 6 everyday rules."
         />
 
         {/* Molecules Grid */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, Shield, TrendingUp, Clock, CheckCircle2 } from 'lucide-react';
 import { MagneticButton } from './ui/MagneticButton';
@@ -13,240 +13,186 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onOpenStrategyCall }) => {
   const { navigate } = useRouter();
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMousePos({ x, y });
-  };
-
-  const handleHeroMouseLeave = () => {
-    setMousePos({ x: 0, y: 0 });
-  };
+  const quickHighlights = [
+    { label: 'POS & GST Billing', path: '/products/pos-software', dot: 'bg-emerald-500' },
+    { label: 'Business Websites & Stores', path: '/services/website-development', dot: 'bg-cyan-500' },
+    { label: 'Android & iOS Apps', path: '/services/mobile-app-development', dot: 'bg-violet-500' },
+    { label: 'Google & Meta Ads', path: '/services/digital-marketing', dot: 'bg-amber-500' },
+  ];
 
   return (
     <div id="hero" className="relative w-full max-w-[100vw] overflow-x-clip bg-transparent">
       {/* 1. Interactive Untangling Thread Intro Animation */}
       <HeroUntanglingThread />
 
-      {/* 2. Main Hero Section (Smooth transition from untangling into full conversion showcase) */}
+      {/* 2. Main Hero Section */}
       <section
         id="hero-main"
-        onMouseMove={handleHeroMouseMove}
-        onMouseLeave={handleHeroMouseLeave}
-        className="relative w-full max-w-[100vw] pt-16 sm:pt-24 pb-16 sm:pb-24 overflow-hidden bg-transparent"
-        aria-label="Pyrow Software Engineering & Digital Growth"
+        className="relative w-full max-w-[100vw] pt-14 sm:pt-20 pb-14 sm:pb-20 overflow-hidden bg-transparent"
+        aria-label="Pyrow Websites, Billing Software & Marketing"
       >
-        {/* MotionSites Unified Cinematic Ambient Video Backdrop (Dark Mode Only) */}
-        <div
-          className="hidden dark:block absolute inset-0 pointer-events-none overflow-hidden select-none z-0"
-          style={{
-            maskImage: 'radial-gradient(ellipse 85% 65% at 50% 35%, black 25%, transparent 75%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 85% 65% at 50% 35%, black 25%, transparent 75%)',
-          }}
-        >
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-25 dark:opacity-30 mix-blend-screen filter saturate-150 contrast-125"
-            poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
-          >
-            <source
-              src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4"
-              type="video/mp4"
-            />
-          </video>
-        </div>
-
-        {/* Light Mode Soft Ambient Glow (100% Seamless with Global Light Background) */}
+        {/* Light Mode Soft Ambient Glow */}
         <div className="dark:hidden absolute inset-0 pointer-events-none overflow-hidden select-none z-0">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[450px] bg-gradient-to-r from-violet-400/12 via-purple-300/12 to-indigo-400/12 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[420px] bg-gradient-to-r from-violet-400/12 via-purple-300/12 to-indigo-400/12 rounded-full blur-3xl pointer-events-none" />
         </div>
 
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 flex flex-col items-center">
-        {/* Eyebrow Announcement Chip (Scroll-Triggered Cinematic Entrance) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-700 dark:text-zinc-300 mb-6 backdrop-blur-md transition-all max-w-[92vw] sm:max-w-none text-center"
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span className="text-slate-800 dark:text-zinc-200 font-medium text-[11px] sm:text-xs">
-            <span className="hidden sm:inline">Enterprise Software & Digital Engineering • </span>
-            <span className="text-violet-600 dark:text-violet-400 font-medium">Bespoke Systems & Growth</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 pl-2.5 border-l border-slate-300 dark:border-white/10 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> 100% Code Ownership
-          </span>
-        </motion.div>
-
-        {/* Primary Headline with Clean Typographic Hierarchy */}
-        <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-tight sm:leading-[1.12] text-center transition-colors"
-        >
-          We build software products and grow them with digital marketing
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 text-base sm:text-xl md:text-2xl text-slate-600 dark:text-zinc-300 max-w-3xl mx-auto leading-relaxed text-center font-normal transition-colors"
-        >
-          From architecture to production launch and customer acquisition, all under one roof
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto"
-        >
-          <MagneticButton
-            variant="primary"
-            size="lg"
-            onClick={onOpenStrategyCall}
-            icon={<Sparkles className="w-5 h-5 text-violet-200" />}
-            className="w-full sm:w-auto justify-center shadow-md shadow-violet-600/20"
+        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 flex flex-col items-center">
+          {/* Eyebrow Trust Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center justify-center gap-2.5 px-4 py-1.5 rounded-full bg-white/85 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-700 dark:text-zinc-300 mb-6 backdrop-blur-md shadow-sm max-w-[94vw] flex-wrap"
           >
-            Claim Architecture Strategy Call
-          </MagneticButton>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-500">
+              <span>★★★★★</span>
+              <span className="text-slate-900 dark:text-white">4.9/5 Rated</span>
+            </span>
+            <span className="text-slate-300 dark:text-white/20 hidden sm:inline">•</span>
+            <span className="text-slate-700 dark:text-zinc-200 font-medium">
+              Serving Puducherry, Karaikal &amp; Tamil Nadu
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 pl-2.5 border-l border-slate-300 dark:border-white/10 font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>100% Ownership</span>
+            </span>
+          </motion.div>
 
-          <MagneticButton
-            variant="secondary"
-            size="lg"
-            onClick={() => {
-              navigate('/products');
-            }}
-            icon={<ArrowRight className="w-4 h-4 text-slate-600 dark:text-zinc-400 group-hover:translate-x-1 transition-transform" />}
-            className="w-full sm:w-auto justify-center backdrop-blur-xl border border-slate-200 dark:border-white/[0.08]"
+          {/* Primary Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full text-3xl sm:text-5xl md:text-6xl font-bold font-display tracking-tight text-slate-900 dark:text-white max-w-4xl mx-auto leading-[1.14] text-center"
           >
-            Explore Software Products
-          </MagneticButton>
-        </motion.div>
+            Websites, Billing Software &amp; Apps to{' '}
+            <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-500 dark:from-violet-400 dark:via-purple-300 dark:to-indigo-400 bg-clip-text text-transparent">
+              Grow Your Business
+            </span>
+          </motion.h1>
 
-        {/* Trust Credibility Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 inline-flex items-center gap-2 sm:gap-5 px-4 sm:px-6 py-2 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-[11px] sm:text-xs font-mono font-medium text-slate-700 dark:text-zinc-300 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.25)] backdrop-blur-2xl max-w-full flex-wrap justify-center"
-        >
-          <div className="flex items-center gap-1.5 text-amber-500">
-            <span>★★★★★</span>
-            <span className="font-bold text-slate-900 dark:text-white ml-0.5">4.9/5 Rating</span>
-          </div>
-          <span className="text-slate-300 dark:text-white/20 hidden sm:inline">•</span>
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-violet-600 dark:text-violet-400 font-mono text-sm">120+</span>
-            <span>Enterprise Systems</span>
-          </div>
-          <span className="text-slate-300 dark:text-white/20 hidden sm:inline">•</span>
-          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>100% Code Ownership</span>
-          </div>
-        </motion.div>
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 text-base sm:text-lg md:text-xl text-slate-600 dark:text-zinc-300 max-w-2xl mx-auto leading-relaxed text-center font-normal"
+          >
+            Whether you run a shop, clinic, office, or brand, we build easy-to-use software for your daily work and bring real customers to your door.
+          </motion.p>
 
-        {/* Alternative: Curated Core Architecture Stack (Clean, Static, Non-Scrolling) */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.15 }}
-          transition={{ duration: 0.75, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-3xl mx-auto"
-        >
-          {[
-            { name: 'React 19 & Next.js 15', category: 'Frontend', dot: 'bg-cyan-500' },
-            { name: 'TypeScript & Node.js', category: 'Architecture', dot: 'bg-blue-500' },
-            { name: 'Python & AI Pipelines', category: 'Intelligence', dot: 'bg-violet-500' },
-            { name: 'AWS Cloud & K8s', category: 'DevOps', dot: 'bg-amber-500' },
-            { name: 'PostgreSQL & Redis', category: 'Data Layer', dot: 'bg-emerald-500' },
-          ].map((tech) => (
-            <div
-              key={tech.name}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] text-[11px] font-mono text-slate-700 dark:text-zinc-300 shadow-sm backdrop-blur-md hover:border-violet-500/30 transition-colors"
+          {/* Action Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto"
+          >
+            <MagneticButton
+              variant="primary"
+              size="lg"
+              onClick={onOpenStrategyCall}
+              icon={<Sparkles className="w-4 h-4 text-violet-200" />}
+              className="w-full sm:w-auto justify-center shadow-md shadow-violet-600/20"
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${tech.dot}`} />
-              <span className="font-semibold text-slate-900 dark:text-white">{tech.name}</span>
-              <span className="text-[10px] text-slate-400 dark:text-zinc-500 hidden sm:inline">• {tech.category}</span>
-            </div>
-          ))}
-        </motion.div>
-      </div>
+              Book a Free Call
+            </MagneticButton>
 
-      {/* KPI Trust Deck — Clean Floating Glass Bento Card (No Harsh Edge-to-Edge Divider Lines) */}
-      <div className="relative z-10 mt-12 sm:mt-14 max-w-6xl mx-auto px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30, filter: 'blur(6px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.02] backdrop-blur-2xl shadow-xl shadow-purple-500/5 py-7 sm:py-8 px-6 sm:px-10 transition-colors duration-300"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
-            {/* Metric 1 */}
-            <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1 transition-colors">
-                <MetricCounter end={150} suffix="+" />
-              </div>
-              <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1 transition-colors">
-                <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                Projects Delivered in India
-              </span>
-            </div>
+            <MagneticButton
+              variant="secondary"
+              size="lg"
+              onClick={() => navigate('/products')}
+              icon={<ArrowRight className="w-4 h-4 text-slate-600 dark:text-zinc-400 group-hover:translate-x-1 transition-transform" />}
+              className="w-full sm:w-auto justify-center backdrop-blur-xl border border-slate-200 dark:border-white/[0.08]"
+            >
+              See Our Products
+            </MagneticButton>
+          </motion.div>
 
-            {/* Metric 2 */}
-            <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1 transition-colors">
-                <MetricCounter end={99} suffix=".98%" />
-              </div>
-              <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1 transition-colors">
-                <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Software Uptime SLA
-              </span>
-            </div>
+          {/* Quick Clickable Offerings Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-3xl mx-auto"
+          >
+            {quickHighlights.map((item) => (
+              <a
+                key={item.path}
+                href={item.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate(item.path);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] text-xs font-medium text-slate-700 dark:text-zinc-200 shadow-sm backdrop-blur-md hover:border-violet-500/40 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+              >
+                <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </motion.div>
+        </div>
 
-            {/* Metric 3 */}
-            <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1 transition-colors">
-                <MetricCounter end={4} suffix=".2x" />
+        {/* Clean 4-Metric Trust Card */}
+        <div className="relative z-10 mt-10 sm:mt-12 max-w-5xl mx-auto px-4 sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24, filter: 'blur(4px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-white/[0.02] backdrop-blur-2xl shadow-xl shadow-purple-500/5 py-6 sm:py-7 px-6 sm:px-10"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+              <div className="flex flex-col items-center">
+                <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1">
+                  <MetricCounter end={150} suffix="+" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                  <span>Projects Delivered</span>
+                </span>
               </div>
-              <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1 transition-colors">
-                <TrendingUp className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                Average Client Ad ROAS
-              </span>
-            </div>
 
-            {/* Metric 4 */}
-            <div className="flex flex-col items-center">
-              <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1 transition-colors">
-                <MetricCounter end={14} suffix=" Days" />
+              <div className="flex flex-col items-center">
+                <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1">
+                  <MetricCounter end={99} suffix=".98%" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1">
+                  <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>Reliable Uptime</span>
+                </span>
               </div>
-              <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1 transition-colors">
-                <Clock className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                Sprint Delivery Time
-              </span>
+
+              <div className="flex flex-col items-center">
+                <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1">
+                  <MetricCounter end={4} suffix=".2x" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                  <span>Avg. Ad Return</span>
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white flex items-center gap-1">
+                  <MetricCounter end={14} suffix=" Days" />
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 mt-1 flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                  <span>First Working Demo</span>
+                </span>
+              </div>
             </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  </div>
+          </motion.div>
+        </div>
+      </section>
+    </div>
   );
 };

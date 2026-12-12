@@ -8,26 +8,26 @@ export const HomeHowWeWork: React.FC = () => {
   const steps = [
     {
       num: '01',
-      title: 'Discovery',
-      desc: 'We listen to your problems, understand your workflow, and map out exactly what you need.',
+      title: 'Listen & Plan',
+      desc: 'We understand your daily work, shop or office workflow, and plan what will save you the most time.',
       icon: <Search className="w-5 h-5 text-violet-500" />,
     },
     {
       num: '02',
-      title: 'Design',
-      desc: 'We design the solution — clean interfaces, smart architecture, nothing unnecessary.',
+      title: 'Simple Design',
+      desc: 'We design clean, easy-to-read screens so any staff member can learn and use them in minutes.',
       icon: <Palette className="w-5 h-5 text-fuchsia-500" />,
     },
     {
       num: '03',
-      title: 'Build',
-      desc: 'We build with precision. Every feature tested, every edge case handled.',
+      title: 'Build & Test',
+      desc: 'We build and carefully test every bill format, report, and button before handing it over.',
       icon: <Code2 className="w-5 h-5 text-indigo-500" />,
     },
     {
       num: '04',
-      title: 'Launch',
-      desc: 'We deploy, train your team, and support you forever. Not just a handoff — a partnership.',
+      title: 'Launch & Support',
+      desc: 'We set everything up, train your team, and stay available whenever you need help.',
       icon: <Rocket className="w-5 h-5 text-emerald-500" />,
     },
   ];

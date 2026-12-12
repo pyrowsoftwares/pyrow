@@ -288,6 +288,119 @@ export const Footer: React.FC<FooterProps> = ({
                   Portfolio & Clients
                 </button>
               </li>
+              <li>
+                <a
+                  href="/pricing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/pricing');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Pricing &amp; Plans
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/locations"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Puducherry, Karaikal &amp; TN
+                </a>
+              </li>
+              <li className="flex flex-wrap gap-x-2 gap-y-1 pt-0.5 text-[11px]">
+                <a
+                  href="/locations/puducherry"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/puducherry');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Puducherry
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/karaikal"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/karaikal');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Karaikal
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/tamil-nadu"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/tamil-nadu');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Tamil Nadu
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/chennai"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/chennai');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Chennai
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/coimbatore"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/coimbatore');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Coimbatore
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/tiruchirappalli"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/tiruchirappalli');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Trichy
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/madurai"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/madurai');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Madurai
+                </a>
+                <span>•</span>
+                <a
+                  href="/locations/tirunelveli"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/locations/tirunelveli');
+                  }}
+                  className="hover:text-violet-500 underline-offset-2 hover:underline"
+                >
+                  Tirunelveli
+                </a>
+              </li>
             </ul>
           </div>
 

@@ -60,11 +60,11 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({ onOpen
   };
 
   const tabs: { id: ServiceTab; label: string; count: number; icon: React.ReactNode }[] = [
-    { id: 'featured', label: 'Featured Growth Suite', count: 4, icon: <Sparkles className="w-3.5 h-3.5" /> },
-    { id: 'ads', label: 'Paid Advertising', count: 4, icon: <Target className="w-3.5 h-3.5" /> },
-    { id: 'social', label: 'Social & Influencer', count: 2, icon: <Share2 className="w-3.5 h-3.5" /> },
-    { id: 'creative', label: 'Web & Content', count: 2, icon: <Globe className="w-3.5 h-3.5" /> },
-    { id: 'organic', label: 'SEO & Next-Gen AI', count: 2, icon: <Bot className="w-3.5 h-3.5" /> },
+    { id: 'featured', label: 'Popular Services', count: 4, icon: <Sparkles className="w-3.5 h-3.5" /> },
+    { id: 'ads', label: 'Google & Social Ads', count: 4, icon: <Target className="w-3.5 h-3.5" /> },
+    { id: 'social', label: 'Social Media', count: 2, icon: <Share2 className="w-3.5 h-3.5" /> },
+    { id: 'creative', label: 'Websites & Stores', count: 2, icon: <Globe className="w-3.5 h-3.5" /> },
+    { id: 'organic', label: 'Google Ranking (SEO)', count: 2, icon: <Bot className="w-3.5 h-3.5" /> },
   ];
 
   // Curated 4 flagship services for default view to keep the landing page clean and compact
@@ -258,15 +258,17 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({ onOpen
                   <ArrowRight className="w-3 h-3 transition-transform group-hover/btn:translate-x-1" />
                 </button>
 
-                <button
-                  onClick={() => {
+                <a
+                  href={`/services/${service.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
                     soundFX.playClick();
-                    navigate('/services');
+                    navigate(`/services/${service.id}`);
                   }}
-                  className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 hover:text-slate-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
+                  className="text-[11px] font-mono text-violet-600 dark:text-violet-400 hover:underline transition-colors cursor-pointer font-semibold"
                 >
-                  Full Roadmap →
-                </button>
+                  Read Full Guide →
+                </a>
               </div>
             </motion.div>
           ))}

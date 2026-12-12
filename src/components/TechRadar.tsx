@@ -19,88 +19,88 @@ export const TechRadar: React.FC = () => {
 
   const technologies: TechItem[] = [
     {
-      name: 'Next.js 15 (React 19)',
+      name: 'Fast Web Screens',
       category: 'frontend',
       tier: 'Production Core',
-      metric: '< 500ms TTFB',
-      summary: 'Edge SSR, Turbopack bundling, server actions, and fluid streaming hydration.',
+      metric: 'Under 1 Sec',
+      summary: 'Clean, mobile-friendly pages that open right away on any phone or computer.',
     },
     {
-      name: 'TypeScript Strict',
+      name: 'Error-Free Reliability',
       category: 'frontend',
       tier: 'Production Core',
-      metric: '100% Typed',
-      summary: 'Zero runtime type errors, strict null checks, and automated OpenAPI contract sync.',
+      metric: '100% Checked',
+      summary: 'Carefully tested buttons, forms, and calculations so bills and reports never go wrong.',
     },
     {
-      name: 'Tailwind & Framer Motion',
+      name: 'Smooth Clean Design',
       category: 'frontend',
       tier: 'Production Core',
-      metric: '60fps UI',
-      summary: 'Fluid typography, physics-based springs, and glassmorphic micro-borders.',
+      metric: 'Easy to Use',
+      summary: 'Readable text, clear menus, and smooth navigation for any staff member or customer.',
     },
     {
-      name: 'Go (Golang)',
+      name: 'High-Speed Billing Engine',
       category: 'backend',
       tier: 'High-Throughput',
       metric: '50,000+ Users',
-      summary: 'High-speed business backends, fast data processing, and lightweight memory footprint.',
+      summary: 'Handles heavy rush-hour billing, stock updates, and reports without slowing down.',
     },
     {
-      name: 'Node.js & Python',
+      name: 'WhatsApp & Auto Workflows',
       category: 'backend',
       tier: 'Production Core',
-      metric: '< 25ms Speed',
-      summary: 'Fast server APIs, webhooks, WhatsApp integrations, and automated business workflows.',
+      metric: 'Instant Sync',
+      summary: 'Connects your website, enquiry forms, and billing directly to WhatsApp and email.',
     },
     {
-      name: 'PostgreSQL Database',
+      name: 'Safe Cloud Database',
       category: 'data',
       tier: 'Enterprise Scale',
       metric: 'Zero Data Loss',
-      summary: 'Rock-solid data storage, automated daily backups, and encrypted customer records.',
+      summary: 'Rock-solid storage with automatic daily backups and protected customer records.',
     },
     {
-      name: 'Redis In-Memory Cache',
+      name: 'Live Stock & Speed Cache',
       category: 'data',
       tier: 'High-Throughput',
       metric: 'Instant Load',
-      summary: 'Instant page loading, session management, and real-time live stock synchronization.',
+      summary: 'Keeps product lists, logins, and branch stock updated in real time.',
     },
     {
-      name: 'Flutter & Dart',
+      name: 'Android & iPhone Apps',
       category: 'mobile',
       tier: 'Production Core',
-      metric: '60-120fps',
-      summary: 'Unified codebase across iOS and Android with pixel-identical native rendering.',
+      metric: 'Both Stores',
+      summary: 'Smooth mobile apps for your customers, delivery staff, and managers.',
     },
     {
-      name: 'SwiftUI & Kotlin Compose',
+      name: 'Fingerprint & Face Login',
       category: 'mobile',
       tier: 'Enterprise Scale',
-      metric: '100% Native',
-      summary: 'Deep iOS Dynamic Island integration, Android Material 3, and Secure Enclave biometrics.',
+      metric: '100% Secure',
+      summary: 'Fast, secure mobile logins and notifications built for everyday use.',
     },
     {
-      name: 'AWS Cloud Architecture',
+      name: 'Reliable Cloud Hosting',
       category: 'cloud',
       tier: 'Enterprise Scale',
-      metric: '99.99% SLA',
-      summary: 'Multi-AZ auto-scaling, ECS/Fargate containerization, and CloudFront edge CDN.',
+      metric: '99.99% Uptime',
+      summary: 'Your website and software stay online 24/7 with zero server headaches.',
     },
     {
-      name: 'Docker & Kubernetes',
+      name: 'Zero-Downtime Updates',
       category: 'cloud',
       tier: 'Production Core',
-      metric: 'Zero-Downtime',
-      summary: 'Automated rolling deployments, self-healing node clusters, and Helm charts.',
+      metric: 'Always Live',
+      summary: 'New features and improvements roll out smoothly without stopping your work.',
     },
     {
-      name: 'Meta Ads & Google Ads API',
+      name: 'Meta Ads & Google Ads',
       category: 'growth',
       tier: 'High-Throughput',
-      metric: 'Server CAPI',
-      summary: 'Server-side GTM, Conversions API, and algorithmic bidding automation.',
+      metric: 'Real Leads',
+      summary: 'Smart ad tracking so you know exactly how many calls and enquiries each rupee brings.',
     },
   ];
 
@@ -130,16 +130,16 @@ export const TechRadar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <LuxurySectionHeading
           align="left"
-          badge="Modern Technology Stack"
+          badge="Proven & Reliable Tools"
           title={
             <>
-              Production Engineering.{' '}
+              Trusted Systems.{' '}
               <span className="text-violet-600 dark:text-violet-400 font-bold">
-                Built to Scale.
+                Built to Grow With You.
               </span>
             </>
           }
-          subtitle="We build with the same high-performance tools used by leading global technology companies — ensuring your software runs fast, stays secure, and never crashes."
+          subtitle="We build with reliable, proven tools so your website, billing, and mobile app stay fast, safe, and trouble-free."
           className="mb-10 sm:mb-12"
         />
 

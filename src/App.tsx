@@ -44,6 +44,10 @@ import { TermsPage } from './pages/TermsPage';
 import { AdminPage } from './pages/AdminPage';
 import { HrPage } from './pages/HrPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { LocationsDirectoryPage } from './pages/LocationsDirectoryPage';
+import { RegionalLandingPage } from './pages/RegionalLandingPage';
+import { PricingPage } from './pages/PricingPage';
+import { PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from './data/regionalSeoCatalog';
 
 // Interactive UI and Modals
 import { StrategyCallModal } from './components/Modals/StrategyCallModal';
@@ -166,6 +170,62 @@ function AppContent() {
     // Route any /hr or /hr/* to HrPage
     if (normalized.startsWith('/hr')) {
       return <HrPage />;
+    }
+
+    if (normalized === '/pricing') {
+      return (
+        <PricingPage
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
+    }
+
+    if (normalized === '/locations') {
+      return (
+        <LocationsDirectoryPage
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
+    }
+
+    if (normalized.startsWith('/locations/')) {
+      const parts = normalized.slice('/locations/'.length).split('/').filter(Boolean);
+      const itemSlug = parts[1];
+      const isProduct = Boolean(itemSlug && PRODUCT_BY_SLUG[itemSlug]);
+      const isService = Boolean(itemSlug && SERVICE_BY_SLUG[itemSlug]);
+      return (
+        <RegionalLandingPage
+          locationSlug={parts[0]}
+          productSlug={isProduct ? itemSlug : isService ? undefined : itemSlug}
+          serviceSlug={isService ? itemSlug : undefined}
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
+    }
+
+    if (normalized.startsWith('/products/')) {
+      const prodSlug = normalized.slice('/products/'.length).split('/')[0];
+      return (
+        <RegionalLandingPage
+          productSlug={prodSlug}
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
+    }
+
+    if (normalized.startsWith('/services/')) {
+      const svcSlug = normalized.slice('/services/'.length).split('/')[0];
+      return (
+        <RegionalLandingPage
+          serviceSlug={svcSlug}
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
     }
 
     switch (normalized) {
