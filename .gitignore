@@ -39,6 +39,7 @@ ui-debug.log*
 
 
 # Local setup & migration scripts
-scripts/
+scripts/*
 !scripts/patch-rollup.js
 !scripts/verify-main-branch.cjs
+!scripts/prerender-seo.mjs

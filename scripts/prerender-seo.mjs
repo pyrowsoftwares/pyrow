@@ -1,0 +1,368 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import ts from 'typescript';
+
+const ROOT = process.cwd();
+const DIST_DIR = path.join(ROOT, 'dist');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const CATALOG_PATH = path.join(ROOT, 'src', 'data', 'regionalSeoCatalog.ts');
+
+function loadCatalog() {
+  const tsSource = fs.readFileSync(CATALOG_PATH, 'utf8');
+  const transpiled = ts.transpileModule(tsSource, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  });
+
+  const mod = { exports: {} };
+  const sandbox = {
+    module: mod,
+    exports: mod.exports,
+  };
+  vm.runInNewContext(transpiled.outputText, sandbox, { filename: 'regionalSeoCatalog.js' });
+  return mod.exports;
+}
+
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function replaceOrInsertTag(html, regex, replacement) {
+  if (regex.test(html)) {
+    return html.replace(regex, replacement);
+  }
+  return html.replace('</head>', `  ${replacement}\n</head>`);
+}
+
+function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  const staticRoutes = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/services', changefreq: 'monthly', priority: '0.9' },
+    { path: '/products', changefreq: 'weekly', priority: '0.9' },
+    { path: '/pricing', changefreq: 'weekly', priority: '0.9' },
+    { path: '/solutions', changefreq: 'monthly', priority: '0.9' },
+    { path: '/locations', changefreq: 'weekly', priority: '0.95' },
+    { path: '/case-studies', changefreq: 'monthly', priority: '0.8' },
+    { path: '/portfolio', changefreq: 'monthly', priority: '0.8' },
+    { path: '/about', changefreq: 'monthly', priority: '0.7' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+    { path: '/blogs', changefreq: 'weekly', priority: '0.7' },
+    { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
+    { path: '/terms', changefreq: 'yearly', priority: '0.3' },
+  ];
+
+  const seoPages = [];
+
+  // /pricing
+  seoPages.push({
+    route: '/pricing',
+    title: 'Software, Website & Marketing Pricing | Pyrow',
+    description:
+      'Simple, transparent pricing for GST Billing, POS Software, CRM, Cloud ERP, Websites, and Digital Marketing across Puducherry, Karaikal & Tamil Nadu.',
+    keywords: 'POS Software Price, GST Billing Software Price, Website Development Cost Puducherry Tamil Nadu',
+    h1: 'Clear Pricing for Every Business Size',
+    bodyHtml: `<p>Plans starting from ₹999/month for GST Billing, ₹1,499/month for POS Software, ₹1,999/month for CRM, and ₹15,000 for Business Websites.</p>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Pyrow Software & Marketing Pricing',
+      url: 'https://pyrow.in/pricing',
+    },
+    priority: '0.9',
+    changefreq: 'weekly',
+  });
+
+  // /locations directory
+  seoPages.push({
+    route: '/locations',
+    title: 'Software Solutions in Puducherry, Karaikal & Tamil Nadu | Pyrow',
+    description:
+      'POS Software, GST Billing, CRM & Cloud ERP deployed across Puducherry, Karaikal, and all 38 districts of Tamil Nadu with local support.',
+    keywords: 'POS Software Puducherry, Billing Software Karaikal, ERP Tamil Nadu, CRM Software Chennai Coimbatore Madurai',
+    h1: 'Enterprise POS, GST Billing, CRM & ERP Across Puducherry, Karaikal & Tamil Nadu',
+    bodyHtml: `
+      <p>Explore Pyrow regional software solutions across Puducherry, Karaikal, and all 38 districts of Tamil Nadu.</p>
+      <ul>
+        ${MAIN_PRODUCTS.map((p) => `<li><a href="/products/${p.slug}">${escapeHtml(p.name)} — ${escapeHtml(p.tagline)}</a></li>`).join('\n        ')}
+        ${REGIONAL_LOCATIONS.map((l) => `<li><a href="/locations/${l.slug}">${escapeHtml(l.name)} (${escapeHtml(l.region)})</a></li>`).join('\n        ')}
+      </ul>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Pyrow Regional Software Directory — Puducherry, Karaikal & Tamil Nadu',
+      url: 'https://pyrow.in/locations',
+    },
+    priority: '0.95',
+    changefreq: 'weekly',
+  });
+
+  // /products/:productSlug
+  for (const prod of MAIN_PRODUCTS) {
+    const route = `/products/${prod.slug}`;
+    seoPages.push({
+      route,
+      title: `${prod.name} (${prod.shortName}) for Retail & Enterprises | Pyrow`,
+      description: prod.summary,
+      keywords: `${prod.name}, ${prod.shortName}, ${prod.name} Tamil Nadu, ${prod.name} Puducherry, Pyrow`,
+      h1: `${prod.name} — ${prod.tagline}`,
+      bodyHtml: `
+        <p>${escapeHtml(prod.summary)}</p>
+        <ul>${prod.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+        <nav>${REGIONAL_LOCATIONS.slice(0, 14).map((l) => `<a href="/locations/${l.slug}/${prod.slug}">${escapeHtml(prod.name)} in ${escapeHtml(l.name)}</a>`).join(' | ')}</nav>`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: `Pyrow ${prod.name}`,
+        applicationCategory: prod.category,
+        operatingSystem: 'Web, Cloud, Windows',
+        description: prod.summary,
+        url: `https://pyrow.in${route}`,
+      },
+      priority: '0.9',
+      changefreq: 'weekly',
+    });
+  }
+
+  // /services/:serviceSlug
+  for (const svc of MAIN_SERVICES) {
+    const route = `/services/${svc.slug}`;
+    seoPages.push({
+      route,
+      title: `${svc.name} (${svc.shortName}) — Complete Guide | Pyrow`,
+      description: svc.summary,
+      keywords: `${svc.name}, ${svc.shortName}, ${svc.name} Tamil Nadu, ${svc.name} Puducherry, Pyrow`,
+      h1: `${svc.name} — ${svc.tagline}`,
+      bodyHtml: `
+        <p>${escapeHtml(svc.summary)}</p>
+        <ul>${svc.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+        <nav>${REGIONAL_LOCATIONS.filter((l) => l.priority !== 'P2').map((l) => `<a href="/locations/${l.slug}/${svc.slug}">${escapeHtml(svc.name)} in ${escapeHtml(l.name)}</a>`).join(' | ')}</nav>`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: svc.name,
+        description: svc.summary,
+        provider: { '@type': 'Organization', name: 'Pyrow Technologies', url: 'https://pyrow.in' },
+        url: `https://pyrow.in${route}`,
+      },
+      priority: '0.9',
+      changefreq: 'weekly',
+    });
+  }
+
+  // /locations/:locationSlug and /locations/:locationSlug/:productOrServiceSlug
+  for (const loc of REGIONAL_LOCATIONS) {
+    const locRoute = `/locations/${loc.slug}`;
+    const locPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' || loc.slug === 'puducherry-ut' ? '0.95' : loc.priority === 'P1' ? '0.85' : '0.75';
+
+    seoPages.push({
+      route: locRoute,
+      title: `POS, Billing, CRM & ERP Software in ${loc.name} | Pyrow`,
+      description: `${loc.localContext} Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
+      keywords: `Software Company ${loc.name}, POS Software ${loc.name}, GST Billing Software ${loc.name}, ERP ${loc.name}, CRM ${loc.name}`,
+      h1: `Business Software Solutions in ${loc.name}`,
+      bodyHtml: `
+        <p>${escapeHtml(loc.localContext)}</p>
+        <p>Coverage areas: ${escapeHtml(loc.nearbyAreas.join(', '))}</p>
+        <ul>${MAIN_PRODUCTS.map((p) => `<li><a href="/locations/${loc.slug}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: `Business Software Solutions in ${loc.name}`,
+        areaServed: { '@type': 'Place', name: `${loc.name}, ${loc.region}, India` },
+        provider: { '@type': 'Organization', name: 'Pyrow Technologies', url: 'https://pyrow.in' },
+        url: `https://pyrow.in${locRoute}`,
+      },
+      priority: locPriority,
+      changefreq: 'weekly',
+    });
+
+    const locProducts = PRIORITY_FOCUS_SLUGS.has(loc.slug) ? MAIN_PRODUCTS : CORE_REGIONAL_PRODUCTS;
+    for (const prod of locProducts) {
+      const combRoute = `/locations/${loc.slug}/${prod.slug}`;
+      const combPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.9' : loc.priority === 'P1' ? '0.85' : '0.7';
+
+      seoPages.push({
+        route: combRoute,
+        title: `${prod.name} in ${loc.name} | Pyrow`,
+        description: `${prod.tagline} in ${loc.name} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')}. GST-ready with local onboarding across ${loc.nearbyAreas.slice(0, 3).join(', ')}.`,
+        keywords: `${prod.name} in ${loc.name}, ${prod.shortName} ${loc.name}, ${loc.name} ${prod.name}, ${loc.region}`,
+        h1: `${prod.name} in ${loc.name}`,
+        bodyHtml: `
+          <p>${escapeHtml(prod.summary)} Deployed across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}).</p>
+          <ul>${prod.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+          <nav>
+            <a href="/locations/${loc.slug}">All Software in ${escapeHtml(loc.name)}</a> |
+            ${MAIN_PRODUCTS.filter((p) => p.slug !== prod.slug).map((p) => `<a href="/locations/${loc.slug}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a>`).join(' | ')}
+          </nav>`,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: `Pyrow ${prod.name} — ${loc.name}`,
+            applicationCategory: prod.category,
+            operatingSystem: 'Web, Cloud, Windows',
+            areaServed: `${loc.name}, ${loc.region}, India`,
+            description: prod.summary,
+            url: `https://pyrow.in${combRoute}`,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pyrow.in/' },
+              { '@type': 'ListItem', position: 2, name: 'Locations', item: 'https://pyrow.in/locations' },
+              { '@type': 'ListItem', position: 3, name: loc.name, item: `https://pyrow.in/locations/${loc.slug}` },
+              { '@type': 'ListItem', position: 4, name: prod.name, item: `https://pyrow.in${combRoute}` },
+            ],
+          },
+        ],
+        priority: combPriority,
+        changefreq: 'weekly',
+      });
+    }
+
+    // Phase 2: Local services for priority P0/P1 cities (Puducherry, Karaikal & major TN cities)
+    if (loc.priority === 'P0' || loc.priority === 'P1') {
+      for (const svc of CORE_REGIONAL_SERVICES) {
+        const svcRoute = `/locations/${loc.slug}/${svc.slug}`;
+        const svcPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.88' : '0.82';
+        seoPages.push({
+          route: svcRoute,
+          title: `${svc.name} in ${loc.name} | Pyrow`,
+          description: `${svc.tagline} in ${loc.name} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 3).join(', ')} with transparent pricing and local support.`,
+          keywords: `${svc.name} in ${loc.name}, ${svc.shortName} ${loc.name}, ${loc.name} ${svc.name}, ${loc.region}`,
+          h1: `${svc.name} in ${loc.name}`,
+          bodyHtml: `
+            <p>${escapeHtml(svc.summary)} Available across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}).</p>
+            <ul>${svc.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+            <nav><a href="/locations/${loc.slug}">All Solutions in ${escapeHtml(loc.name)}</a></nav>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'Service',
+            name: `${svc.name} in ${loc.name}`,
+            areaServed: `${loc.name}, ${loc.region}, India`,
+            provider: { '@type': 'Organization', name: 'Pyrow Technologies', url: 'https://pyrow.in' },
+            description: svc.summary,
+            url: `https://pyrow.in${svcRoute}`,
+          },
+          priority: svcPriority,
+          changefreq: 'weekly',
+        });
+      }
+    }
+  }
+
+  return { today, staticRoutes, seoPages };
+}
+
+function main() {
+  if (!fs.existsSync(DIST_DIR) || !fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    console.error('[prerender-seo] dist/index.html not found. Run vite build first.');
+    process.exit(1);
+  }
+
+  const { MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS } = loadCatalog();
+  const { today, staticRoutes, seoPages } = buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS);
+  const templateHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
+
+  // 1. Write pre-rendered HTML files for all SEO routes
+  for (const page of seoPages) {
+    const canonical = `https://pyrow.in${page.route}`;
+    let html = templateHtml;
+
+    html = replaceOrInsertTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`);
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+name="description"[\s\S]*?>/i,
+      `<meta name="description" content="${escapeHtml(page.description)}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+name="keywords"[\s\S]*?>/i,
+      `<meta name="keywords" content="${escapeHtml(page.keywords)}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<link\s+rel="canonical"[\s\S]*?>/i,
+      `<link rel="canonical" href="${canonical}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+property="og:title"[\s\S]*?>/i,
+      `<meta property="og:title" content="${escapeHtml(page.title)}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+property="og:description"[\s\S]*?>/i,
+      `<meta property="og:description" content="${escapeHtml(page.description)}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+property="og:url"[\s\S]*?>/i,
+      `<meta property="og:url" content="${canonical}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+name="twitter:title"[\s\S]*?>/i,
+      `<meta name="twitter:title" content="${escapeHtml(page.title)}" />`
+    );
+    html = replaceOrInsertTag(
+      html,
+      /<meta\s+name="twitter:description"[\s\S]*?>/i,
+      `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`
+    );
+
+    const ldScript = `<script id="pyrow-route-jsonld" type="application/ld+json">${JSON.stringify(page.jsonLd)}</script>`;
+    html = html.replace('</head>', `  ${ldScript}\n</head>`);
+
+    // Inject semantic crawlable snapshot inside #root (React cleanly replaces it on mount)
+    const seoBody = `<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><h1>${escapeHtml(page.h1)}</h1>${page.bodyHtml}</div>`;
+    html = html.replace('<div id="root"></div>', `<div id="root">${seoBody}</div>`);
+
+    const outDir = path.join(DIST_DIR, page.route.replace(/^\/+/, ''));
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
+  }
+
+  // 2. Generate sitemap.xml in both public/ and dist/
+  const seenUrls = new Set();
+  const urlItems = [];
+
+  for (const r of staticRoutes) {
+    const loc = `https://pyrow.in${r.path}`;
+    if (!seenUrls.has(loc)) {
+      seenUrls.add(loc);
+      urlItems.push({ loc, changefreq: r.changefreq, priority: r.priority });
+    }
+  }
+  for (const p of seoPages) {
+    const loc = `https://pyrow.in${p.route}`;
+    if (!seenUrls.has(loc)) {
+      seenUrls.add(loc);
+      urlItems.push({ loc, changefreq: p.changefreq, priority: p.priority });
+    }
+  }
+
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlItems
+    .map(
+      (u) =>
+        `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+    )
+    .join('\n')}\n</urlset>\n`;
+
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  console.log(`[prerender-seo] Pre-rendered ${seoPages.length} regional/product HTML pages and generated sitemap.xml (${urlItems.length} URLs).`);
+}
+
+main();
