@@ -791,3 +791,16 @@ div:where(.swal2-popup).pyrow-sweetalert-modal .swal2-html-container {
 .animate-pyrow-orbit-reverse {
   animation: pyrow-orbit-reverse 1.4s linear infinite;
 }
+
+/* Formal corporate sans-serif typography across Admin and HR portals */
+.admin-portal,
+.hr-portal {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.admin-portal .font-mono,
+.hr-portal .font-mono {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}

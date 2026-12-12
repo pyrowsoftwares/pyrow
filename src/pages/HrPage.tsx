@@ -1541,7 +1541,7 @@ export const HrPage: React.FC = () => {
   // View A: HR & Team Login Gate
   if (!session || !profile || profile.status !== 'active') {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center px-4 py-12 ${theme === 'dark' ? 'dark bg-[#04030a] text-white' : 'bg-slate-50 text-slate-900'} relative overflow-hidden`}>
+      <div className={`hr-portal min-h-screen flex flex-col items-center justify-center px-4 py-12 ${theme === 'dark' ? 'dark bg-[#04030a] text-white' : 'bg-slate-50 text-slate-900'} relative overflow-hidden`}>
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] bg-gradient-to-b from-violet-600/15 via-indigo-600/5 to-transparent rounded-full blur-[140px] pointer-events-none" />
 
         <button
@@ -1650,7 +1650,7 @@ export const HrPage: React.FC = () => {
 
   // View B: Main HR Workspace
   return (
-    <div className={`min-h-screen w-full ${theme === 'dark' ? 'dark bg-[#04030a] text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col md:flex-row font-sans transition-colors duration-300`}>
+    <div className={`hr-portal min-h-screen w-full ${theme === 'dark' ? 'dark bg-[#04030a] text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col md:flex-row font-sans transition-colors duration-300`}>
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-60 lg:w-64 flex-col justify-between bg-white dark:bg-[#070512] border-r border-slate-200 dark:border-white/[0.08] p-4 shrink-0 sticky top-0 h-screen">
         <div className="space-y-4">
