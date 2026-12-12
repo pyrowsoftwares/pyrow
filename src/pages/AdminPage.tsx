@@ -54,10 +54,10 @@ import {
   Share2,
   Sun,
   Moon,
-  Loader2,
   Zap,
   MailCheck,
 } from 'lucide-react';
+import { PyrowLoader } from '../components/ui/PyrowLoader';
 import {
   sendHostingerEmail,
   buildPyrowEmailHtml,
@@ -2748,14 +2748,7 @@ export const AdminPage: React.FC = () => {
   const totalGst = invoices.reduce((sum, i) => sum + Number(i.tax_amount || 0), 0);
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-mono text-zinc-400">Verifying Security Gate...</span>
-        </div>
-      </div>
-    );
+    return <PyrowLoader fullScreen size="lg" label="Verifying Security Gate..." />;
   }
 
   // -------------------------------------------------------------
@@ -2857,7 +2850,14 @@ export const AdminPage: React.FC = () => {
               onDragStart={(e) => e.preventDefault()}
               className="w-full mt-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white font-bold text-sm tracking-wide shadow-xl shadow-violet-600/30 hover:brightness-110 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 select-none"
             >
-              {loginSubmitting ? <span>Authenticating...</span> : <span>Log In to Command Center</span>}
+              {loginSubmitting ? (
+                <>
+                  <PyrowLoader size="xs" />
+                  <span>Authenticating...</span>
+                </>
+              ) : (
+                <span>Log In to Command Center</span>
+              )}
             </button>
           </form>
 
@@ -2865,6 +2865,7 @@ export const AdminPage: React.FC = () => {
             Notice: Strict auto-logout clears session on tab close or 15min inactivity.
           </div>
         </motion.div>
+        {loginSubmitting && <PyrowLoader overlay size="xl" label="Authenticating Admin Session..." />}
       </div>
     );
   }
@@ -3251,7 +3252,7 @@ export const AdminPage: React.FC = () => {
               className="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors shadow-sm"
               title="Sync latest records"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin text-violet-400' : ''}`} />
+              {dataLoading ? <PyrowLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">Sync Live Data</span>
             </button>
 
@@ -3880,7 +3881,7 @@ export const AdminPage: React.FC = () => {
                                     title={`Send Invoice #${inv.invoice_number} to ${inv.client_email} via support@pyrow.in`}
                                   >
                                     {sendingInvoiceMailId === inv.id ? (
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      <PyrowLoader size="xs" />
                                     ) : (
                                       <Mail className="w-3.5 h-3.5" />
                                     )}
@@ -4183,7 +4184,7 @@ export const AdminPage: React.FC = () => {
                               >
                                 {sendingQuoteMailId === q.id ? (
                                   <>
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
+                                    <PyrowLoader size="xs" />
                                     <span>Sending...</span>
                                   </>
                                 ) : (
@@ -4355,7 +4356,7 @@ export const AdminPage: React.FC = () => {
                               >
                                 {quickSendingMailId === item.id ? (
                                   <>
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <PyrowLoader size="xs" />
                                     <span>Sending...</span>
                                   </>
                                 ) : (
@@ -4655,7 +4656,7 @@ export const AdminPage: React.FC = () => {
                               >
                                 {quickSendingMailId === msg.id ? (
                                   <>
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <PyrowLoader size="xs" />
                                     <span>Sending...</span>
                                   </>
                                 ) : (
@@ -6354,7 +6355,7 @@ export const AdminPage: React.FC = () => {
                       title={`Send invoice copy to ${activeInvoicePreview.client_email}`}
                     >
                       {sendingInvoiceMailId === (activeInvoicePreview.id || activeInvoicePreview.invoice_number) ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <PyrowLoader size="xs" />
                       ) : (
                         <Mail className="w-3.5 h-3.5" />
                       )}
@@ -6572,7 +6573,7 @@ export const AdminPage: React.FC = () => {
                 >
                   {mailSending ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <PyrowLoader size="xs" />
                       <span>Sending Email...</span>
                     </>
                   ) : (
@@ -6820,6 +6821,9 @@ export const AdminPage: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {(mailSending || sendingQuoteMailId || sendingInvoiceMailId || quickSendingMailId) && (
+        <PyrowLoader overlay size="xl" label="Dispatching Email via support@pyrow.in..." />
+      )}
     </div>
   );
 };

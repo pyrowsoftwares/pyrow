@@ -10,7 +10,6 @@ import {
   RotateCcw,
   FileText,
   ExternalLink,
-  Loader2,
   UserPlus,
   Calendar,
   Briefcase,
@@ -22,6 +21,7 @@ import {
   Clock,
   Check,
 } from 'lucide-react';
+import { PyrowLoader } from '../ui/PyrowLoader';
 import {
   HrEmployee,
   HrTask,
@@ -95,7 +95,7 @@ const AttachmentGallery: React.FC<{
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-mono hover:border-violet-500 cursor-pointer"
           >
             {openingFile === f.path ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-500" />
+              <PyrowLoader size="xs" />
             ) : (
               <FileText className="w-3.5 h-3.5 text-violet-500" />
             )}
@@ -292,6 +292,7 @@ export const AssignTaskModal: React.FC<AssignTaskModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-2xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Saving Task..." />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <h3 className="text-lg font-bold font-display">
@@ -560,7 +561,7 @@ export const AssignTaskModal: React.FC<AssignTaskModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>{editingTask ? 'Save Changes' : 'Assign Task'}</span>
                 </button>
               </div>
@@ -678,6 +679,7 @@ export const SubmitWorkModal: React.FC<SubmitWorkModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {submitting && <PyrowLoader overlay size="xl" label="Uploading Work Proof..." />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="text-[11px] font-mono font-bold text-violet-600 dark:text-violet-400">
@@ -784,7 +786,7 @@ export const SubmitWorkModal: React.FC<SubmitWorkModalProps> = ({
                   disabled={submitting}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  {submitting ? <PyrowLoader size="xs" /> : <Upload className="w-3.5 h-3.5" />}
                   <span>Submit Completed Work</span>
                 </button>
               </div>
@@ -933,6 +935,7 @@ export const DailyUpdateModal: React.FC<DailyUpdateModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Saving Daily Progress..." />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="text-[11px] font-mono font-bold text-violet-600 dark:text-violet-400">
@@ -1082,7 +1085,7 @@ export const DailyUpdateModal: React.FC<DailyUpdateModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>Save Day {selectedDay} Update</span>
                 </button>
               </div>
@@ -1585,7 +1588,7 @@ interface AddEmployeeModalProps {
     manager_id: string;
     password?: string;
     joining_date: string;
-  }) => Promise<void>;
+  }) => Promise<boolean | void>;
 }
 
 export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
@@ -1700,7 +1703,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
 
     setSaving(true);
     try {
-      await onSave({
+      const saved = await onSave({
         id: editingEmployee?.id,
         full_name: nameCheck.cleanedValue || fullName.trim(),
         email: cleanEmail,
@@ -1712,7 +1715,9 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         password: password || undefined,
         joining_date: joiningDate,
       });
-      onClose();
+      if (saved !== false) {
+        onClose();
+      }
     } finally {
       setSaving(false);
     }
@@ -1729,6 +1734,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label={editingEmployee ? 'Updating Team Member...' : 'Creating Staff Login...'} />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-violet-500" />
@@ -1914,7 +1920,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>{editingEmployee ? 'Save Profile' : 'Create Login & Add'}</span>
                 </button>
               </div>
@@ -1984,6 +1990,7 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({ isOpen, onClos
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-md bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Submitting Leave Request..." />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-violet-500" />
@@ -2059,7 +2066,7 @@ export const ApplyLeaveModal: React.FC<ApplyLeaveModalProps> = ({ isOpen, onClos
                   disabled={saving}
                   className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>Submit Request</span>
                 </button>
               </div>

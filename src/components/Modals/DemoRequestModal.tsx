@@ -5,6 +5,7 @@ import { MagneticButton } from '../ui/MagneticButton';
 import { submitEnquiry } from '../../lib/supabase';
 import { validateName, validatePhone, validateEmail, validateField } from '../../lib/formValidation';
 import { showValidationError } from '../../lib/sweetAlert';
+import { PyrowLoader } from '../ui/PyrowLoader';
 
 interface DemoRequestModalProps {
   isOpen: boolean;
@@ -282,7 +283,7 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
                   size="lg"
                   disabled={isSubmitting}
                   className="w-full"
-                  icon={<ArrowRight className="w-4 h-4" />}
+                  icon={isSubmitting ? <PyrowLoader size="xs" /> : <ArrowRight className="w-4 h-4" />}
                 >
                   {isSubmitting ? 'Provisioning Sandbox...' : 'Instant Access to Interactive Demo'}
                 </MagneticButton>
@@ -324,6 +325,7 @@ export const DemoRequestModal: React.FC<DemoRequestModalProps> = ({
           )}
         </div>
       </div>
+      {isSubmitting && <PyrowLoader overlay size="xl" label="Provisioning Interactive Demo..." />}
     </div>
   );
 };

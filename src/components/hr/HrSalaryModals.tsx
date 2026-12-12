@@ -9,9 +9,9 @@ import {
   CheckCircle,
   Check,
   Edit3,
-  Loader2,
   Building2,
 } from 'lucide-react';
+import { PyrowLoader } from '../ui/PyrowLoader';
 import {
   HrEmployee,
   HrCompensation,
@@ -309,6 +309,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-lg bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Saving Salary Profile..." />}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-violet-500" />
@@ -443,7 +444,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>Save Compensation</span>
                 </button>
               </div>
@@ -634,6 +635,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-2xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Saving Payslip..." />}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <Wallet className="w-5 h-5 text-emerald-500" />
@@ -858,7 +860,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {saving && <PyrowLoader size="xs" />}
                   <span>{editingSalary ? 'Update Payslip' : 'Save & Issue Payslip'}</span>
                 </button>
               </div>
@@ -943,6 +945,7 @@ export const MarkSalaryPaidModal: React.FC<MarkSalaryPaidModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#0d0d14] border border-slate-200 dark:border-white/10 shadow-2xl p-6 z-10 max-h-[90vh] overflow-y-auto"
           >
+            {saving && <PyrowLoader overlay size="xl" label="Confirming Salary Payment..." />}
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500">
@@ -1037,7 +1040,7 @@ export const MarkSalaryPaidModal: React.FC<MarkSalaryPaidModalProps> = ({
                   disabled={saving}
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                 >
-                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
+                  {saving ? <PyrowLoader size="xs" /> : <CheckCircle className="w-3.5 h-3.5" />}
                   <span>Confirm &amp; Mark Paid</span>
                 </button>
               </div>
@@ -1233,7 +1236,7 @@ export const PrintablePayslipModal: React.FC<PrintablePayslipModalProps> = ({
                     onClick={() => onEmailPayslip(salary)}
                     className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
-                    {sendingMail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                    {sendingMail ? <PyrowLoader size="xs" /> : <Mail className="w-3.5 h-3.5" />}
                     <span>Email</span>
                   </button>
                 )}

@@ -6,6 +6,7 @@ import { soundFX } from '../components/ui/sound-effects';
 import { submitEnquiry } from '../lib/supabase';
 import { validateName, validatePhone, validateEmail, validateMessage, validateField } from '../lib/formValidation';
 import { showValidationError } from '../lib/sweetAlert';
+import { PyrowLoader } from '../components/ui/PyrowLoader';
 
 export const ContactPage: React.FC = () => {
   const { navigate } = useRouter();
@@ -529,7 +530,7 @@ export const ContactPage: React.FC = () => {
                     onDragStart={(e) => e.preventDefault()}
                     className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm tracking-wide shadow-lg shadow-violet-600/25 hover:opacity-95 hover:shadow-violet-600/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 select-none"
                   >
-                    <Send className="w-4 h-4" />
+                    {submitting ? <PyrowLoader size="xs" /> : <Send className="w-4 h-4" />}
                     <span>{submitting ? 'Submitting Your Request...' : 'Request My Software Quote'}</span>
                   </button>
 
@@ -586,6 +587,7 @@ export const ContactPage: React.FC = () => {
           })}
         </div>
       </section>
+      {submitting && <PyrowLoader overlay size="xl" label="Submitting Your Request..." />}
     </div>
   );
 };

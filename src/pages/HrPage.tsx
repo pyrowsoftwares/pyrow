@@ -34,13 +34,13 @@ import {
   FileText,
   Send,
   XCircle,
-  Loader2,
   Wallet,
   Printer,
   Check,
   CheckCircle,
   Activity,
 } from 'lucide-react';
+import { PyrowLoader } from '../components/ui/PyrowLoader';
 import { supabase } from '../lib/supabase';
 import { useRouter } from '../context/RouterContext';
 import { soundFX } from '../components/ui/sound-effects';
@@ -730,7 +730,7 @@ export const HrPage: React.FC = () => {
     manager_id: string;
     password?: string;
     joining_date: string;
-  }) => {
+  }): Promise<boolean> => {
     try {
       if (payload.id) {
         await manageHrUser({ action: 'update', ...payload });
@@ -745,8 +745,14 @@ export const HrPage: React.FC = () => {
       }
       setEditingEmployee(null);
       await fetchAllHrData();
+      return true;
     } catch (err: any) {
-      await showAlert({ title: 'Employee Action Failed', text: err?.message || 'Error saving staff', icon: 'error' });
+      const msg = err?.message || 'Error saving staff';
+      await showAlert({ title: 'Employee Action Failed', text: msg, icon: 'error' });
+      if (/session expired|session invalid|refresh token|missing authorization/i.test(msg)) {
+        await handleLogout();
+      }
+      return false;
     }
   };
 
@@ -1529,14 +1535,7 @@ export const HrPage: React.FC = () => {
 
   // Loading Screen
   if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#04030a] text-white flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-7 h-7 text-violet-500 animate-spin" />
-          <span className="text-xs font-mono text-zinc-400">Verifying Pyrow HR Session...</span>
-        </div>
-      </div>
-    );
+    return <PyrowLoader fullScreen size="lg" label="Verifying Pyrow HR Session..." />;
   }
 
   // View A: HR & Team Login Gate
@@ -1616,12 +1615,20 @@ export const HrPage: React.FC = () => {
             <button
               type="submit"
               disabled={loginSubmitting}
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-xl shadow-violet-600/25 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-xl shadow-violet-600/25 hover:brightness-110 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              {loginSubmitting ? 'Signing In...' : 'Enter HR & Task Portal'}
+              {loginSubmitting ? (
+                <>
+                  <PyrowLoader size="xs" />
+                  <span>Signing In...</span>
+                </>
+              ) : (
+                <span>Enter HR & Task Portal</span>
+              )}
             </button>
           </form>
         </motion.div>
+        {loginSubmitting && <PyrowLoader overlay size="xl" label="Signing In to Pyrow HR..." />}
       </div>
     );
   }
@@ -1824,7 +1831,7 @@ export const HrPage: React.FC = () => {
               disabled={loadingData}
               className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer hover:border-violet-500/40"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+              {loadingData ? <PyrowLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
               <span>Sync</span>
             </button>
 
@@ -3313,6 +3320,13 @@ export const HrPage: React.FC = () => {
         onClose={() => setPayingSalary(null)}
         onConfirmPaid={handleConfirmMarkSalaryPaid}
       />
+      {(savingAttendance || sendingSalaryMailId) && (
+        <PyrowLoader
+          overlay
+          size="xl"
+          label={savingAttendance ? 'Saving Attendance & EOD...' : 'Sending Payslip Email...'}
+        />
+      )}
     </div>
   );
 };

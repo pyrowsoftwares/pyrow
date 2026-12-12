@@ -38,6 +38,7 @@ import {
   SocialContentRecord,
   supabase,
 } from '../../lib/supabase';
+import { PyrowLoader } from '../ui/PyrowLoader';
 import { showAlert, confirmAction } from '../../lib/sweetAlert';
 
 // Template metadata with explicit Light and Dark styling
@@ -699,7 +700,7 @@ export const SocialContentManager: React.FC = () => {
               disabled={refreshing}
               className="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.1] text-xs font-mono text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/[0.08] flex items-center gap-2 transition-all cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-violet-500' : ''}`} />
+              {refreshing ? <PyrowLoader size="xs" /> : <RefreshCw className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
@@ -810,7 +811,7 @@ export const SocialContentManager: React.FC = () => {
       {/* ── 3. Cards View or Table View ─────────────────────────────────── */}
       {loading ? (
         <div className="py-20 text-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-violet-500 mx-auto mb-3" />
+          <PyrowLoader size="lg" className="mx-auto mb-3" />
           <p className="text-xs font-mono text-slate-500 dark:text-zinc-400">
             Connecting to Supabase Database...
           </p>
@@ -1619,7 +1620,7 @@ export const SocialContentManager: React.FC = () => {
                   disabled={savingEdit}
                   className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-mono text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <Save className="w-3.5 h-3.5" />
+                  {savingEdit ? <PyrowLoader size="xs" /> : <Save className="w-3.5 h-3.5" />}
                   <span>{savingEdit ? 'Saving...' : 'Save Changes'}</span>
                 </button>
               </div>
@@ -1627,6 +1628,13 @@ export const SocialContentManager: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+      {(savingEdit || triggeringPostId) && (
+        <PyrowLoader
+          overlay
+          size="xl"
+          label={savingEdit ? 'Saving Social Post...' : 'Processing Social Automation...'}
+        />
+      )}
     </div>
   );
 };

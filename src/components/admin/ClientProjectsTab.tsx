@@ -15,7 +15,6 @@ import {
   Edit3,
   Trash2,
   X,
-  Loader2,
   MessageSquare,
   FileText,
   Receipt,
@@ -25,6 +24,7 @@ import {
   AlertCircle,
   ArrowUpRight,
 } from 'lucide-react';
+import { PyrowLoader } from '../ui/PyrowLoader';
 import { supabase, QuotationRecord, InvoiceRecord } from '../../lib/supabase';
 import {
   HrEmployee,
@@ -1160,7 +1160,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                       disabled={savingLog}
                       className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
-                      {savingLog ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                      {savingLog ? <PyrowLoader size="xs" /> : <Plus className="w-3.5 h-3.5" />}
                       <span>Log Client Update</span>
                     </button>
                   </div>
@@ -1673,7 +1673,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                     disabled={savingClient}
                     className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
                   >
-                    {savingClient && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {savingClient && <PyrowLoader size="xs" />}
                     <span>{editingClient ? 'Save Changes' : 'Create Client Project'}</span>
                   </button>
                 </div>
@@ -1682,6 +1682,13 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
           </div>
         )}
       </AnimatePresence>
+      {(savingClient || savingLog) && (
+        <PyrowLoader
+          overlay
+          size="xl"
+          label={savingClient ? 'Saving Client Project...' : 'Posting Project Update...'}
+        />
+      )}
     </div>
   );
 };

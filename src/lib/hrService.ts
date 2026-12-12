@@ -256,27 +256,136 @@ export async function fetchCurrentHrProfile(authUserId: string, email?: string):
 }
 
 /**
+ * Obtains a valid, non-expired Supabase access token (refreshing automatically when stale).
+ */
+async function getValidAccessToken(forceRefresh = false): Promise<string> {
+  if (forceRefresh) {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error || !data?.session?.access_token) {
+      throw new Error(error?.message || 'Authentication session expired. Please sign in again.');
+    }
+    return data.session.access_token;
+  }
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const session = sessionData?.session;
+  if (!session?.access_token) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr && refreshed?.session?.access_token) {
+      return refreshed.session.access_token;
+    }
+    throw new Error(refreshErr?.message || 'Authentication session expired. Please sign in again.');
+  }
+
+  const expiresAtMs = (session.expires_at ?? 0) * 1000;
+  if (expiresAtMs > 0 && expiresAtMs - Date.now() < 60_000) {
+    const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr && refreshed?.session?.access_token) {
+      return refreshed.session.access_token;
+    }
+  }
+
+  return session.access_token;
+}
+
+/**
+ * Extracts a human-readable error message from a Supabase FunctionsHttpError response context.
+ */
+async function extractEdgeFunctionError(error: any, fallbackMessage: string): Promise<{ message: string; status?: number }> {
+  const ctx = error?.context;
+  const status = typeof ctx?.status === 'number' ? ctx.status : undefined;
+
+  if (ctx && typeof ctx.clone === 'function') {
+    try {
+      const jsonBody = await ctx.clone().json();
+      if (jsonBody?.error && typeof jsonBody.error === 'string') {
+        return { message: jsonBody.error, status };
+      }
+      if (jsonBody?.message && typeof jsonBody.message === 'string') {
+        return { message: jsonBody.message, status };
+      }
+    } catch {
+      // Ignore JSON parse failures and try plain text
+    }
+
+    try {
+      const textBody = await ctx.clone().text();
+      if (textBody && textBody.trim().length > 0 && textBody.trim().length < 300) {
+        return { message: textBody.trim(), status };
+      }
+    } catch {
+      // Fall through to default error message
+    }
+  }
+
+  return { message: error?.message || fallbackMessage, status };
+}
+
+/**
+ * Invokes an authenticated HR Edge Function with automatic token refresh on 401
+ * and structured backend error propagation.
+ */
+async function invokeAuthenticatedEdgeFunction<T = any>(
+  functionName: string,
+  body: Record<string, unknown>,
+  fallbackMessage: string
+): Promise<T> {
+  let token = await getValidAccessToken(false);
+
+  let result = await supabase.functions.invoke(functionName, {
+    body,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (result.error) {
+    const parsed = await extractEdgeFunctionError(result.error, fallbackMessage);
+    if (parsed.status === 401 || /invalid or expired session|session invalid|jwt/i.test(parsed.message)) {
+      try {
+        token = await getValidAccessToken(true);
+      } catch {
+        throw new Error(parsed.message || 'Authentication session expired. Please sign in again.');
+      }
+      result = await supabase.functions.invoke(functionName, {
+        body,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    } else {
+      throw new Error(parsed.message);
+    }
+  }
+
+  if (result.error) {
+    const parsed = await extractEdgeFunctionError(result.error, fallbackMessage);
+    throw new Error(parsed.message);
+  }
+  if (result.data?.error) {
+    throw new Error(String(result.data.error));
+  }
+
+  return result.data as T;
+}
+
+/**
  * Requests a short-lived signed upload token from `cloudinary-sign` and uploads
  * all deliverables/images directly from the browser to Cloudinary.
  */
 export async function uploadDeliverableFiles(taskCode: string, files: File[]): Promise<HrSubmissionFile[]> {
   if (files.length === 0) return [];
 
-  const { data: sessionData } = await supabase.auth.getSession();
-  const accessToken = sessionData?.session?.access_token;
-  if (!accessToken) {
-    throw new Error('Authentication session expired. Please sign in again.');
-  }
+  const signData = await invokeAuthenticatedEdgeFunction<{
+    signature?: string;
+    cloudName?: string;
+    apiKey?: string;
+    timestamp?: number;
+    folder?: string;
+  }>('cloudinary-sign', { folder: taskCode }, 'Unable to authorize Cloudinary upload.');
 
-  const { data: signData, error: signErr } = await supabase.functions.invoke('cloudinary-sign', {
-    body: { folder: taskCode },
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (signErr || !signData?.signature || !signData?.cloudName || !signData?.apiKey) {
-    throw new Error(signErr?.message || signData?.error || 'Unable to authorize Cloudinary upload.');
+  if (!signData?.signature || !signData?.cloudName || !signData?.apiKey) {
+    throw new Error('Unable to authorize Cloudinary upload.');
   }
 
   const uploadUrl = `https://api.cloudinary.com/v1_1/${signData.cloudName}/auto/upload`;
@@ -334,26 +443,7 @@ export async function getDeliverableSignedUrl(path: string): Promise<string> {
  * Invokes the privileged `hr-manage-user` Edge Function to create/update/reset staff login accounts.
  */
 export async function manageHrUser(payload: Record<string, unknown>): Promise<any> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const accessToken = sessionData?.session?.access_token;
-  if (!accessToken) {
-    throw new Error('Authentication session expired. Please sign in again.');
-  }
-
-  const { data, error } = await supabase.functions.invoke('hr-manage-user', {
-    body: payload,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (error) {
-    throw new Error(error.message || 'User management request failed');
-  }
-  if (data?.error) {
-    throw new Error(data.error);
-  }
-  return data;
+  return invokeAuthenticatedEdgeFunction('hr-manage-user', payload, 'User management request failed');
 }
 
 /**

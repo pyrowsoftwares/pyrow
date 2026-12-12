@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MagneticButton } from './ui/MagneticButton';
 import { soundFX } from './ui/sound-effects';
+import { PyrowLoader } from './ui/PyrowLoader';
 import { submitEnquiry } from '../lib/supabase';
 import { validateName, validatePhone, validateEmail, validateField } from '../lib/formValidation';
 import { showValidationError } from '../lib/sweetAlert';
@@ -397,7 +398,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
                       type="submit"
                       disabled={isSubmitting}
                       className="w-full justify-center mt-2 shadow-lg shadow-violet-600/25 border border-violet-400/30"
-                      icon={<Send className="w-4 h-4" />}
+                      icon={isSubmitting ? <PyrowLoader size="xs" /> : <Send className="w-4 h-4" />}
                     >
                       {isSubmitting ? 'Submitting & Dispatching...' : 'Submit Project Enquiry'}
                     </MagneticButton>
@@ -523,6 +524,7 @@ export const ProjectEstimator: React.FC<ProjectEstimatorProps> = ({
           </motion.div>
         </div>
       </div>
+      {isSubmitting && <PyrowLoader overlay size="xl" label="Submitting Project Enquiry..." />}
     </section>
   );
 };

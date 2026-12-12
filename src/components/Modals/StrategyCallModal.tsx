@@ -5,6 +5,7 @@ import { MagneticButton } from '../ui/MagneticButton';
 import { submitEnquiry } from '../../lib/supabase';
 import { validateName, validatePhone, validateEmail, validateField } from '../../lib/formValidation';
 import { showValidationError } from '../../lib/sweetAlert';
+import { PyrowLoader } from '../ui/PyrowLoader';
 
 interface StrategyCallModalProps {
   isOpen: boolean;
@@ -418,7 +419,14 @@ export const StrategyCallModal: React.FC<StrategyCallModalProps> = ({ isOpen, on
                   disabled={isSubmitting}
                   className="w-full"
                 >
-                  {isSubmitting ? 'Reserving Session...' : 'Confirm & Reserve 30-Min Strategy Session'}
+                  {isSubmitting ? (
+                    <span className="inline-flex items-center gap-2">
+                      <PyrowLoader size="xs" />
+                      <span>Reserving Session...</span>
+                    </span>
+                  ) : (
+                    'Confirm & Reserve 30-Min Strategy Session'
+                  )}
                 </MagneticButton>
               </div>
             </form>
@@ -465,6 +473,7 @@ export const StrategyCallModal: React.FC<StrategyCallModalProps> = ({ isOpen, on
           )}
         </div>
       </div>
+      {isSubmitting && <PyrowLoader overlay size="xl" label="Reserving Strategy Session..." />}
     </div>
   );
 };

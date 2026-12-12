@@ -763,3 +763,31 @@ div:where(.swal2-popup).pyrow-sweetalert-modal .swal2-html-container {
   background: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
+
+@keyframes pyrow-logo-breathe {
+  0%, 100% {
+    transform: scale(0.94);
+    filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.45)) brightness(1);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.85)) brightness(1.18);
+  }
+}
+
+@keyframes pyrow-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-pyrow-breathe {
+  animation: pyrow-logo-breathe 1.6s ease-in-out infinite;
+}
+
+.animate-pyrow-orbit-reverse {
+  animation: pyrow-orbit-reverse 1.4s linear infinite;
+}
