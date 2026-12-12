@@ -3026,21 +3026,21 @@ export const AdminPage: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* DESKTOP SIDEBAR NAVIGATION (Hidden on mobile, 100% untouched on PC) */}
-      <aside className="admin-sidebar hidden md:flex md:w-64 lg:w-72 bg-white/95 dark:bg-[#070512]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] flex-col justify-between shrink-0 h-screen overflow-y-auto no-print z-20 sticky top-0 shadow-[10px_0_30px_-15px_rgba(0,0,0,0.06)] dark:shadow-[10px_0_30px_-15px_rgba(0,0,0,0.6)] transition-colors duration-300">
+      {/* DESKTOP SIDEBAR NAVIGATION */}
+      <aside className="admin-sidebar hidden md:flex md:w-60 lg:w-64 bg-white/95 dark:bg-[#070512]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] flex-col justify-between shrink-0 h-screen overflow-y-auto no-print z-20 sticky top-0 shadow-[10px_0_30px_-15px_rgba(0,0,0,0.06)] dark:shadow-[10px_0_30px_-15px_rgba(0,0,0,0.6)] transition-colors duration-300">
         <div>
           {/* Logo & Header */}
-          <div className="p-5 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
+          <div className="p-4 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
+            <div className="flex items-center gap-2">
               <img
                 src="/assets/pyrow-icon-transparent.png"
                 alt="Pyrow Icon"
-                className="h-8 w-auto object-contain drop-shadow-[0_0_12px_rgba(124,58,237,0.4)]"
+                className="h-7 w-auto object-contain drop-shadow-[0_0_12px_rgba(124,58,237,0.4)]"
               />
               <img
                 src="/assets/pyrow-logo-transparent.png"
                 alt="Pyrow"
-                className="h-6 w-auto object-contain"
+                className="h-5 w-auto object-contain"
               />
             </div>
             <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
@@ -3050,8 +3050,8 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1">
-            <div className="px-3 py-2 text-[10px] font-mono text-zinc-500 uppercase tracking-widest font-bold flex items-center justify-between">
+          <nav className="p-2.5 space-y-0.5">
+            <div className="px-2.5 py-1.5 text-[10px] font-mono text-zinc-500 uppercase tracking-widest font-bold flex items-center justify-between">
               <span>Business & Pipeline</span>
               <span className="text-[9px] text-zinc-600 font-normal">v2.4</span>
             </div>
@@ -3068,20 +3068,20 @@ export const AdminPage: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleTabChange(item.id as AdminTab)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-mono transition-all cursor-pointer relative group ${activeTab === item.id
+                className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer relative group ${activeTab === item.id
                   ? 'bg-gradient-to-r from-violet-600/15 via-violet-600/10 to-transparent dark:from-violet-600/30 dark:via-violet-600/15 dark:to-transparent text-violet-700 dark:text-white font-bold border border-violet-400/40 dark:border-violet-500/40 shadow-xs dark:shadow-[0_0_20px_-3px_rgba(124,58,237,0.3)]'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                   }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className={activeTab === item.id ? 'text-violet-600 dark:text-violet-300' : 'text-slate-400 dark:text-zinc-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200'}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`shrink-0 ${activeTab === item.id ? 'text-violet-600 dark:text-violet-300' : 'text-slate-400 dark:text-zinc-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200'}`}>
                     {item.icon}
                   </span>
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </div>
                 {item.count !== null && (
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${activeTab === item.id ? 'bg-violet-100 dark:bg-violet-500/30 text-violet-700 dark:text-violet-200 border border-violet-300 dark:border-violet-400/30' : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-zinc-500'
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 tabular-nums ${activeTab === item.id ? 'bg-violet-100 dark:bg-violet-500/30 text-violet-700 dark:text-violet-200 border border-violet-300 dark:border-violet-400/30' : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-zinc-500'
                       }`}
                   >
                     {item.count}
@@ -3090,7 +3090,7 @@ export const AdminPage: React.FC = () => {
               </button>
             ))}
 
-            <div className="px-3 pt-5 pb-2 text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase tracking-widest font-bold flex items-center justify-between">
+            <div className="px-2.5 pt-3 pb-1 text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase tracking-widest font-bold flex items-center justify-between">
               <span>Technical Systems</span>
               <span className="text-[9px] text-slate-400 dark:text-zinc-600 font-normal">Cloud</span>
             </div>
@@ -3103,21 +3103,21 @@ export const AdminPage: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => handleTabChange(item.id as AdminTab)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-mono transition-all cursor-pointer relative group ${activeTab === item.id
+                className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer relative group ${activeTab === item.id
                   ? 'bg-gradient-to-r from-violet-600/15 via-violet-600/10 to-transparent dark:from-violet-600/30 dark:via-violet-600/15 dark:to-transparent text-violet-700 dark:text-white font-bold border border-violet-400/40 dark:border-violet-500/40 shadow-xs dark:shadow-[0_0_20px_-3px_rgba(124,58,237,0.3)]'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                   }`}
               >
-                <div className="flex items-center gap-3">
-                  {item.icon}
-                  <span>{item.label}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="shrink-0">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
                 </div>
                 {item.badge ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-zinc-300">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-zinc-300">
                     {item.badge}
                   </span>
                 ) : item.count !== null ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-zinc-400">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 tabular-nums bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-zinc-400">
                     {item.count}
                   </span>
                 ) : null}
@@ -3168,7 +3168,7 @@ export const AdminPage: React.FC = () => {
       {/* MAIN VIEW AREA */}
       <div className="admin-dashboard-view flex-1 h-full md:h-screen overflow-y-auto bg-slate-50 dark:bg-[#04030a] text-slate-900 dark:text-slate-100 flex flex-col min-w-0">
         {/* Top Header (MotionSites Award Standard) */}
-        <header className="admin-main-header sticky top-0 z-30 bg-white/95 dark:bg-[#070512]/90 backdrop-blur-2xl border-b border-slate-200 dark:border-white/[0.08] px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shadow-sm dark:shadow-lg dark:shadow-black/40">
+        <header className="admin-main-header sticky top-0 z-30 bg-white/95 dark:bg-[#070512]/90 backdrop-blur-2xl border-b border-slate-200 dark:border-white/[0.08] px-4 sm:px-5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm dark:shadow-lg dark:shadow-black/40">
           <div>
             <h1 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               {activeTab === 'dashboard' && 'Executive Operations Intelligence'}
@@ -3266,15 +3266,15 @@ export const AdminPage: React.FC = () => {
           </div>
         </header>
 
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+        <div className="p-3.5 sm:p-5 space-y-4">
           {/* -------------------------------------------------------- */}
           {/* TAB: OVERVIEW DASHBOARD (MotionSites High-Density Cards) */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'dashboard' && (
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-4">
               {/* Financial & Operational KPI Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
                   <div className="flex items-center justify-between mb-2.5">
                     <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Client Pipeline</span>
                     <Inbox className="w-4 h-4 text-violet-600 dark:text-violet-400" />
@@ -3286,39 +3286,39 @@ export const AdminPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-emerald-500/30 transition-colors shadow-sm">
-                  <div className="flex items-center justify-between mb-2.5">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-emerald-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Collections Made</span>
                     <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div className="text-2xl sm:text-3xl font-bold font-display text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums">
                     ₹{totalCollected.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>GST Invoiced & Collected</span>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-cyan-500/30 transition-colors shadow-sm">
-                  <div className="flex items-center justify-between mb-2.5">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-cyan-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Live Pageviews</span>
                     <BarChart3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
                   <div className="text-2xl sm:text-3xl font-bold font-display text-cyan-600 dark:text-cyan-400 tracking-tight tabular-nums">{totalViews}</div>
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
                     <span>Global geolocation verified</span>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
-                  <div className="flex items-center justify-between mb-2.5">
+                <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
+                  <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">WhatsApp Engine</span>
                     <MessageSquare className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   </div>
                   <div className="text-2xl sm:text-3xl font-bold font-display text-violet-600 dark:text-violet-400 tracking-tight tabular-nums">99.4%</div>
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5">
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Meta Cloud Delivery SLA</span>
                   </div>
@@ -3326,8 +3326,8 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {/* Quick Jump Panels (MotionSites High-Density Grid) */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 transition-all space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 transition-all space-y-3 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
                   <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/20 to-transparent" />
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
@@ -3406,9 +3406,9 @@ export const AdminPage: React.FC = () => {
           {/* TAB: WHATSAPP CLOUD API (MotionSites Aesthetic) */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'whatsapp' && (
-            <div className="space-y-8">
+            <div className="space-y-4">
               {/* WhatsApp Connection Status Header */}
-              <div className="p-6 sm:p-8 rounded-[28px] bg-gradient-to-r from-emerald-500/10 via-white to-white dark:from-emerald-950/40 dark:via-[#070512] dark:to-[#070512] border border-emerald-500/30 space-y-5 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-white to-white dark:from-emerald-950/40 dark:via-[#070512] dark:to-[#070512] border border-emerald-500/30 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
                 <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
@@ -3459,9 +3459,9 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {/* Template Dispatcher & Live Log Split */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Template Message Dispatcher */}
-                <div className="lg:col-span-5 p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
+                <div className="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-3.5 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 font-mono">
                     <Send className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>Send Cloud Template Message</span>
@@ -3714,13 +3714,13 @@ export const AdminPage: React.FC = () => {
                   <table className="w-full text-xs font-mono border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-white/10 text-left text-slate-500 dark:text-zinc-400">
-                        <th className="py-2.5">Invoice #</th>
-                        <th className="py-2.5">Client & Email</th>
-                        <th className="py-2.5">Date & Due</th>
-                        <th className="py-2.5">Amount (₹)</th>
-                        <th className="py-2.5">Mode</th>
-                        <th className="py-2.5">Status</th>
-                        <th className="py-2.5 text-right">Actions</th>
+                        <th className="py-2.5 pr-3 whitespace-nowrap">Invoice #</th>
+                        <th className="py-2.5 pr-3 whitespace-nowrap">Client & Email</th>
+                        <th className="py-2.5 pr-3 whitespace-nowrap">Date & Due</th>
+                        <th className="py-2.5 pr-3 text-right whitespace-nowrap">Amount (₹)</th>
+                        <th className="py-2.5 px-3 text-center whitespace-nowrap">Mode</th>
+                        <th className="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
+                        <th className="py-2.5 pl-3 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -3776,7 +3776,7 @@ export const AdminPage: React.FC = () => {
                               <div>{new Date(inv.created_at || '').toLocaleDateString('en-IN')}</div>
                               <div className="text-[10px] text-slate-400 dark:text-zinc-500">Due: {inv.due_date || 'Immediate'}</div>
                             </td>
-                            <td className="py-3">
+                            <td className="py-3 pr-3 text-right tabular-nums whitespace-nowrap">
                               <div className="text-slate-900 dark:text-white font-bold text-sm">
                                 ₹{total.toLocaleString('en-IN')}
                               </div>
@@ -3804,12 +3804,12 @@ export const AdminPage: React.FC = () => {
                                 </div>
                               )}
                             </td>
-                            <td className="py-3 text-slate-700 dark:text-zinc-300">{inv.payment_mode || 'UPI'}</td>
-                            <td className="py-3">
+                            <td className="py-3 px-3 text-center whitespace-nowrap text-slate-700 dark:text-zinc-300">{inv.payment_mode || 'UPI'}</td>
+                            <td className="py-3 px-3 text-center whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => handleUpdateInvoiceStatus(inv, isPaidInFull ? 'pending' : 'paid')}
-                                className={`px-2.5 py-1 rounded-full text-[10px] uppercase font-mono font-bold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs hover:scale-105 active:scale-95 ${isPaidInFull
+                                className={`mx-auto px-2.5 py-1 rounded-full text-[10px] uppercase font-mono font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs hover:scale-105 active:scale-95 ${isPaidInFull
                                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
                                   : isPartial
                                     ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 hover:bg-violet-500/25'
@@ -4060,8 +4060,8 @@ export const AdminPage: React.FC = () => {
           {/* TAB: QUOTATIONS STUDIO */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'quotations' && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-white/10">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-white/10">
                 <div className="flex items-center gap-3">
                   <img
                     src="/assets/pyrow-icon-transparent.png"
@@ -4083,7 +4083,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {quotations.length === 0 ? (
-                <div className="p-12 text-center rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-3 shadow-sm">
+                <div className="p-8 text-center rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-2.5 shadow-sm">
                   <FileText className="w-10 h-10 text-slate-300 dark:text-zinc-600 mx-auto" />
                   <div className="text-sm font-bold text-slate-700 dark:text-zinc-300 font-mono">No Quotations Found</div>
                   <p className="text-xs text-slate-500 dark:text-zinc-500 font-mono max-w-md mx-auto">
@@ -4091,11 +4091,11 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {quotations.map((q) => (
                     <div
                       key={q.id}
-                      className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex flex-col justify-between space-y-4 hover:border-violet-500/40 transition-all shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden"
+                      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex flex-col justify-between space-y-3 hover:border-violet-500/40 transition-all shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden"
                     >
                       <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 to-indigo-500" />
                       <div className="space-y-2">
@@ -4571,8 +4571,8 @@ export const AdminPage: React.FC = () => {
           {/* TAB: CONTACT MESSAGES */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'messages' && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-white/10">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-200 dark:border-white/10">
                 <div>
                   <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
                     <Mail className="w-5 h-5 text-violet-600 dark:text-violet-400" />
@@ -4605,7 +4605,7 @@ export const AdminPage: React.FC = () => {
                     return (
                       <div
                         key={msg.id}
-                        className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] transition-all relative overflow-hidden"
+                        className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-3 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] transition-all relative overflow-hidden"
                       >
                         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-transparent" />
 
@@ -4843,7 +4843,7 @@ export const AdminPage: React.FC = () => {
                         }`}
                     >
                       <span>{filter.label}</span>
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${emailFilterType === filter.id ? 'bg-black/25 text-white' : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-zinc-400'
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums ${emailFilterType === filter.id ? 'bg-black/25 text-white' : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-zinc-400'
                         }`}>
                         {filter.count}
                       </span>

@@ -581,39 +581,39 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">Active Client Projects</div>
-          <div className="text-2xl sm:text-3xl font-black font-display text-violet-500 mt-1">{kpis.activeCount}</div>
+          <div className="text-2xl sm:text-3xl font-black font-display text-violet-500 mt-1 tabular-nums">{kpis.activeCount}</div>
           <div className="text-[10px] font-mono text-slate-400 mt-1">{clients.length} total clients tracked</div>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">Contract Pipeline Value</div>
-          <div className="text-2xl sm:text-3xl font-black font-display text-blue-500 mt-1">
+          <div className="text-2xl sm:text-3xl font-black font-display text-blue-500 mt-1 tabular-nums">
             ₹{kpis.totalContract.toLocaleString('en-IN')}
           </div>
           <div className="text-[10px] font-mono text-slate-400 mt-1">Across all client deals</div>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">Collected / Advance Paid</div>
-          <div className="text-2xl sm:text-3xl font-black font-display text-emerald-500 mt-1">
+          <div className="text-2xl sm:text-3xl font-black font-display text-emerald-500 mt-1 tabular-nums">
             ₹{kpis.totalCollected.toLocaleString('en-IN')}
           </div>
           <div className="text-[10px] font-mono text-slate-400 mt-1">
             Balance: ₹{Math.max(0, kpis.totalContract - kpis.totalCollected).toLocaleString('en-IN')}
           </div>
         </div>
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm">
           <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">Live HR Tasks Running</div>
-          <div className="text-2xl sm:text-3xl font-black font-display text-amber-500 mt-1">{kpis.linkedTaskCount}</div>
+          <div className="text-2xl sm:text-3xl font-black font-display text-amber-500 mt-1 tabular-nums">{kpis.linkedTaskCount}</div>
           <div className="text-[10px] font-mono text-slate-400 mt-1">Synced live from /hr portal</div>
         </div>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative flex-1 min-w-[210px]">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -664,9 +664,9 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
 
       {/* Client Project Grid */}
       {filteredClients.length === 0 ? (
-        <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mx-auto">
-            <Briefcase className="w-6 h-6" />
+        <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-2.5">
+          <div className="w-11 h-11 rounded-2xl bg-violet-500/10 text-violet-500 flex items-center justify-center mx-auto">
+            <Briefcase className="w-5 h-5" />
           </div>
           <h3 className="text-base font-bold font-display">No Client Projects Yet</h3>
           <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
@@ -682,7 +682,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {filteredClients.map((c) => {
             const linkedTasks = getLinkedTasks(c);
             const doneTasks = linkedTasks.filter((t) => t.status === 'completed').length;
@@ -696,7 +696,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
             return (
               <div
                 key={c.id}
-                className="p-5 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/40 transition-colors flex flex-col justify-between space-y-4"
+                className="p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/40 transition-colors flex flex-col justify-between space-y-3"
               >
                 <div
                   onClick={() => setActiveClientId(c.id)}
@@ -751,16 +751,16 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1">
-                    <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03]">
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1 tabular-nums">
+                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03]">
                       <div className="text-slate-400 text-[10px]">Contract</div>
                       <div className="font-bold">₹{Number(c.contract_value || 0).toLocaleString('en-IN')}</div>
                     </div>
-                    <div className="p-2 rounded-xl bg-emerald-500/10">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10">
                       <div className="text-emerald-600 dark:text-emerald-300 text-[10px]">Collected</div>
                       <div className="font-bold text-emerald-600 dark:text-emerald-400">₹{collected.toLocaleString('en-IN')}</div>
                     </div>
-                    <div className="p-2 rounded-xl bg-amber-500/10">
+                    <div className="p-2.5 rounded-xl bg-amber-500/10">
                       <div className="text-amber-600 dark:text-amber-300 text-[10px]">Balance</div>
                       <div className="font-bold text-amber-600 dark:text-amber-400">₹{balance.toLocaleString('en-IN')}</div>
                     </div>
@@ -972,7 +972,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                             <FileText className="w-3.5 h-3.5 text-violet-500" />
                             <span>{q.quote_number}</span>
                             <span className="font-bold">₹{Number(q.total_amount).toLocaleString('en-IN')}</span>
-                            <span className="uppercase text-[10px] px-1.5 py-0.2 rounded bg-violet-500/15 text-violet-500">{q.status}</span>
+                            <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-500">{q.status}</span>
                           </div>
                         ))}
                         {fin.linkedInvoices.map((inv) => (
@@ -984,7 +984,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                             <span>{inv.invoice_number}</span>
                             <span className="font-bold">₹{Number(inv.total_amount).toLocaleString('en-IN')}</span>
                             <span
-                              className={`uppercase text-[10px] px-1.5 py-0.2 rounded font-bold ${
+                              className={`uppercase text-[10px] px-1.5 py-0.5 rounded font-bold ${
                                 inv.status === 'paid'
                                   ? 'bg-emerald-500/15 text-emerald-500'
                                   : 'bg-amber-500/15 text-amber-500'
@@ -1246,9 +1246,9 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0d0d14] border border-slate-200 dark:border-white/10 shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+              className="relative w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0d0d14] border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-violet-500/15 text-violet-500">
                     <Building className="w-5 h-5" />
@@ -1271,8 +1271,8 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                 </button>
               </div>
 
-              <form noValidate onSubmit={handleSaveClient} className="space-y-4 mt-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <form noValidate onSubmit={handleSaveClient} className="space-y-3 mt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Client Contact Name *</label>
                     <input
@@ -1318,7 +1318,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Email</label>
                     <input
@@ -1387,7 +1387,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Project Title *</label>
                     <input
@@ -1426,7 +1426,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Current Phase</label>
                     <select
@@ -1474,7 +1474,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                 </div>
 
                 {/* Financials Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Contract Value (₹)</label>
                     <input
@@ -1510,7 +1510,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                 </div>
 
                 {/* Dates Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
                   <div>
                     <label className="block text-xs font-mono font-bold mb-1">Start Date</label>
                     <input
@@ -1560,7 +1560,7 @@ export const ClientProjectsTab: React.FC<ClientProjectsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-start">
                   <div>
                     <label className="block text-[11px] font-mono font-bold mb-1">Staging / Preview URL</label>
                     <input

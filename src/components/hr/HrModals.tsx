@@ -290,9 +290,9 @@ export const AssignTaskModal: React.FC<AssignTaskModalProps> = ({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative w-full max-w-2xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+            className="relative w-full max-w-2xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <h3 className="text-lg font-bold font-display">
                   {editingTask ? `Edit Task ${editingTask.task_code}` : 'Assign New Work Task'}
@@ -323,7 +323,7 @@ export const AssignTaskModal: React.FC<AssignTaskModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Assign To *</label>
                   <select
@@ -676,9 +676,9 @@ export const SubmitWorkModal: React.FC<SubmitWorkModalProps> = ({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="text-[11px] font-mono font-bold text-violet-600 dark:text-violet-400">
                   {task.task_code} • UPLOAD FINISHED WORK
@@ -931,9 +931,9 @@ export const DailyUpdateModal: React.FC<DailyUpdateModalProps> = ({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="text-[11px] font-mono font-bold text-violet-600 dark:text-violet-400">
                   {task.task_code} • DAILY PROGRESS UPDATE ({existingUpdates.length}/{totalDays} DAYS)
@@ -1182,9 +1182,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative w-full max-w-2xl h-full bg-white dark:bg-[#0b0818] border-l border-slate-200 dark:border-white/10 p-6 sm:p-8 overflow-y-auto z-10 text-slate-900 dark:text-white space-y-6"
+            className="relative w-full max-w-2xl h-full bg-white dark:bg-[#0b0818] border-l border-slate-200 dark:border-white/10 p-5 sm:p-6 overflow-y-auto z-10 text-slate-900 dark:text-white space-y-4"
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/10">
               <div>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <span className="px-2 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
@@ -1727,9 +1727,9 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+            className="relative w-full max-w-xl bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <UserPlus className="w-5 h-5 text-violet-500" />
                 <div>
@@ -1751,7 +1751,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
             </div>
 
             <form noValidate onSubmit={handleSubmit} className="space-y-4 mt-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Full Name *</label>
                   <input
@@ -1785,7 +1785,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className={`grid grid-cols-1 ${editingEmployee ? '' : 'sm:grid-cols-2'} gap-3.5 items-start`}>
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Work Email (Login ID) *</label>
                   <div className="relative">

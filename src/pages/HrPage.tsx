@@ -1621,10 +1621,6 @@ export const HrPage: React.FC = () => {
               {loginSubmitting ? 'Signing In...' : 'Enter HR & Task Portal'}
             </button>
           </form>
-
-          <p className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10 text-center text-[11px] font-mono text-slate-500 dark:text-zinc-500">
-            Founder uses the same Admin email &amp; password (`support@pyrow.in`).
-          </p>
         </motion.div>
       </div>
     );
@@ -1649,11 +1645,11 @@ export const HrPage: React.FC = () => {
   return (
     <div className={`min-h-screen w-full ${theme === 'dark' ? 'dark bg-[#04030a] text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col md:flex-row font-sans transition-colors duration-300`}>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 lg:w-72 flex-col justify-between bg-white dark:bg-[#070512] border-r border-slate-200 dark:border-white/[0.08] p-5 shrink-0 sticky top-0 h-screen">
-        <div className="space-y-6">
+      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col justify-between bg-white dark:bg-[#070512] border-r border-slate-200 dark:border-white/[0.08] p-4 shrink-0 sticky top-0 h-screen">
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <img src="/assets/pyrow-icon-transparent.png" alt="Pyrow" className="h-8 w-auto" />
+            <div className="flex items-center gap-2">
+              <img src="/assets/pyrow-icon-transparent.png" alt="Pyrow" className="h-7 w-auto" />
               <div>
                 <div className="text-sm font-black font-display tracking-tight">PYROW HR</div>
                 <div className="text-[10px] font-mono text-violet-500 font-bold uppercase">
@@ -1670,7 +1666,7 @@ export const HrPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-1">
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-0.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold truncate">{profile.full_name}</div>
               {isPrivileged && (
@@ -1706,19 +1702,19 @@ export const HrPage: React.FC = () => {
                     e.preventDefault();
                     handleTabChange(item.id);
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${
                     active
                       ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold shadow-md shadow-violet-600/25'
                       : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="shrink-0">{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
                   </span>
                   {typeof item.badge === 'number' && item.badge > 0 && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 tabular-nums ${
                         active ? 'bg-white/20 text-white' : 'bg-violet-500/15 text-violet-600 dark:text-violet-300'
                       }`}
                     >
@@ -1789,7 +1785,7 @@ export const HrPage: React.FC = () => {
             <span>{item.label}</span>
             {typeof item.badge === 'number' && item.badge > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
                   activeTab === item.id ? 'bg-white/20 text-white' : 'bg-violet-500/15 text-violet-600 dark:text-violet-300'
                 }`}
               >
@@ -1801,9 +1797,9 @@ export const HrPage: React.FC = () => {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6">
+      <main className="flex-1 min-w-0 p-3.5 sm:p-5 space-y-4 overflow-y-auto">
         {/* Top Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/10">
           <div>
             <h1 className="text-xl sm:text-2xl font-black font-display tracking-tight">
               {navItems.find((n) => n.id === activeTab)?.label}
@@ -1863,27 +1859,29 @@ export const HrPage: React.FC = () => {
 
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
               {[
                 { label: 'Active / Open Tasks', val: kpis.open, color: 'text-blue-500' },
                 { label: 'Pending Review', val: kpis.pendingReview, color: 'text-violet-500' },
                 { label: 'Completed Tasks', val: kpis.completed, color: 'text-emerald-500' },
                 { label: 'Overdue Alerts', val: kpis.overdue, color: 'text-rose-500' },
                 { label: 'Present Today', val: kpis.presentToday, color: 'text-amber-500' },
-              ].map((card) => (
+              ].map((card, idx) => (
                 <div
                   key={card.label}
-                  className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm"
+                  className={`p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shadow-sm ${
+                    idx === 4 ? 'col-span-2 lg:col-span-1' : ''
+                  }`}
                 >
                   <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">{card.label}</div>
-                  <div className={`text-3xl font-black font-display mt-1 ${card.color}`}>{card.val}</div>
+                  <div className={`text-2xl sm:text-3xl font-black font-display mt-1 tabular-nums ${card.color}`}>{card.val}</div>
                 </div>
               ))}
             </div>
 
             {/* Quick Daily Check-In + EOD Summary */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h3 className="text-base font-bold font-display">Today&apos;s Check-In &amp; Work Update ({todayStr})</h3>
@@ -1942,7 +1940,7 @@ export const HrPage: React.FC = () => {
             </div>
 
             {/* Active Tasks & Review Queue */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold font-display">
                   {canManageTasks ? 'Active Tasks & Review Queue' : 'Your Active Tasks'}
@@ -2051,7 +2049,7 @@ export const HrPage: React.FC = () => {
             </div>
             {/* Live Activity Watchtower (Super Admin = All Org Activities, Manager = Reporting Team) */}
             {canManageTasks && (
-              <div className="p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="p-2 rounded-xl bg-violet-500/15 text-violet-500">
@@ -2440,10 +2438,10 @@ export const HrPage: React.FC = () => {
 
         {/* TAB 3.5: SALARIES & PAYSLIPS */}
         {activeTab === 'salaries' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Salary KPIs */}
             {isPrivileged ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10">
                   <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
                     Total Payroll ({formatSalaryMonthLabel(salaryMonthFilter) || 'All'})
@@ -2584,22 +2582,22 @@ export const HrPage: React.FC = () => {
                   <table className="w-full text-left text-xs font-mono">
                     <thead className="bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 dark:border-white/10">
                       <tr>
-                        <th className="p-4">Payslip #</th>
-                        <th className="p-4">Employee</th>
-                        <th className="p-4">Month</th>
-                        <th className="p-4">Attendance</th>
-                        <th className="p-4">Gross</th>
-                        <th className="p-4">Deductions</th>
-                        <th className="p-4">Net Payable</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4 text-right">Actions</th>
+                        <th className="p-4 whitespace-nowrap">Payslip #</th>
+                        <th className="p-4 whitespace-nowrap">Employee</th>
+                        <th className="p-4 whitespace-nowrap">Month</th>
+                        <th className="p-4 text-center whitespace-nowrap">Attendance</th>
+                        <th className="p-4 text-right whitespace-nowrap">Gross</th>
+                        <th className="p-4 text-right whitespace-nowrap">Deductions</th>
+                        <th className="p-4 text-right whitespace-nowrap">Net Payable</th>
+                        <th className="p-4 text-center whitespace-nowrap">Status</th>
+                        <th className="p-4 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                       {filteredSalaries.map((sal) => {
                         const emp = employeesMap[sal.employee_id];
                         return (
-                          <tr key={sal.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                          <tr key={sal.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] align-middle">
                             <td className="p-4 font-bold text-violet-500 whitespace-nowrap">{sal.payslip_number}</td>
                             <td className="p-4">
                               <div className="font-bold text-slate-900 dark:text-white">{emp?.full_name || 'Staff'}</div>
@@ -2608,19 +2606,19 @@ export const HrPage: React.FC = () => {
                               </div>
                             </td>
                             <td className="p-4 whitespace-nowrap">{formatSalaryMonthLabel(sal.salary_month)}</td>
-                            <td className="p-4 whitespace-nowrap">
+                            <td className="p-4 text-center whitespace-nowrap tabular-nums">
                               {sal.present_days}/{sal.working_days} Days
                             </td>
-                            <td className="p-4 whitespace-nowrap">₹{Number(sal.gross_salary).toLocaleString('en-IN')}</td>
-                            <td className="p-4 whitespace-nowrap text-rose-500">
+                            <td className="p-4 text-right whitespace-nowrap tabular-nums">₹{Number(sal.gross_salary).toLocaleString('en-IN')}</td>
+                            <td className="p-4 text-right whitespace-nowrap tabular-nums text-rose-500">
                               - ₹{Number(sal.deductions).toLocaleString('en-IN')}
                             </td>
-                            <td className="p-4 whitespace-nowrap font-black text-emerald-600 dark:text-emerald-400">
+                            <td className="p-4 text-right whitespace-nowrap tabular-nums font-black text-emerald-600 dark:text-emerald-400">
                               ₹{Number(sal.net_salary).toLocaleString('en-IN')}
                             </td>
-                            <td className="p-4 whitespace-nowrap">
+                            <td className="p-4 text-center whitespace-nowrap">
                               <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
                                   sal.payment_status === 'paid'
                                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
                                     : sal.payment_status === 'processing'
@@ -2631,7 +2629,7 @@ export const HrPage: React.FC = () => {
                                 {sal.payment_status === 'paid' ? 'Paid ✓' : sal.payment_status}
                               </span>
                             </td>
-                            <td className="p-4 text-right">
+                            <td className="p-4 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
                                 {isPrivileged && sal.payment_status !== 'paid' && (
                                   <button
@@ -2706,13 +2704,13 @@ export const HrPage: React.FC = () => {
                     <table className="w-full text-left text-xs font-mono">
                       <thead className="bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 dark:border-white/10">
                         <tr>
-                          <th className="p-4">Employee</th>
-                          <th className="p-4">Base Salary</th>
-                          <th className="p-4">Default HRA</th>
-                          <th className="p-4">Monthly Total</th>
-                          <th className="p-4">UPI / Bank</th>
-                          <th className="p-4">Updated</th>
-                          <th className="p-4 text-right">Actions</th>
+                          <th className="p-4 whitespace-nowrap">Employee</th>
+                          <th className="p-4 text-right whitespace-nowrap">Base Salary</th>
+                          <th className="p-4 text-right whitespace-nowrap">Default HRA</th>
+                          <th className="p-4 text-right whitespace-nowrap">Monthly Total</th>
+                          <th className="p-4 whitespace-nowrap">UPI / Bank</th>
+                          <th className="p-4 whitespace-nowrap">Updated</th>
+                          <th className="p-4 text-right whitespace-nowrap">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-white/5">
@@ -2720,25 +2718,25 @@ export const HrPage: React.FC = () => {
                           const emp = employeesMap[comp.employee_id];
                           const monthlyTotal = Number(comp.base_monthly_salary || 0) + Number(comp.hra_allowance || 0);
                           return (
-                            <tr key={comp.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                            <tr key={comp.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] align-middle">
                               <td className="p-4">
                                 <div className="font-bold text-slate-900 dark:text-white">{emp?.full_name || 'Staff'}</div>
                                 <div className="text-[10px] text-slate-500 dark:text-zinc-400">
                                   {emp?.employee_code} • {emp?.designation}
                                 </div>
                               </td>
-                              <td className="p-4 font-bold">₹{Number(comp.base_monthly_salary).toLocaleString('en-IN')}</td>
-                              <td className="p-4">₹{Number(comp.hra_allowance).toLocaleString('en-IN')}</td>
-                              <td className="p-4 font-black text-violet-600 dark:text-violet-400">
+                              <td className="p-4 text-right whitespace-nowrap tabular-nums font-bold">₹{Number(comp.base_monthly_salary).toLocaleString('en-IN')}</td>
+                              <td className="p-4 text-right whitespace-nowrap tabular-nums">₹{Number(comp.hra_allowance).toLocaleString('en-IN')}</td>
+                              <td className="p-4 text-right whitespace-nowrap tabular-nums font-black text-violet-600 dark:text-violet-400">
                                 ₹{monthlyTotal.toLocaleString('en-IN')}
                               </td>
-                              <td className="p-4 text-slate-600 dark:text-zinc-300">
+                              <td className="p-4 whitespace-nowrap text-slate-600 dark:text-zinc-300">
                                 {comp.upi_id || comp.account_masked || comp.bank_name || '—'}
                               </td>
-                              <td className="p-4 whitespace-nowrap text-slate-500 dark:text-zinc-400">
+                              <td className="p-4 whitespace-nowrap text-slate-500 dark:text-zinc-400 tabular-nums">
                                 {new Date(comp.updated_at).toLocaleDateString('en-IN')}
                               </td>
-                              <td className="p-4 text-right">
+                              <td className="p-4 text-right whitespace-nowrap">
                                 <div className="inline-flex items-center gap-1.5">
                                   <button
                                     onClick={() => {
@@ -2766,9 +2764,9 @@ export const HrPage: React.FC = () => {
 
         {/* TAB 4: TEAM DIRECTORY & REPORTING HIERARCHY */}
         {activeTab === 'team' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Org Reporting Tree ("Who Reports to Who") */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-violet-500/15 text-violet-500">

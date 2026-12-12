@@ -307,9 +307,9 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative w-full max-w-lg bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
+            className="relative w-full max-w-lg bg-white dark:bg-[#0b0818] border border-slate-200 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-2xl z-10 max-h-[92vh] overflow-y-auto text-slate-900 dark:text-white"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-violet-500" />
                 <div>
@@ -328,7 +328,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
               </button>
             </div>
 
-            <form noValidate onSubmit={handleSubmit} className="space-y-4 mt-5">
+            <form noValidate onSubmit={handleSubmit} className="space-y-3 mt-4">
               <div>
                 <label className="block text-xs font-mono font-bold mb-1.5">Select Team Member *</label>
                 <select
@@ -345,7 +345,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Base Monthly Salary (₹) *</label>
                   <input
@@ -371,7 +371,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">UPI ID (Optional)</label>
                   <input
@@ -400,7 +400,7 @@ export const SalaryProfileModal: React.FC<SalaryProfileModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Masked Account Ref</label>
                   <input
@@ -655,7 +655,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
               </button>
             </div>
 
-            <form noValidate onSubmit={handleSubmit} className="space-y-4 mt-5">
+            <form noValidate onSubmit={handleSubmit} className="space-y-3 mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-mono font-bold mb-1.5">Employee *</label>
@@ -692,9 +692,9 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-start">
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Basic Salary (₹) *</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Basic Salary (₹) *</label>
                   <input
                     required
                     type="text"
@@ -706,7 +706,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">HRA / Allowance (₹)</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">HRA (₹)</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -717,7 +717,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Bonus (₹)</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Bonus (₹)</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -728,7 +728,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1 text-rose-500">Deductions (₹)</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 text-rose-500 whitespace-nowrap">Deductions (₹)</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -740,9 +740,9 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-start">
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Working Days</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Working Days</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -753,7 +753,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Present Days</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Present Days</label>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -764,7 +764,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Payment Status</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Status</label>
                   <select
                     value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value as HrSalaryPaymentStatus)}
@@ -776,7 +776,7 @@ export const CreateEditSalaryModal: React.FC<CreateEditSalaryModalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-mono font-bold mb-1">Payment Mode</label>
+                  <label className="block text-[11px] font-mono font-bold mb-1 whitespace-nowrap">Payment Mode</label>
                   <select
                     value={paymentMode}
                     onChange={(e) => setPaymentMode(e.target.value)}
@@ -964,7 +964,7 @@ export const MarkSalaryPaidModal: React.FC<MarkSalaryPaidModalProps> = ({
               </button>
             </div>
 
-            <form noValidate onSubmit={handleSubmit} className="space-y-4 mt-5">
+            <form noValidate onSubmit={handleSubmit} className="space-y-3 mt-4">
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-3 flex-wrap">
                 <div>
                   <div className="text-xs font-bold">{employee?.full_name || 'Employee'}</div>
