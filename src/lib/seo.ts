@@ -1,4 +1,5 @@
 import { LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
+import { INDUSTRY_BY_SLUG } from '../data/industriesCatalog';
 
 export interface PageSEO {
   title: string;
@@ -28,6 +29,12 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     title: 'Industry-Specific Enterprise Solutions | Pyrow',
     description: 'Custom technology solutions for Logistics, Retail, Healthcare, Fintech, Education, and Manufacturing enterprises.',
     canonical: 'https://pyrow.in/solutions',
+  },
+  '/industries': {
+    title: 'Industries We Serve — Retail, Clinics, Restaurants & More | Pyrow',
+    description: 'Explore tailored POS, GST billing, CRM, website, and digital marketing setups for retail shops, clinics, restaurants, schools, salons, gyms, and wholesalers.',
+    canonical: 'https://pyrow.in/industries',
+    keywords: 'Retail Software, Restaurant POS, Clinic Software, School ERP, Salon Booking, Wholesale ERP, Pyrow',
   },
   '/case-studies': {
     title: 'Enterprise Case Studies & Production Track Record | Pyrow',
@@ -142,6 +149,19 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
         description: svc.summary,
         canonical: `https://pyrow.in/services/${svc.slug}`,
         keywords: `${svc.name}, ${svc.shortName}, ${svc.name} Tamil Nadu, ${svc.name} Puducherry, Pyrow`,
+      };
+    }
+  }
+
+  if (normalized.startsWith('/industries/')) {
+    const indSlug = normalized.slice('/industries/'.length).split('/')[0];
+    const ind = INDUSTRY_BY_SLUG[indSlug];
+    if (ind) {
+      return {
+        title: `Software & Marketing for ${ind.name} | Pyrow`,
+        description: ind.summary,
+        canonical: `https://pyrow.in/industries/${ind.slug}`,
+        keywords: `${ind.name} Software, ${ind.name} POS, ${ind.name} Marketing, ${ind.category} Solutions, Pyrow`,
       };
     }
   }

@@ -47,6 +47,7 @@ import { ServicesPage } from './pages/ServicesPage';
 import { LocationsDirectoryPage } from './pages/LocationsDirectoryPage';
 import { RegionalLandingPage } from './pages/RegionalLandingPage';
 import { PricingPage } from './pages/PricingPage';
+import { IndustriesPage } from './pages/IndustriesPage';
 import { PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from './data/regionalSeoCatalog';
 
 // Interactive UI and Modals
@@ -222,6 +223,17 @@ function AppContent() {
       return (
         <RegionalLandingPage
           serviceSlug={svcSlug}
+          onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+          onOpenDemoRequest={handleOpenDemoRequest}
+        />
+      );
+    }
+
+    if (normalized === '/industries' || normalized.startsWith('/industries/')) {
+      const indSlug = normalized === '/industries' ? undefined : normalized.slice('/industries/'.length).split('/')[0];
+      return (
+        <IndustriesPage
+          industrySlug={indSlug}
           onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
           onOpenDemoRequest={handleOpenDemoRequest}
         />

@@ -1118,6 +1118,519 @@ export const MAIN_SERVICES: MainServiceInfo[] = [
       { q: 'How do you make sure creators have real local followers?', a: 'We check engagement quality, comment authenticity, and audience city/age insights before recommending any creator.' },
     ],
   },
+  {
+    slug: 'website-redesign',
+    name: 'Website Redesign',
+    shortName: 'Website Upgrade',
+    readTime: '4 min guide',
+    tagline: 'Turn Your Old, Slow Website Into a Fast, Modern Lead-Generating Machine',
+    summary:
+      'Complete visual refresh, mobile speed optimization, and cleaner navigation for outdated websites—without losing your existing Google rankings or domain authority.',
+    startingPrice: '₹12,000 onwards',
+    idealFor: [
+      'Businesses With Old Desktop-Only Websites',
+      'Companies Rebranding Their Logo & Look',
+      'Slow Sites Losing Mobile Visitors',
+      'Firms Getting Traffic But Few Enquiries',
+    ],
+    features: [
+      'Modern, mobile-first layout that works smoothly on every phone',
+      'Sub-second page speed & Core Web Vitals cleanup',
+      'Safe URL redirect mapping so your old Google links never break',
+      'Clear WhatsApp, call, and quote buttons placed where buyers look',
+      'Updated SSL security, clean code, and easy content editing',
+      'Fresh product/service showcase with real customer trust badges',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Audit Current Site', detail: 'We check what pages bring traffic today and what is slowing your site down.' },
+      { step: 'Step 02', title: 'Modern UI Mockup', detail: 'We design a clean, trustworthy layout tailored to your brand and buyers.' },
+      { step: 'Step 03', title: 'Build & Speed Tune', detail: 'We rebuild the pages cleanly and test loading speed on mobile networks.' },
+      { step: 'Step 04', title: 'Safe Launch & Redirects', detail: 'We launch with 301 redirects so every existing Google link keeps working.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Why Upgrading an Old Website Pays for Itself Quickly',
+        body: 'Customers judge your business in the first 3 seconds of opening your website. If text is tiny on mobile, buttons are hard to tap, or pages take 8 seconds to load, buyers leave and call a competitor.',
+        highlights: [
+          'Keeps your existing Google rankings safe during the switch',
+          'Higher WhatsApp & enquiry conversion from the same traffic',
+          'Clean structure ready for Google Ads and Meta Ads',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Will redesigning my website hurt my current Google rankings?', a: 'No. We preserve your important URLs and set up proper redirects so Google transfers your existing ranking smoothly.' },
+      { q: 'Can you keep my same domain and business emails?', a: 'Yes, your domain name and existing email accounts stay untouched.' },
+    ],
+  },
+  {
+    slug: 'website-maintenance',
+    name: 'Website Maintenance',
+    shortName: 'Site Care & Security',
+    readTime: '3 min guide',
+    tagline: 'Keep Your Website Fast, Backed Up, Secure & Always Up to Date',
+    summary:
+      'Monthly website care including automated daily backups, uptime monitoring, security patches, speed checks, and quick text/photo updates whenever your business needs them.',
+    startingPrice: '₹2,500 / month',
+    idealFor: [
+      'Growing Businesses Without an In-House IT Team',
+      'E-Commerce Stores That Cannot Afford Downtime',
+      'Clinics, Schools & Service Firms Updating Offers Regularly',
+      'WordPress, React & Custom Business Websites',
+    ],
+    features: [
+      '24/7 uptime monitoring with instant alert & recovery',
+      'Automated daily cloud backups stored safely off-server',
+      'SSL certificate renewal, malware scanning & security patching',
+      'Regular content, banner, price & product updates on request',
+      'Broken link, form delivery & speed health checks every month',
+      'Priority WhatsApp support from our engineering team',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Full Health Check', detail: 'We inspect hosting, SSL, backups, forms, and security vulnerabilities.' },
+      { step: 'Step 02', title: 'Set Auto-Backups', detail: 'Daily backups and 24/7 uptime alerts are turned on immediately.' },
+      { step: 'Step 03', title: 'Ongoing Care', detail: 'We apply security updates and fix small issues before they cause downtime.' },
+      { step: 'Step 04', title: 'Quick Content Edits', detail: 'Send us new photos, offers, or text on WhatsApp and we update your site.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Never Wake Up to a Hacked or Broken Website',
+        body: 'Outdated plugins, expired SSL certificates, or broken enquiry forms silently cost businesses enquiries for weeks. Monthly maintenance keeps your site healthy, fast, and backed up every single day.',
+      },
+    ],
+    faqs: [
+      { q: 'Do you maintain websites built by another agency?', a: 'Yes. After a quick initial audit, we can take over maintenance for React, Next.js, WordPress, or Shopify sites.' },
+    ],
+  },
+  {
+    slug: 'landing-page-development',
+    name: 'Landing Page Development',
+    shortName: 'High-Converting Pages',
+    readTime: '3 min guide',
+    tagline: 'Focused Single-Page Sites Built Specifically to Convert Ad Clicks Into Leads',
+    summary:
+      'Fast, distraction-free campaign landing pages crafted for Google Ads, Meta Ads, product launches, and event registrations—built to maximize enquiries per rupee spent.',
+    startingPrice: '₹8,000 onwards',
+    idealFor: [
+      'Businesses Running Google Ads or Instagram Ads',
+      'Real Estate Projects & New Product Launches',
+      'Coaching Batches, Workshops & Medical Camps',
+      'B2B Lead Generation Campaigns',
+    ],
+    features: [
+      'Single clear goal: call, WhatsApp chat, or lead form submission',
+      'Ultra-fast load time so paid ad clicks do not bounce',
+      'Conversion tracking ready (GTM, GA4, Meta Pixel, Google Ads)',
+      'Persuasive headline, benefits, social proof & FAQ layout',
+      'Mobile-thumb-friendly sticky CTA button',
+      'Delivered ready to launch in 3 to 5 days',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Define Offer & Audience', detail: 'We sharpen your headline, offer, and key selling points for ad visitors.' },
+      { step: 'Step 02', title: 'Design for Conversion', detail: 'We remove navigation clutter and guide visitors straight to your enquiry form.' },
+      { step: 'Step 03', title: 'Connect Tracking', detail: 'We wire up Google Tag Manager, Meta Pixel, and WhatsApp lead alerts.' },
+      { step: 'Step 04', title: 'Launch & Test', detail: 'We publish on your domain or subdomain and verify every button on mobile.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Stop Sending Paid Ad Traffic to a Cluttered Homepage',
+        body: 'When someone clicks an ad for a specific offer, sending them to a general homepage lowers conversions. A dedicated landing page matches the ad promise directly and often doubles your enquiry rate.',
+      },
+    ],
+    faqs: [
+      { q: 'How fast can you build a campaign landing page?', a: 'Most dedicated landing pages are designed, connected to tracking, and live within 3 to 5 working days.' },
+    ],
+  },
+  {
+    slug: 'ecommerce-website-development',
+    name: 'Ecommerce Website Development',
+    shortName: 'Online Store',
+    readTime: '5 min guide',
+    tagline: 'Sell Your Products Online 24/7 With UPI Checkout, Shipping & Inventory Control',
+    summary:
+      'Complete e-commerce websites with product variants, cart, Razorpay/UPI checkout, GST invoicing, order tracking, and mobile-first shopping built for Indian buyers.',
+    startingPrice: '₹28,000 onwards',
+    idealFor: [
+      'Clothing, Jewellery & Lifestyle Brands',
+      'Grocery, Organic Food & D2C Makers',
+      'Electronics, Hardware & Wholesale Sellers',
+      'Retailers Moving Beyond Instagram DMs',
+    ],
+    features: [
+      'Clean product catalog with sizes, colors, variants & zoom photos',
+      '1-click UPI, Cards, NetBanking & Cash-on-Delivery (COD) options',
+      'Automated order confirmation on WhatsApp & Email',
+      'Shipping partner integration (Shiprocket / Delhivery) & live tracking',
+      'Easy admin panel to add products, discounts & coupon codes',
+      'GST-ready invoices and daily sales reports',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Catalog & Structure', detail: 'We organize your categories, product attributes, and shipping rules.' },
+      { step: 'Step 02', title: 'Storefront Design', detail: 'We design a fast, trustworthy shopping experience for mobile buyers.' },
+      { step: 'Step 03', title: 'Payments & Shipping', detail: 'We integrate UPI/Razorpay checkout and courier label automation.' },
+      { step: 'Step 04', title: 'Launch & Training', detail: 'We test live orders end-to-end and train your team to manage stock.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Own Your Customer Base Instead of Paying Heavy Marketplace Commissions',
+        body: 'Marketplaces take 15%–30% on every sale and hide your repeat buyers. Your own online store lets you collect orders directly via UPI, build customer loyalty, and run profitable Meta & Google Shopping ads.',
+      },
+    ],
+    faqs: [
+      { q: 'Can customers pay using Google Pay, PhonePe, or Paytm?', a: 'Yes. We integrate Razorpay, Cashfree, or PhonePe so customers can pay seamlessly via any UPI app, card, or COD.' },
+    ],
+  },
+  {
+    slug: 'shopify-development',
+    name: 'Shopify Development',
+    shortName: 'Shopify Stores',
+    readTime: '4 min guide',
+    tagline: 'High-Converting Shopify Stores Tailored for Fast-Growing D2C Brands',
+    summary:
+      'Custom Shopify store setup, theme customization, Indian payment & shipping app integration, and conversion optimization so you can launch and scale your online brand quickly.',
+    startingPrice: '₹22,000 onwards',
+    idealFor: [
+      'D2C Fashion, Beauty & Wellness Brands',
+      'Food, Beverage & Gourmet Sellers',
+      'Brands Scaling Through Instagram & Meta Ads',
+      'Businesses Upgrading From Basic Templates',
+    ],
+    features: [
+      'Custom-branded Shopify storefront with fast mobile checkout',
+      'UPI, COD verification & Indian shipping integration (Shiprocket)',
+      'Clean product pages with size charts, reviews & upsell bundles',
+      'WhatsApp abandoned-cart & order-update automation',
+      'Google Analytics, Meta Pixel & Conversion API setup',
+      'Zero-code dashboard so your team can manage products easily',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Theme & Brand Setup', detail: 'We configure Shopify with your domain, colors, fonts, and brand identity.' },
+      { step: 'Step 02', title: 'Products & Collections', detail: 'We structure collections, variants, filters, and high-converting product pages.' },
+      { step: 'Step 03', title: 'Indian Checkout & Apps', detail: 'We connect UPI gateways, COD controls, WhatsApp alerts, and courier sync.' },
+      { step: 'Step 04', title: 'Speed & Ad Readiness', detail: 'We test checkout flows and verify Pixel & Google Shopping feeds.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Why Top D2C Brands Choose Shopify',
+        body: 'Shopify handles hosting, security, and checkout reliability automatically, letting you focus on products and marketing. We customize the storefront so it looks unique—not like a generic template.',
+      },
+    ],
+    faqs: [
+      { q: 'Does Shopify work well with Indian UPI and Cash on Delivery?', a: 'Yes. With Razorpay/Cashfree and Indian COD apps, your Shopify store supports seamless UPI and COD verification.' },
+    ],
+  },
+  {
+    slug: 'wordpress-development',
+    name: 'WordPress Development',
+    shortName: 'WordPress Sites',
+    readTime: '4 min guide',
+    tagline: 'Easy-to-Manage WordPress Business Websites & Blogs Built for Speed and SEO',
+    summary:
+      'Clean, lightweight WordPress websites and WooCommerce stores engineered without bloated plugins—giving your team full freedom to publish blogs and edit pages anytime.',
+    startingPrice: '₹14,000 onwards',
+    idealFor: [
+      'Service Companies, Consultants & Agencies',
+      'Content-Heavy Blogs, News & Magazine Sites',
+      'Educational Institutes & Healthcare Clinics',
+      'Businesses Preferring Easy Self-Editing',
+    ],
+    features: [
+      'Clean custom theme without heavy, slow third-party bloat',
+      'Easy visual editor to update text, photos, and blog posts yourself',
+      'SEO-ready URLs, schema markup & XML sitemap configuration',
+      'Hardened WordPress security, firewall & automated backups',
+      'WhatsApp chat, enquiry forms & Google Maps integration',
+      'Optional WooCommerce setup for selling products or bookings',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Plan Sitemap & Pages', detail: 'We map your Home, Services, About, Blog, and Contact pages cleanly.' },
+      { step: 'Step 02', title: 'Lightweight Build', detail: 'We build using clean templates and minimal, trusted plugins for top speed.' },
+      { step: 'Step 03', title: 'Security & SEO Setup', detail: 'We lock down login security, enable caching, and set up Yoast/RankMath SEO.' },
+      { step: 'Step 04', title: 'Team Walkthrough', detail: 'We show you how to add new blogs, offers, and photos in minutes.' },
+    ],
+    guideSections: [
+      {
+        heading: 'WordPress Done Right: Fast, Clean & Secure',
+        body: 'Many WordPress sites become slow because of 30+ unnecessary plugins. We keep your setup lean, fast-loading, and properly secured so you get easy editing without sacrificing Google speed scores.',
+      },
+    ],
+    faqs: [
+      { q: 'Will I be able to edit text and post blogs myself?', a: 'Yes. WordPress is famous for easy editing, and we give your team a quick walkthrough after launch.' },
+    ],
+  },
+  {
+    slug: 'seo',
+    name: 'Search Engine Optimization (SEO)',
+    shortName: 'Google SEO',
+    readTime: '5 min guide',
+    tagline: 'Rank Higher on Google Search & Bring Free, High-Intent Customers Every Month',
+    summary:
+      'Complete technical SEO, keyword research, on-page optimization, and helpful content strategy designed to put your business on Page 1 of Google when buyers search for what you sell.',
+    startingPrice: '₹12,000 / month',
+    idealFor: [
+      'B2B & Service Companies Wanting Organic Leads',
+      'Software, SaaS & E-Commerce Brands',
+      'Clinics, Colleges & Multi-City Businesses',
+      'Companies Tired of Paying Only for Ads',
+    ],
+    features: [
+      'Buyer-intent keyword research tailored to your products & regions',
+      'Technical fixes: page speed, mobile usability, crawlability & schema',
+      'Clean page titles, headings, internal links & meta descriptions',
+      'Helpful service/product landing pages & SEO blog content',
+      'Google Search Console & Analytics monthly growth reporting',
+      'White-hat, Google-compliant practices for long-term stability',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Technical & Keyword Audit', detail: 'We find what customers search and fix technical issues blocking Google.' },
+      { step: 'Step 02', title: 'On-Page Optimization', detail: 'We optimize your titles, headings, speed, and internal page structure.' },
+      { step: 'Step 03', title: 'Content & Authority', detail: 'We publish helpful pages and articles targeting high-value search terms.' },
+      { step: 'Step 04', title: 'Track & Grow', detail: 'You get clear monthly reports showing ranking jumps and organic enquiries.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Build an Asset That Brings Enquiries Even When You Pause Ads',
+        body: 'Unlike paid ads that stop the moment your budget ends, strong Google SEO compounds month after month—bringing steady calls and enquiries from people actively searching for your solution.',
+      },
+    ],
+    faqs: [
+      { q: 'How long does SEO take to show visible results?', a: 'Technical fixes and local terms often improve within 4–8 weeks, while competitive national keywords build strong momentum over 3–6 months.' },
+    ],
+  },
+  {
+    slug: 'google-business-profile-management',
+    name: 'Google Business Profile Management',
+    shortName: 'Google Maps SEO',
+    readTime: '4 min guide',
+    tagline: 'Appear in the Top 3 Google Map Results When Nearby Customers Search for You',
+    summary:
+      'Complete setup, verification guidance, category tuning, weekly updates, and review growth strategies for your Google Business Profile to drive more local phone calls and store visits.',
+    startingPrice: '₹6,000 / month',
+    idealFor: [
+      'Retail Shops, Restaurants & Cafes',
+      'Clinics, Dental Practices & Diagnostic Labs',
+      'Salons, Gyms, Schools & Coaching Centers',
+      'Showrooms & Local Service Providers',
+    ],
+    features: [
+      'Primary & secondary category optimization for maximum local reach',
+      'Accurate business hours, service areas, products & services catalog',
+      'Weekly Google Posts, offer updates & geo-tagged real business photos',
+      'Customer review generation system & professional review replies',
+      'Spam/duplicate listing monitoring & Q&A management',
+      'Monthly call, direction-request & website-click tracking report',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Profile Audit & Cleanup', detail: 'We fix categories, descriptions, service areas, and NAP consistency.' },
+      { step: 'Step 02', title: 'Catalog & Photos', detail: 'We upload your real products, services, and storefront/team photos.' },
+      { step: 'Step 03', title: 'Weekly Activity & Reviews', detail: 'We post weekly updates and help you collect genuine 5-star reviews.' },
+      { step: 'Step 04', title: 'Track Calls & Visits', detail: 'We monitor Google Maps insights to grow phone calls and direction clicks.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Win "Near Me" Searches Without Paying Per Click',
+        body: 'Over half of local buyers call directly from the Google Map Pack without even opening a website. A complete, active profile with steady customer reviews puts your business right at the top.',
+      },
+    ],
+    faqs: [
+      { q: 'Can you help if my Google Business Profile is suspended or unverified?', a: 'Yes, we guide you through the proper verification documents and policy compliance fixes to get your profile active.' },
+    ],
+  },
+  {
+    slug: 'ecommerce-seo',
+    name: 'Ecommerce SEO',
+    shortName: 'Online Store SEO',
+    readTime: '4 min guide',
+    tagline: 'Rank Your Product & Category Pages on Google to Drive Free Online Store Sales',
+    summary:
+      'Specialized SEO for Shopify, WooCommerce, and custom online stores—optimizing category pages, product descriptions, schema markup, and internal linking for buyer-ready searches.',
+    startingPrice: '₹15,000 / month',
+    idealFor: [
+      'D2C Brands & Online Retail Stores',
+      'Stores With 50 to 5,000+ Products',
+      'Shopify & WooCommerce Store Owners',
+      'Brands Wanting Lower Customer Acquisition Cost',
+    ],
+    features: [
+      'Category & collection page optimization for high-volume buyer terms',
+      'Product schema markup (price, stock, star ratings in Google results)',
+      'Clean canonical tags to prevent duplicate filter/variant URL issues',
+      'Persuasive, search-friendly product titles and descriptions',
+      'Internal linking & buying-guide blogs that drive shoppers to checkout',
+      'Google Merchant Center & organic Shopping feed alignment',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Store Crawl & Index Audit', detail: 'We fix duplicate variant URLs, out-of-stock pages, and slow templates.' },
+      { step: 'Step 02', title: 'Category Architecture', detail: 'We structure collections around how real shoppers search and filter.' },
+      { step: 'Step 03', title: 'Product & Schema Polish', detail: 'We add structured product data so prices and ratings show on Google.' },
+      { step: 'Step 04', title: 'Buying Guides & Growth', detail: 'We build comparison and gift-guide pages that convert organic readers.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Turn Google Searchers Into Repeat Online Store Buyers',
+        body: 'Paid ad costs rise every festival season. Ranking your category and product pages organically gives your store a steady stream of zero-ad-cost buyers all year round.',
+      },
+    ],
+    faqs: [
+      { q: 'Do you optimize product pages on Shopify and WooCommerce?', a: 'Yes. We work directly inside Shopify, WooCommerce, or custom React/Next.js storefronts.' },
+    ],
+  },
+  {
+    slug: 'performance-marketing',
+    name: 'Performance Marketing',
+    shortName: 'ROI Growth Ads',
+    readTime: '5 min guide',
+    tagline: 'Data-Driven Google & Meta Ad Campaigns Focused Strictly on Leads, Sales & ROAS',
+    summary:
+      'Full-funnel paid advertising across Google Search, YouTube, Instagram, and Facebook—paired with conversion tracking and landing page optimization so every ad rupee is measurable.',
+    startingPrice: '₹15,000 / month + Ad Spend',
+    idealFor: [
+      'E-Commerce Brands Scaling Revenue',
+      'B2B & High-Ticket Service Businesses',
+      'Real Estate, Education & Healthcare Brands',
+      'Companies Requiring Clear Cost-Per-Lead Tracking',
+    ],
+    features: [
+      'Multi-channel strategy across Google Search, Shopping & Meta Ads',
+      'Full tracking setup: GTM, GA4, Meta Conversion API & Offline CRM sync',
+      'Continuous A/B testing of ad creatives, hooks, and audiences',
+      'Smart retargeting funnels to convert visitors who did not buy on Day 1',
+      'Landing page conversion review to reduce cost per lead',
+      'Transparent weekly ROAS, CPL, and revenue dashboards',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Funnel & Tracking Setup', detail: 'We verify every form, call, WhatsApp click, and purchase event fires accurately.' },
+      { step: 'Step 02', title: 'Creative & Audience Launch', detail: 'We launch structured test campaigns across high-intent search and social.' },
+      { step: 'Step 03', title: 'Weekly Optimization', detail: 'We cut wasted spend and shift budget into winning ads and keywords.' },
+      { step: 'Step 04', title: 'Scale Profitable Winners', detail: 'We scale winning audiences while protecting your target ROAS or CPL.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Stop Boosting Posts—Start Tracking Real Cost Per Customer',
+        body: 'Likes and impressions do not pay bills. Performance marketing connects your ad spend directly to phone calls, qualified leads, and online sales so you always know your exact return.',
+      },
+    ],
+    faqs: [
+      { q: 'How much ad budget do I need to start?', a: 'Most local businesses start comfortably with ₹15,000–₹30,000/month in ad spend, while e-commerce brands scale based on ROAS.' },
+    ],
+  },
+  {
+    slug: 'meta-ads',
+    name: 'Meta Ads Management',
+    shortName: 'FB & Insta Ads',
+    readTime: '4 min guide',
+    tagline: 'Reach Your Ideal Buyers Across Instagram & Facebook With High-Converting Ads',
+    summary:
+      'End-to-end Meta Ads management including audience targeting, Pixel & Conversion API setup, scroll-stopping ad creatives, WhatsApp click-to-chat ads, and daily optimization.',
+    startingPrice: '₹10,000 / month + Ad Spend',
+    idealFor: [
+      'Retail Showrooms, Fashion & D2C Brands',
+      'Clinics, Salons, Gyms & Coaching Institutes',
+      'Real Estate & Local Service Businesses',
+      'Businesses Wanting Direct WhatsApp Leads',
+    ],
+    features: [
+      'Click-to-WhatsApp, Instant Lead Form & Website Purchase campaigns',
+      'Hyper-local radius targeting or pan-India lookalike audiences',
+      'Meta Pixel + Conversions API (CAPI) setup for accurate tracking',
+      'Creative direction & copywriting for Reels, Stories, and Carousels',
+      'Retargeting warm video viewers, page engagers & cart abandoners',
+      'Weekly cost-per-lead and creative performance reporting',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Pixel & Ad Account Audit', detail: 'We connect your Business Manager, Pixel, and WhatsApp Business cleanly.' },
+      { step: 'Step 02', title: 'Creative & Offer Setup', detail: 'We craft clear offers and ad copy tailored to your target buyers.' },
+      { step: 'Step 03', title: 'Launch & Test', detail: 'We test multiple hooks and audience segments to find the lowest lead cost.' },
+      { step: 'Step 04', title: 'Retarget & Scale', detail: 'We follow up with interested viewers and scale the best-performing ads.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Turn Daily Scrollers Into WhatsApp Enquiries & Store Orders',
+        body: 'With proper targeting and strong creatives, Meta Ads puts your offer directly in front of buyers in your exact city or niche—whether you want WhatsApp enquiries, walk-ins, or online orders.',
+      },
+    ],
+    faqs: [
+      { q: 'Do I pay the ad spend directly to Meta?', a: 'Yes. Your card/UPI is linked directly to your own Meta Ad Account for 100% billing transparency.' },
+    ],
+  },
+  {
+    slug: 'instagram-ads',
+    name: 'Instagram Ads Management',
+    shortName: 'Instagram Growth Ads',
+    readTime: '4 min guide',
+    tagline: 'Scroll-Stopping Reels & Story Ads Built to Capture Younger & Mobile-First Buyers',
+    summary:
+      'Targeted Instagram Reels, Stories, and Feed ad campaigns designed to generate profile visits, direct WhatsApp/DM enquiries, and e-commerce sales without wasting budget on fake clicks.',
+    startingPrice: '₹9,000 / month + Ad Spend',
+    idealFor: [
+      'Fashion, Jewellery, Beauty & Lifestyle Brands',
+      'Cafes, Restaurants, Salons & Fitness Studios',
+      'D2C Stores & Course Creators',
+      'Local Brands Targeting Ages 18–45',
+    ],
+    features: [
+      'Vertical 9:16 Reels & Story ad formatting built for mobile screens',
+      'Direct-to-WhatsApp, Instagram DM & Website Checkout funnels',
+      'City, pin-code, interest & lookalike audience targeting',
+      'High-retention hooks in the first 3 seconds of your ad',
+      'Dynamic retargeting for profile visitors and cart abandoners',
+      'Clear weekly tracking of enquiries, clicks & cost per result',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Offer & Reel Strategy', detail: 'We pick your highest-converting product/offer and plan crisp 9:16 creatives.' },
+      { step: 'Step 02', title: 'Audience & Funnel Setup', detail: 'We set up clean Instagram-focused placements and conversion tracking.' },
+      { step: 'Step 03', title: 'A/B Creative Testing', detail: 'We test different hooks and CTAs to keep cost per enquiry low.' },
+      { step: 'Step 04', title: 'Scale Winning Reels', detail: 'We put more budget behind creatives bringing real DMs, calls, or sales.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Why Dedicated Instagram Ads Beat Clicking "Boost Post"',
+        body: 'The "Boost Post" button optimizes for cheap likes instead of real buyers. Running campaigns through Meta Ads Manager lets us optimize for actual WhatsApp enquiries, leads, and website purchases.',
+      },
+    ],
+    faqs: [
+      { q: 'Can you run ads straight to my WhatsApp or Instagram DM?', a: 'Yes! Click-to-WhatsApp and Click-to-DM ads are among the fastest ways to start conversations with buyers.' },
+    ],
+  },
+  {
+    slug: 'facebook-ads',
+    name: 'Facebook Ads Management',
+    shortName: 'Facebook Lead Ads',
+    readTime: '4 min guide',
+    tagline: 'Reliable Facebook Lead Generation & Local Reach Ads for Families and Decision-Makers',
+    summary:
+      'Precision Facebook Feed and Marketplace ad campaigns engineered for local lead generation, B2B enquiries, real estate, education, healthcare, and family-oriented retail.',
+    startingPrice: '₹9,000 / month + Ad Spend',
+    idealFor: [
+      'Real Estate Builders & Property Consultants',
+      'Hospitals, Clinics, Schools & Colleges',
+      'Home Services, Interiors & Solar Companies',
+      'Local Showrooms & B2B Suppliers',
+    ],
+    features: [
+      'Instant Facebook Lead Forms with qualifying questions for higher quality',
+      'Click-to-Call and Click-to-WhatsApp local awareness ads',
+      'Pin-code & radius targeting around your business location',
+      'CRM / Google Sheet lead sync so your sales team calls within minutes',
+      'Carousel & video ads showcasing real projects, testimonials & offers',
+      'Weekly lead quality review and cost-per-lead optimization',
+    ],
+    howItWorks: [
+      { step: 'Step 01', title: 'Define Ideal Buyer', detail: 'We lock in age group, location radius, and qualifying lead questions.' },
+      { step: 'Step 02', title: 'Build Lead Funnel', detail: 'We set up Instant Forms or landing-page tracking with instant alerts.' },
+      { step: 'Step 03', title: 'Launch & Filter Quality', detail: 'We monitor lead quality closely and refine targeting to cut junk leads.' },
+      { step: 'Step 04', title: 'Optimize & Scale', detail: 'We lower your cost per qualified enquiry week by week.' },
+    ],
+    guideSections: [
+      {
+        heading: 'Still One of the Strongest Channels for Local & Family Buyers',
+        body: 'For real estate, healthcare, education, home interiors, and local retail across Tamil Nadu and Puducherry, Facebook remains a top source of serious enquiries when paired with qualifying lead forms.',
+      },
+    ],
+    faqs: [
+      { q: 'How do I receive leads from Facebook Lead Ads?', a: 'Leads can be sent automatically to your CRM, Google Sheet, email, or WhatsApp so your team can follow up immediately.' },
+    ],
+  },
 ];
 
 export const CORE_REGIONAL_SERVICES = MAIN_SERVICES.filter((s) =>

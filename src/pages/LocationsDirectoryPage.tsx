@@ -95,8 +95,9 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
               key={prod.slug}
               href={`/products/${prod.slug}`}
               onClick={(e) => go(e, `/products/${prod.slug}`)}
-              className="group p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/40 transition-all flex flex-col justify-between gap-4 shadow-sm"
+              className="group relative overflow-hidden p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-4 shadow-sm"
             >
+              <div className="absolute -top-10 -right-10 w-36 h-36 bg-gradient-to-bl from-violet-500/25 via-indigo-500/10 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono font-bold text-violet-600 dark:text-violet-400 uppercase">
@@ -113,9 +114,8 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
                   {prod.tagline}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-violet-600 dark:text-violet-400">
-                <span>Read Full Guide</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              <div className="flex items-center justify-end">
+                <ArrowRight className="w-4 h-4 text-violet-500 group-hover:translate-x-1 transition-transform" />
               </div>
             </a>
           ))}
@@ -127,7 +127,7 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
               key={svc.slug}
               href={`/services/${svc.slug}`}
               onClick={(e) => go(e, `/services/${svc.slug}`)}
-              className="group p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/40 transition-all flex items-center justify-between gap-3 shadow-sm"
+              className="group p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_15px_35px_-10px_rgba(124,58,237,0.22)] dark:hover:shadow-[0_0_28px_-8px_rgba(139,92,246,0.3)] hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between gap-3 shadow-sm"
             >
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-violet-500 transition-colors">

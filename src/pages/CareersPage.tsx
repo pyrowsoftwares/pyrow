@@ -142,7 +142,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onOpenStrategyCall }) 
               viewport={{ once: false, amount: 0.15 }}
               transition={{ duration: 0.75, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -5 }}
-              className="p-8 rounded-3xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/10 shadow-sm hover:shadow-xl hover:border-violet-500/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-6 group"
+              className="p-8 rounded-3xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/10 shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:border-violet-500/50 hover:-translate-y-1 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 group"
             >
               <div className="space-y-3 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">

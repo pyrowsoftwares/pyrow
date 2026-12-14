@@ -280,7 +280,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                 key={prod.id}
                 index={idx}
                 columns={3}
-                className="p-8 rounded-[32px] bg-white dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.25)] hover:border-violet-500/40 hover:shadow-[0_0_40px_rgba(124,58,237,0.18)] transition-all duration-300 flex flex-col justify-between relative overflow-hidden group"
+                className="p-8 rounded-[32px] bg-white dark:bg-[#070512]/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.08] shadow-[0_8px_30px_rgb(0,0,0,0.25)] hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group"
               >
                 <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/25 to-transparent pointer-events-none" />
                 <div>

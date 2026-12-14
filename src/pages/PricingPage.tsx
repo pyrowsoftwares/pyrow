@@ -102,12 +102,22 @@ export const PricingPage: React.FC<PricingPageProps> = ({
         {plans.map((plan) => (
           <div
             key={plan.name}
-            className={`p-6 rounded-2xl border flex flex-col justify-between gap-6 ${
+            role="link"
+            tabIndex={0}
+            onClick={() => navigate(plan.guidePath)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                navigate(plan.guidePath);
+              }
+            }}
+            className={`group relative overflow-hidden cursor-pointer p-6 rounded-2xl border flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] ${
               plan.featured
                 ? 'bg-gradient-to-b from-violet-600/10 to-indigo-600/5 border-violet-500/50 shadow-xl shadow-violet-600/10'
                 : 'bg-white dark:bg-[#0c091a] border-slate-200 dark:border-white/10 shadow-sm'
             }`}
           >
+            <div className="absolute -top-10 -right-10 w-36 h-36 bg-gradient-to-bl from-violet-500/25 via-indigo-500/10 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="space-y-4">
               <span className="inline-block px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[11px] font-bold">
                 {plan.badge}
@@ -139,19 +149,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => onOpenDemoRequest(plan.demoLabel)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenDemoRequest(plan.demoLabel);
+                }}
                 className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
               >
                 Book Free Demo
               </button>
-              <a
-                href={plan.guidePath}
-                onClick={(e) => go(e, plan.guidePath)}
-                className="w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-zinc-300 text-xs font-semibold flex items-center justify-center gap-1.5 hover:text-violet-500 transition-colors"
-              >
-                <span>Read Full Guide</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
         ))}

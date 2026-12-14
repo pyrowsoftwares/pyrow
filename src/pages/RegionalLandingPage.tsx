@@ -225,8 +225,18 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               {locationProducts.map((prod) => (
                 <div
                   key={prod.slug}
-                  className="p-6 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-4 flex flex-col justify-between"
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => navigate(`/locations/${location!.slug}/${prod.slug}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/locations/${location!.slug}/${prod.slug}`);
+                    }
+                  }}
+                  className="group relative overflow-hidden cursor-pointer p-6 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 space-y-4 flex flex-col justify-between"
                 >
+                  <div className="absolute -top-10 -right-10 w-36 h-36 bg-gradient-to-bl from-violet-500/25 via-indigo-500/10 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-violet-600 dark:text-violet-400">
@@ -252,18 +262,13 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                     </ul>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
-                    <a
-                      href={`/locations/${location!.slug}/${prod.slug}`}
-                      onClick={(e) => go(e, `/locations/${location!.slug}/${prod.slug}`)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline"
-                    >
-                      <span>Read Full Guide</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
+                  <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-end">
                     <button
                       type="button"
-                      onClick={() => onOpenDemoRequest(`${prod.name} (${location!.name})`)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenDemoRequest(`${prod.name} (${location!.name})`);
+                      }}
                       className="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold cursor-pointer"
                     >
                       Demo

@@ -122,7 +122,7 @@ export const HomeImpactMarquee: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.15 }}
             transition={{ duration: 0.5, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
-            className="p-7 rounded-3xl bg-white/95 dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col justify-between hover:border-violet-500/40 hover:shadow-lg backdrop-blur-xl transition-all"
+            className="p-7 rounded-3xl bg-white/95 dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] flex flex-col justify-between hover:border-violet-500/50 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.25)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 backdrop-blur-xl transition-all duration-300"
           >
             <div>
               <div className="flex items-center gap-1 text-amber-400 mb-4">

@@ -7,9 +7,10 @@ const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const CATALOG_PATH = path.join(ROOT, 'src', 'data', 'regionalSeoCatalog.ts');
+const INDUSTRIES_PATH = path.join(ROOT, 'src', 'data', 'industriesCatalog.ts');
 
-function loadCatalog() {
-  const tsSource = fs.readFileSync(CATALOG_PATH, 'utf8');
+function loadTsModule(filePath, filename) {
+  const tsSource = fs.readFileSync(filePath, 'utf8');
   const transpiled = ts.transpileModule(tsSource, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -22,8 +23,15 @@ function loadCatalog() {
     module: mod,
     exports: mod.exports,
   };
-  vm.runInNewContext(transpiled.outputText, sandbox, { filename: 'regionalSeoCatalog.js' });
+  vm.runInNewContext(transpiled.outputText, sandbox, { filename });
   return mod.exports;
+}
+
+function loadCatalog() {
+  return {
+    ...loadTsModule(CATALOG_PATH, 'regionalSeoCatalog.js'),
+    ...loadTsModule(INDUSTRIES_PATH, 'industriesCatalog.js'),
+  };
 }
 
 function escapeHtml(str = '') {
@@ -41,7 +49,7 @@ function replaceOrInsertTag(html, regex, replacement) {
   return html.replace('</head>', `  ${replacement}\n</head>`);
 }
 
-function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS) {
+function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG) {
   const today = new Date().toISOString().slice(0, 10);
 
   const staticRoutes = [
@@ -50,6 +58,7 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
     { path: '/products', changefreq: 'weekly', priority: '0.9' },
     { path: '/pricing', changefreq: 'weekly', priority: '0.9' },
     { path: '/solutions', changefreq: 'monthly', priority: '0.9' },
+    { path: '/industries', changefreq: 'weekly', priority: '0.9' },
     { path: '/locations', changefreq: 'weekly', priority: '0.95' },
     { path: '/case-studies', changefreq: 'monthly', priority: '0.8' },
     { path: '/portfolio', changefreq: 'monthly', priority: '0.8' },
@@ -154,6 +163,30 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
         url: `https://pyrow.in${route}`,
       },
       priority: '0.9',
+      changefreq: 'weekly',
+    });
+  }
+
+  // /industries/:industrySlug
+  for (const ind of INDUSTRIES_CATALOG) {
+    const route = `/industries/${ind.slug}`;
+    seoPages.push({
+      route,
+      title: `Software & Marketing for ${ind.name} | Pyrow`,
+      description: ind.summary,
+      keywords: `${ind.name} Software, ${ind.name} POS, ${ind.name} Marketing, ${ind.category} Solutions, Pyrow`,
+      h1: `Software & Growth for ${ind.name}`,
+      bodyHtml: `
+        <p>${escapeHtml(ind.summary)}</p>
+        <ul>${ind.solutions.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: `Software & Marketing for ${ind.name}`,
+        description: ind.summary,
+        url: `https://pyrow.in${route}`,
+      },
+      priority: '0.88',
       changefreq: 'weekly',
     });
   }
@@ -270,8 +303,8 @@ function main() {
     process.exit(1);
   }
 
-  const { MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS } = loadCatalog();
-  const { today, staticRoutes, seoPages } = buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS);
+  const { MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG } = loadCatalog();
+  const { today, staticRoutes, seoPages } = buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG);
   const templateHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
 
   // 1. Write pre-rendered HTML files for all SEO routes

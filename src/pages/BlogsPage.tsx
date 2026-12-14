@@ -124,7 +124,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({ onOpenStrategyCall }) => {
               key={article.id}
               index={idx}
               columns={3}
-              className="bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-xl hover:border-violet-500/40 transition-all flex flex-col justify-between"
+              className="bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:border-violet-500/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               <div className="p-7 space-y-4">
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">

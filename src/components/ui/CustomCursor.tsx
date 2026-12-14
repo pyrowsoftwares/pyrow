@@ -113,7 +113,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ theme }) => {
       const target = e.target as HTMLElement | null;
       if (target) {
         const isInteractive = Boolean(
-          target.closest('a, button, [role="button"], input, textarea, select, .cursor-pointer, [data-cursor="pointer"]')
+          target.closest('a, button, [role="button"], [role="link"], input, textarea, select, .cursor-pointer, [data-cursor="pointer"]')
         );
         if (isInteractive !== lastHovering) {
           lastHovering = isInteractive;

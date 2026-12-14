@@ -176,7 +176,20 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({ onOpen
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="group relative rounded-3xl bg-white/95 dark:bg-[#070512]/90 border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/50 dark:hover:border-violet-500/40 p-6 sm:p-7 backdrop-blur-xl shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
+              role="link"
+              tabIndex={0}
+              onClick={() => {
+                soundFX.playClick();
+                navigate(`/services/${service.id}`);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  soundFX.playClick();
+                  navigate(`/services/${service.id}`);
+                }
+              }}
+              className="group relative overflow-hidden cursor-pointer rounded-3xl bg-white/95 dark:bg-[#070512]/90 border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/60 dark:hover:border-violet-500/50 p-6 sm:p-7 backdrop-blur-xl shadow-xs hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(139,92,246,0.35)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
             >
               {/* Subtle Ambient Hover Glow */}
               <div
@@ -248,7 +261,8 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({ onOpen
               {/* Card Footer Actions */}
               <div className="mt-5 pt-3.5 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     soundFX.playClick();
                     onOpenStrategyCall(service.title);
                   }}
@@ -257,18 +271,6 @@ export const HomeServicesSection: React.FC<HomeServicesSectionProps> = ({ onOpen
                   <span>Inquire</span>
                   <ArrowRight className="w-3 h-3 transition-transform group-hover/btn:translate-x-1" />
                 </button>
-
-                <a
-                  href={`/services/${service.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    soundFX.playClick();
-                    navigate(`/services/${service.id}`);
-                  }}
-                  className="text-[11px] font-mono text-violet-600 dark:text-violet-400 hover:underline transition-colors cursor-pointer font-semibold"
-                >
-                  Read Full Guide →
-                </a>
               </div>
             </motion.div>
           ))}
