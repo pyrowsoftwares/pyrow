@@ -3,7 +3,10 @@ import {
   ArrowRight,
   Calculator,
   CheckCircle2,
+  Cpu,
+  FileSpreadsheet,
   GitCompare,
+  Layers,
   Plug,
   Sparkles,
   XCircle,
@@ -11,7 +14,7 @@ import {
 import { useRouter } from '../context/RouterContext';
 
 interface ResourceHubsPageProps {
-  hub: 'integrations' | 'compare' | 'tools';
+  hub: 'integrations' | 'compare' | 'tools' | 'templates' | 'platforms' | 'alternatives';
   onOpenStrategyCall: (topic?: string) => void;
   onOpenDemoRequest: (productName?: string) => void;
 }
@@ -84,6 +87,114 @@ const COMPARISONS = [
       { feature: 'Staff Attendance & Salary', pyrow: '1-click monthly salary slips built in', other: 'Separate biometric/Excel headache' },
       { feature: 'Data Ownership', pyrow: 'Private cloud with daily backups', other: 'Scattered files across PCs' },
     ],
+  },
+];
+
+const TEMPLATES = [
+  {
+    name: 'GST Tax Invoice & Quotation Pack',
+    category: 'Billing & Accounts',
+    summary: 'Clean B2B/B2C GST invoice layout with HSN summary, CGST/SGST split, UPI QR code block, and terms.',
+    ctaLabel: 'Request Setup in Pyrow Billing',
+    targetPath: '/products/billing-software',
+  },
+  {
+    name: 'Restaurant QR Table Menu & Direct Order Flow',
+    category: 'F&B & Hospitality',
+    summary: 'Mobile-friendly digital menu layout connected directly to WhatsApp ordering—zero aggregator fees.',
+    ctaLabel: 'Explore Pyrow POS',
+    targetPath: '/products/pos-software',
+  },
+  {
+    name: '30-Day Social Media Content Calendar',
+    category: 'Marketing & Growth',
+    summary: 'Weekly Reels, festival offer posts, customer review cards, and product showcase prompts for Indian SMBs.',
+    ctaLabel: 'Try ContentFlow AI',
+    targetPath: '/products/contentflow-ai',
+  },
+  {
+    name: 'Clinic & Salon WhatsApp Reminder Scripts',
+    category: 'Appointments',
+    summary: 'Ready-to-use booking confirmation, 24-hour reminder, and Google review request messages.',
+    ctaLabel: 'Explore Pyrow Assist',
+    targetPath: '/products/pyrow-assist',
+  },
+  {
+    name: 'Retail Stock & Expiry Audit Sheet',
+    category: 'Inventory',
+    summary: 'Simple branch-wise stock check format before migrating your shop into automated barcode POS.',
+    ctaLabel: 'Explore Pyrow Flow ERP',
+    targetPath: '/products/erp-software',
+  },
+  {
+    name: 'High-Converting Ad Landing Page Wireframe',
+    category: 'Lead Generation',
+    summary: 'Proven section order for Google & Meta Ads: Offer headline, trust badges, WhatsApp CTA, and FAQs.',
+    ctaLabel: 'See Landing Page Service',
+    targetPath: '/services/landing-page-development',
+  },
+];
+
+const PLATFORMS = [
+  {
+    name: 'React, Next.js & TypeScript Web Apps',
+    category: 'Custom Websites & Portals',
+    summary: 'Ultra-fast websites, SEO landing pages, and custom SaaS dashboards built for sub-second loading on 4G mobile.',
+    path: '/services/website-development',
+  },
+  {
+    name: 'Shopify & WooCommerce Online Stores',
+    category: 'E-Commerce',
+    summary: 'Conversion-focused online stores with Indian UPI checkout, Cash-on-Delivery verification, and Shiprocket sync.',
+    path: '/services/shopify-development',
+  },
+  {
+    name: 'WordPress Business & Blog Sites',
+    category: 'Easy Self-Editing',
+    summary: 'Clean, lightweight WordPress setups that your team can update anytime without technical skills.',
+    path: '/services/wordpress-development',
+  },
+  {
+    name: 'Android & iOS Mobile Apps',
+    category: 'Mobile Engineering',
+    summary: 'Smooth native & cross-platform mobile apps for customer ordering, field staff, delivery tracking, and bookings.',
+    path: '/services/mobile-app-development',
+  },
+  {
+    name: 'Official WhatsApp Business API',
+    category: '24/7 AI Automation',
+    summary: 'Meta-verified WhatsApp workflows for instant enquiry replies, appointment booking, and order alerts.',
+    path: '/products/pyrow-assist',
+  },
+  {
+    name: 'Google Search, Maps & Meta Ads Stack',
+    category: 'Performance Growth',
+    summary: 'Full-funnel Google Ads, Meta Ads, GA4, and GTM conversion tracking built to bring measurable enquiries.',
+    path: '/services/performance-marketing',
+  },
+];
+
+const ALTERNATIVES = [
+  {
+    title: 'Looking for a Simpler Alternative to Complex, Expensive ERPs?',
+    summary: 'Many ERPs take months to learn and charge per-user fees for features your shop never uses. Pyrow Flow ERP gives you GST billing, multi-branch stock, and staff payroll in plain English.',
+    highlights: ['Learn in 30 minutes—no complex training required', 'Works offline at billing counters and syncs to cloud', 'Dedicated WhatsApp support from our Tamil Nadu & Puducherry team'],
+    path: '/products/erp-software',
+    cta: 'Explore Pyrow Flow ERP',
+  },
+  {
+    title: 'Looking for a Commission-Free Alternative to Food & Marketplace Apps?',
+    summary: 'Stop giving away 20%–30% of your revenue on repeat customer orders. Launch your own branded ordering site + WhatsApp bot so regulars order directly from you.',
+    highlights: ['0% marketplace commission on direct orders', 'Instant UPI checkout & automated WhatsApp receipts', 'You own 100% of your customer phone numbers for festival offers'],
+    path: '/services/ecommerce-website-development',
+    cta: 'Build Your Own Store',
+  },
+  {
+    title: 'Looking for a Reliable Alternative to Freelancers Who Disappear?',
+    summary: 'Businesses often get stuck with half-finished websites or broken ad accounts. Pyrow gives you one accountable engineering and marketing team under one roof.',
+    highlights: ['100% ownership of your domain, code, and ad accounts', 'Monthly site maintenance, daily backups & speed monitoring', 'Transparent pricing with clear timelines'],
+    path: '/services/website-maintenance',
+    cta: 'See Site Care & Support',
   },
 ];
 
@@ -260,6 +371,160 @@ export const ResourceHubsPage: React.FC<ResourceHubsPageProps> = ({
           >
             View Pricing &amp; Plans
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (hub === 'templates') {
+    return (
+      <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+        <section className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 text-xs font-mono font-bold">
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Business Templates</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-slate-900 dark:text-white">
+            Ready-to-Use Billing, Menu &amp; Marketing Templates
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+            Practical formats built from real retail, restaurant, clinic, and service workflows—ready to deploy inside Pyrow software.
+          </p>
+        </section>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {TEMPLATES.map((tpl) => (
+            <div
+              key={tpl.name}
+              onClick={() => navigate(tpl.targetPath)}
+              role="link"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(tpl.targetPath);
+                }
+              }}
+              className="group cursor-pointer p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <span className="inline-block px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
+                  {tpl.category}
+                </span>
+                <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-violet-500 transition-colors">
+                  {tpl.name}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {tpl.summary}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-400">
+                <span>{tpl.ctaLabel}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+    );
+  }
+
+  if (hub === 'platforms') {
+    return (
+      <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+        <section className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 text-xs font-mono font-bold">
+            <Cpu className="w-3.5 h-3.5" />
+            <span>Platforms &amp; Tech Stack</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-slate-900 dark:text-white">
+            Modern Platforms Engineered for Speed &amp; Ownership
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+            Whether you need a custom React web app, a Shopify D2C store, WordPress blog, mobile app, or Official WhatsApp automation, we pick the right platform for your budget.
+          </p>
+        </section>
+
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {PLATFORMS.map((plat) => (
+            <a
+              key={plat.name}
+              href={plat.path}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(plat.path);
+              }}
+              className="group p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <span className="inline-block px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
+                  {plat.category}
+                </span>
+                <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-violet-500 transition-colors">
+                  {plat.name}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {plat.summary}
+                </p>
+              </div>
+              <div className="flex justify-end">
+                <ArrowRight className="w-4 h-4 text-violet-500 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </a>
+          ))}
+        </section>
+      </div>
+    );
+  }
+
+  if (hub === 'alternatives') {
+    return (
+      <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-12">
+        <section className="text-center max-w-3xl mx-auto space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 text-xs font-mono font-bold">
+            <Layers className="w-3.5 h-3.5" />
+            <span>Better Alternatives</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-slate-900 dark:text-white">
+            Switch to Simpler, Faster Business Software
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+            Built for Indian business owners who want reliable offline POS, clean GST billing, commission-free online orders, and local support.
+          </p>
+        </section>
+
+        <div className="space-y-6">
+          {ALTERNATIVES.map((alt) => (
+            <section
+              key={alt.title}
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/50 transition-all space-y-4"
+            >
+              <h2 className="text-xl font-bold font-display text-slate-900 dark:text-white">
+                {alt.title}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                {alt.summary}
+              </p>
+              <ul className="space-y-2 pt-1">
+                {alt.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-zinc-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate(alt.path)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all cursor-pointer"
+                >
+                  <span>{alt.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </section>
+          ))}
         </div>
       </div>
     );

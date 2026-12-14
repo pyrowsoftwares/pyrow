@@ -307,6 +307,30 @@ function AppContent() {
             onOpenDemoRequest={handleOpenDemoRequest}
           />
         );
+      case '/templates':
+        return (
+          <ResourceHubsPage
+            hub="templates"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
+      case '/platforms':
+        return (
+          <ResourceHubsPage
+            hub="platforms"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
+      case '/alternatives':
+        return (
+          <ResourceHubsPage
+            hub="alternatives"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
       case '/admin':
         return <AdminPage />;
       case '/':

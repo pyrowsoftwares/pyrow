@@ -54,6 +54,24 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     canonical: 'https://pyrow.in/tools',
     keywords: 'GST Calculator India, CGST SGST Calculator, ROAS Calculator, Ad Profit Estimator, Pyrow Tools',
   },
+  '/templates': {
+    title: 'Ready-to-Use GST Invoice, QR Menu & Marketing Templates | Pyrow',
+    description: 'Practical GST billing, restaurant QR menu, WhatsApp reminder, and 30-day social media templates built for Indian businesses.',
+    canonical: 'https://pyrow.in/templates',
+    keywords: 'GST Invoice Template, Restaurant QR Menu, WhatsApp Reminder Template, Pyrow Templates',
+  },
+  '/platforms': {
+    title: 'Platforms We Build On — React, Shopify, WordPress & WhatsApp API | Pyrow',
+    description: 'Explore the modern platforms Pyrow uses to build fast websites, online stores, mobile apps, and 24/7 WhatsApp automation.',
+    canonical: 'https://pyrow.in/platforms',
+    keywords: 'React Development, Shopify India, WordPress Agency, WhatsApp Business API, Pyrow Platforms',
+  },
+  '/alternatives': {
+    title: 'Simpler Alternatives to Complex ERPs & High-Commission Apps | Pyrow',
+    description: 'Discover why Indian shops, restaurants, and distributors switch to Pyrow offline POS, Cloud ERP, and commission-free online stores.',
+    canonical: 'https://pyrow.in/alternatives',
+    keywords: 'ERP Alternative India, Commission Free Online Ordering, Offline POS Alternative, Pyrow',
+  },
   '/case-studies': {
     title: 'Enterprise Case Studies & Production Track Record | Pyrow',
     description: 'Explore real production case studies across cloud ERPs, telematics billing, high-frequency POS, and AI automation delivered by Pyrow.',

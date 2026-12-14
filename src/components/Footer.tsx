@@ -321,6 +321,42 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
+                <a
+                  href="/templates"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/templates');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Business Templates
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/platforms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/platforms');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Platforms &amp; Tech Stack
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/alternatives"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/alternatives');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Better Alternatives
+                </a>
+              </li>
+              <li>
                 <button
                   onClick={() => handleLink('/case-studies')}
                   className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
