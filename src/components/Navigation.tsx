@@ -322,6 +322,23 @@ export const Navigation: React.FC<NavigationProps> = ({
                       </button>
 
                       <button
+                        onClick={() => handleNav('/industries')}
+                        className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 flex items-start gap-3 transition-colors group cursor-pointer"
+                      >
+                        <div className="p-2 rounded-lg bg-violet-50 dark:bg-white/5 text-violet-600 dark:text-violet-400 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                            Industries
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                            Retail, clinics, hotels &amp; more
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
                         onClick={() => handleNav('/solutions')}
                         className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 flex items-start gap-3 transition-colors group cursor-pointer"
                       >

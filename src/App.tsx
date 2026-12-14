@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
@@ -26,28 +26,29 @@ import { HomeConnectedSolutions } from './components/home/HomeConnectedSolutions
 import { HomeImpactMarquee } from './components/home/HomeImpactMarquee';
 import { HomeServicesSection } from './components/home/HomeServicesSection';
 
-// Interior Sub-Pages (Z3Connect Full Architecture Recreation)
-import { AboutPage } from './pages/AboutPage';
-import { FounderPage } from './pages/FounderPage';
-import { PhilosophyPage } from './pages/PhilosophyPage';
-import { TeamPage } from './pages/TeamPage';
-import { WhyWeExistPage } from './pages/WhyWeExistPage';
-import { ProductsPage } from './pages/ProductsPage';
-import { SolutionsPage } from './pages/SolutionsPage';
-import { CaseStudiesPage } from './pages/CaseStudiesPage';
-import { PortfolioPage } from './pages/PortfolioPage';
-import { BlogsPage } from './pages/BlogsPage';
-import { ContactPage } from './pages/ContactPage';
-import { CareersPage } from './pages/CareersPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { TermsPage } from './pages/TermsPage';
-import { AdminPage } from './pages/AdminPage';
-import { HrPage } from './pages/HrPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { LocationsDirectoryPage } from './pages/LocationsDirectoryPage';
-import { RegionalLandingPage } from './pages/RegionalLandingPage';
-import { PricingPage } from './pages/PricingPage';
-import { IndustriesPage } from './pages/IndustriesPage';
+// Interior Sub-Pages (Lazy-loaded for fast initial landing page Core Web Vitals)
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const FounderPage = lazy(() => import('./pages/FounderPage').then((m) => ({ default: m.FounderPage })));
+const PhilosophyPage = lazy(() => import('./pages/PhilosophyPage').then((m) => ({ default: m.PhilosophyPage })));
+const TeamPage = lazy(() => import('./pages/TeamPage').then((m) => ({ default: m.TeamPage })));
+const WhyWeExistPage = lazy(() => import('./pages/WhyWeExistPage').then((m) => ({ default: m.WhyWeExistPage })));
+const ProductsPage = lazy(() => import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage })));
+const SolutionsPage = lazy(() => import('./pages/SolutionsPage').then((m) => ({ default: m.SolutionsPage })));
+const CaseStudiesPage = lazy(() => import('./pages/CaseStudiesPage').then((m) => ({ default: m.CaseStudiesPage })));
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then((m) => ({ default: m.PortfolioPage })));
+const BlogsPage = lazy(() => import('./pages/BlogsPage').then((m) => ({ default: m.BlogsPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const CareersPage = lazy(() => import('./pages/CareersPage').then((m) => ({ default: m.CareersPage })));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const HrPage = lazy(() => import('./pages/HrPage').then((m) => ({ default: m.HrPage })));
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const LocationsDirectoryPage = lazy(() => import('./pages/LocationsDirectoryPage').then((m) => ({ default: m.LocationsDirectoryPage })));
+const RegionalLandingPage = lazy(() => import('./pages/RegionalLandingPage').then((m) => ({ default: m.RegionalLandingPage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const IndustriesPage = lazy(() => import('./pages/IndustriesPage').then((m) => ({ default: m.IndustriesPage })));
+const ResourceHubsPage = lazy(() => import('./pages/ResourceHubsPage').then((m) => ({ default: m.ResourceHubsPage })));
 import { PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from './data/regionalSeoCatalog';
 
 // Interactive UI and Modals
@@ -282,6 +283,30 @@ function AppContent() {
         return <PrivacyPolicyPage />;
       case '/terms':
         return <TermsPage />;
+      case '/integrations':
+        return (
+          <ResourceHubsPage
+            hub="integrations"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
+      case '/compare':
+        return (
+          <ResourceHubsPage
+            hub="compare"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
+      case '/tools':
+        return (
+          <ResourceHubsPage
+            hub="tools"
+            onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
+            onOpenDemoRequest={handleOpenDemoRequest}
+          />
+        );
       case '/admin':
         return <AdminPage />;
       case '/':
@@ -380,7 +405,9 @@ function AppContent() {
 
         {/* Active Page View (Unified Stacking Context & Full Accessibility) */}
         <main className="relative z-10 w-full max-w-[100vw] overflow-x-clip min-h-screen">
-          {renderCurrentRoute()}
+          <Suspense fallback={<div className="min-h-screen" />}>
+            {renderCurrentRoute()}
+          </Suspense>
         </main>
 
         {/* Section 11: Global Footer */}

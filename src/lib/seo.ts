@@ -36,6 +36,24 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     canonical: 'https://pyrow.in/industries',
     keywords: 'Retail Software, Restaurant POS, Clinic Software, School ERP, Salon Booking, Wholesale ERP, Pyrow',
   },
+  '/integrations': {
+    title: 'Software & Payment Integrations — WhatsApp, UPI, Tally & Shiprocket | Pyrow',
+    description: 'Connect Pyrow POS, CRM, and ERP with Official WhatsApp Business API, Razorpay/UPI, Tally GST exports, Shiprocket couriers, and Google/Meta tracking.',
+    canonical: 'https://pyrow.in/integrations',
+    keywords: 'WhatsApp API Integration, UPI Payment Gateway, Tally Export, Shiprocket Sync, Pyrow Integrations',
+  },
+  '/compare': {
+    title: 'Compare Pyrow Software vs Manual & Marketplace Alternatives | Pyrow',
+    description: 'Side-by-side comparison of Pyrow POS, custom online stores, and Cloud ERP against Excel sheets, marketplaces, and disconnected software.',
+    canonical: 'https://pyrow.in/compare',
+    keywords: 'Pyrow POS Comparison, Custom Store vs Marketplace, Cloud ERP Comparison, Pyrow',
+  },
+  '/tools': {
+    title: 'Free Indian GST Calculator & Ads ROAS Estimator | Pyrow Tools',
+    description: 'Free online GST calculator (5%, 12%, 18%, 28% with CGST/SGST split) and Google & Meta Ads ROAS profit estimator for Indian business owners.',
+    canonical: 'https://pyrow.in/tools',
+    keywords: 'GST Calculator India, CGST SGST Calculator, ROAS Calculator, Ad Profit Estimator, Pyrow Tools',
+  },
   '/case-studies': {
     title: 'Enterprise Case Studies & Production Track Record | Pyrow',
     description: 'Explore real production case studies across cloud ERPs, telematics billing, high-frequency POS, and AI automation delivered by Pyrow.',

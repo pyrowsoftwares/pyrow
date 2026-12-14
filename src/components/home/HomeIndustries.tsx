@@ -10,19 +10,19 @@ export const HomeIndustries: React.FC = () => {
   const { navigate } = useRouter();
   const { pattern, isMobile } = useSectionAnimation();
 
-  const industries = [
-    'Healthcare & Clinics',
-    'Retail Supermarkets',
-    'F&B & Cloud Kitchens',
-    'Construction & Real Estate',
-    'Salons, Spas & Beauty',
-    'Education & Academies',
-    'Photography & Studios',
-    'Automotive & Detailing',
-    'Digital Agencies',
-    'E-Commerce & D2C',
-    'Global Freight & Logistics',
-    'Sports & Fitness Gyms',
+  const industries: { label: string; path: string }[] = [
+    { label: 'Healthcare & Clinics', path: '/industries/clinics-hospitals' },
+    { label: 'Retail Supermarkets', path: '/industries/retail-shops' },
+    { label: 'F&B & Cloud Kitchens', path: '/industries/restaurants-cafes' },
+    { label: 'Construction & Real Estate', path: '/industries/real-estate-construction' },
+    { label: 'Salons, Spas & Beauty', path: '/industries/beauty-salons' },
+    { label: 'Education & Academies', path: '/industries/education-academies' },
+    { label: 'Photography & Studios', path: '/industries' },
+    { label: 'Automotive & Detailing', path: '/industries' },
+    { label: 'Digital Agencies', path: '/industries' },
+    { label: 'E-Commerce & D2C', path: '/industries/ecommerce-d2c' },
+    { label: 'Global Freight & Logistics', path: '/industries/wholesale-distributors' },
+    { label: 'Sports & Fitness Gyms', path: '/industries/fitness-gyms' },
   ];
 
   return (
@@ -51,11 +51,11 @@ export const HomeIndustries: React.FC = () => {
               whileTap={{ scale: 0.96 }}
               onClick={() => {
                 soundFX.playClick();
-                navigate('/solutions');
+                navigate(ind.path);
               }}
               className="px-5 py-3 rounded-full bg-white/95 dark:bg-[#070512]/90 border border-slate-200/80 dark:border-white/[0.08] hover:border-violet-500/60 text-xs sm:text-sm font-semibold text-slate-800 dark:text-zinc-200 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:shadow-[0_12px_30px_-8px_rgba(124,58,237,0.25)] dark:hover:shadow-[0_0_25px_-6px_rgba(139,92,246,0.35)] backdrop-blur-md transition-all cursor-pointer"
             >
-              {ind}
+              {ind.label}
             </motion.button>
           );
         })}
@@ -65,7 +65,7 @@ export const HomeIndustries: React.FC = () => {
         <button
           onClick={() => {
             soundFX.playClick();
-            navigate('/solutions');
+            navigate('/industries');
           }}
           className="inline-flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
         >

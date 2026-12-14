@@ -249,28 +249,76 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('/products')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                <a
+                  href="/products/pos-software"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/products/pos-software');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
                 >
-                  Retail POS & Billing
-                </button>
+                  Retail POS &amp; Billing
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('/products')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                <a
+                  href="/products/erp-software"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/products/erp-software');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
                 >
                   Enterprise Cloud ERP
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('/solutions')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                <a
+                  href="/industries"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/industries');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
                 >
-                  Industry Verticals
-                </button>
+                  Industries We Serve
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/integrations"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/integrations');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Integrations &amp; APIs
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/compare"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/compare');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Compare Pyrow
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLink('/tools');
+                  }}
+                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
+                >
+                  Free GST &amp; ROAS Tools
+                </a>
               </li>
               <li>
                 <button
