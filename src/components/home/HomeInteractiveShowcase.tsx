@@ -195,6 +195,11 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
     }
   };
 
+  const openProductPage = (path: string) => {
+    soundFX.playClick();
+    navigate(path);
+  };
+
   return (
     <section className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-200/80 dark:border-white/10 relative">
       {/* Background Ambient Glow */}
@@ -262,12 +267,22 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           <div
             ref={posRef}
             data-product-id="pos"
-            className={`p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border ${
+            role="link"
+            tabIndex={0}
+            onClick={() => openProductPage('/products/pos-software')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openProductPage('/products/pos-software');
+              }
+            }}
+            className={`group relative overflow-hidden cursor-pointer p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border hover:-translate-y-1 hover:opacity-100 hover:border-emerald-500/70 hover:shadow-[0_20px_45px_-12px_rgba(16,185,129,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(16,185,129,0.35)] ${
               activeTab === 'pos'
                 ? 'bg-white dark:bg-obsidian-900 border-emerald-500/60 shadow-[0_15px_35px_-10px_rgba(16,185,129,0.18)] dark:shadow-xl dark:shadow-emerald-500/10'
-                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75 hover:opacity-100'
+                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75'
             }`}
           >
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-gradient-to-bl from-emerald-500/30 via-teal-500/15 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                 01 / RETAIL & BILLING
@@ -275,7 +290,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">0.8s Offline Sync</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
+            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-3">
               Pyrow POS Retail Engine
             </h3>
 
@@ -300,7 +315,8 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   soundFX.playClick();
                   if (onOpenDemoRequest) onOpenDemoRequest('Pyrow POS Retail Suite');
                   else navigate('/products/pos-software');
@@ -310,18 +326,6 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
                 <span>Request POS Demo</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href="/products/pos-software"
-                onClick={(e) => {
-                  e.preventDefault();
-                  soundFX.playClick();
-                  navigate('/products/pos-software');
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs hover:bg-emerald-500/10 transition-colors"
-              >
-                <span>Full Product Guide</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 
@@ -329,12 +333,22 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           <div
             ref={assistRef}
             data-product-id="assist"
-            className={`p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border ${
+            role="link"
+            tabIndex={0}
+            onClick={() => openProductPage('/products/pyrow-assist')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openProductPage('/products/pyrow-assist');
+              }
+            }}
+            className={`group relative overflow-hidden cursor-pointer p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border hover:-translate-y-1 hover:opacity-100 hover:border-violet-500/70 hover:shadow-[0_20px_45px_-12px_rgba(139,92,246,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(139,92,246,0.35)] ${
               activeTab === 'assist'
                 ? 'bg-white dark:bg-obsidian-900 border-violet-500/60 shadow-[0_15px_35px_-10px_rgba(139,92,246,0.18)] dark:shadow-xl dark:shadow-violet-500/10'
-                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75 hover:opacity-100'
+                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75'
             }`}
           >
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-gradient-to-bl from-violet-500/30 via-purple-500/15 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-violet-600 dark:text-violet-400 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20">
                 02 / 24/7 CHAT ASSISTANT
@@ -342,7 +356,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Official WhatsApp</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
+            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors mb-3">
               Pyrow Assist AI Agent
             </h3>
 
@@ -367,7 +381,8 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   soundFX.playClick();
                   if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Assist AI Engine');
                   else navigate('/products/pyrow-assist');
@@ -377,18 +392,6 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
                 <span>Request AI Assistant Demo</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href="/products/pyrow-assist"
-                onClick={(e) => {
-                  e.preventDefault();
-                  soundFX.playClick();
-                  navigate('/products/pyrow-assist');
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-violet-500/30 text-violet-700 dark:text-violet-300 font-bold text-xs hover:bg-violet-500/10 transition-colors"
-              >
-                <span>Full Product Guide</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 
@@ -396,12 +399,22 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           <div
             ref={contentflowRef}
             data-product-id="contentflow"
-            className={`p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border ${
+            role="link"
+            tabIndex={0}
+            onClick={() => openProductPage('/products/contentflow-ai')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openProductPage('/products/contentflow-ai');
+              }
+            }}
+            className={`group relative overflow-hidden cursor-pointer p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border hover:-translate-y-1 hover:opacity-100 hover:border-fuchsia-500/70 hover:shadow-[0_20px_45px_-12px_rgba(217,70,239,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(217,70,239,0.35)] ${
               activeTab === 'contentflow'
                 ? 'bg-white dark:bg-obsidian-900 border-fuchsia-500/60 shadow-[0_15px_35px_-10px_rgba(217,70,239,0.18)] dark:shadow-xl dark:shadow-fuchsia-500/10'
-                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75 hover:opacity-100'
+                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75'
             }`}
           >
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-gradient-to-bl from-fuchsia-500/30 via-pink-500/15 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-fuchsia-600 dark:text-fuchsia-400 px-3 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20">
                 03 / MARKETING AUTOMATION
@@ -409,7 +422,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">1-Click Post Creator</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
+            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400 transition-colors mb-3">
               ContentFlow AI Strategy
             </h3>
 
@@ -434,7 +447,8 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   soundFX.playClick();
                   if (onOpenDemoRequest) onOpenDemoRequest('ContentFlow AI');
                   else navigate('/products/contentflow-ai');
@@ -444,18 +458,6 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
                 <span>Request Marketing Demo</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href="/products/contentflow-ai"
-                onClick={(e) => {
-                  e.preventDefault();
-                  soundFX.playClick();
-                  navigate('/products/contentflow-ai');
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-fuchsia-500/30 text-fuchsia-700 dark:text-fuchsia-300 font-bold text-xs hover:bg-fuchsia-500/10 transition-colors"
-              >
-                <span>Full Product Guide</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 
@@ -463,12 +465,22 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
           <div
             ref={erpRef}
             data-product-id="erp"
-            className={`p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border ${
+            role="link"
+            tabIndex={0}
+            onClick={() => openProductPage('/products/erp-software')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openProductPage('/products/erp-software');
+              }
+            }}
+            className={`group relative overflow-hidden cursor-pointer p-6 sm:p-10 rounded-3xl transition-all duration-300 ease-out border hover:-translate-y-1 hover:opacity-100 hover:border-indigo-500/70 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] dark:hover:shadow-[0_0_40px_-10px_rgba(99,102,241,0.35)] ${
               activeTab === 'erp'
                 ? 'bg-white dark:bg-obsidian-900 border-indigo-500/60 shadow-[0_15px_35px_-10px_rgba(99,102,241,0.18)] dark:shadow-xl dark:shadow-indigo-500/10'
-                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75 hover:opacity-100'
+                : 'bg-white/50 dark:bg-obsidian-900/30 border-slate-200/70 dark:border-white/5 opacity-75'
             }`}
           >
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-gradient-to-bl from-indigo-500/30 via-blue-500/15 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
                 04 / ALL-IN-ONE BUSINESS
@@ -476,7 +488,7 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
               <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">Safe Cloud Storage</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mb-3">
+            <h3 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-3">
               Pyrow Flow ERP Suite
             </h3>
 
@@ -501,7 +513,8 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
 
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   soundFX.playClick();
                   if (onOpenDemoRequest) onOpenDemoRequest('Pyrow Flow ERP');
                   else navigate('/products/erp-software');
@@ -511,18 +524,6 @@ export const HomeInteractiveShowcase: React.FC<{ onOpenDemoRequest?: (name?: str
                 <span>Request ERP Demo</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href="/products/erp-software"
-                onClick={(e) => {
-                  e.preventDefault();
-                  soundFX.playClick();
-                  navigate('/products/erp-software');
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold text-xs hover:bg-indigo-500/10 transition-colors"
-              >
-                <span>Full Product Guide</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
         </div>
