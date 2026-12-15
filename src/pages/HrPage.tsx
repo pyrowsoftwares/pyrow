@@ -688,6 +688,64 @@ export const HrPage: React.FC = () => {
     }
   };
 
+  const handleReopenTask = async (task: HrTask, reason?: string) => {
+    if (!profile) return;
+    try {
+      const now = new Date().toISOString();
+      const { error: taskErr } = await supabase
+        .from('hr_tasks')
+        .update({
+          status: 'in_progress',
+          completed_at: null,
+          updated_at: now,
+        })
+        .eq('id', task.id);
+      if (taskErr) throw taskErr;
+
+      const latestApprovedSub = (submissionsByTask[task.id] || []).find(
+        (s) => s.review_status === 'approved'
+      );
+      if (latestApprovedSub) {
+        await supabase
+          .from('hr_task_submissions')
+          .update({
+            review_status: 'revision_requested',
+            reviewed_by: profile.id,
+            reviewer_comment: reason?.trim() || `Reopened by ${profile.full_name}`,
+            reviewed_at: now,
+          })
+          .eq('id', latestApprovedSub.id);
+      }
+
+      const assignee = employeesMap[task.assigned_to];
+      if (assignee?.email && assignee.id !== profile.id) {
+        notifyHrTaskEmail({
+          recipientEmail: assignee.email,
+          recipientName: assignee.full_name,
+          subject: `[Pyrow HR] Task Reopened ↻: ${task.task_code}`,
+          headline: `Task Reopened (${task.task_code})`,
+          subheadline: `Reopened by ${profile.full_name}`,
+          primaryMessage: `Task "${task.title}" has been reopened for follow-up work.${reason?.trim() ? ` Note: ${reason.trim()}` : ''}`,
+          detailsList: [
+            { label: 'Task', value: `${task.task_code} — ${task.title}` },
+            { label: 'Status', value: 'In Progress (Reopened)' },
+            { label: 'Note', value: reason?.trim() || 'Reopened by Manager/Admin' },
+          ],
+        });
+      }
+
+      soundFX.playClick();
+      await showAlert({
+        title: 'Task Reopened ↻',
+        text: `${task.task_code} has been moved back to In Progress.`,
+        icon: 'success',
+      });
+      await fetchAllHrData();
+    } catch (err: any) {
+      await showAlert({ title: 'Reopen Failed', text: err?.message, icon: 'error' });
+    }
+  };
+
   const handleToggleChecklist = async (task: HrTask, itemId: string) => {
     const updated = (task.checklist || []).map((c) => (c.id === itemId ? { ...c, done: !c.done } : c));
     try {
@@ -2054,6 +2112,97 @@ export const HrPage: React.FC = () => {
                 );
               })()}
             </div>
+
+            {/* Approved / Completed Tasks in Overview (especially visible on Employee side) */}
+            {(() => {
+              const approvedOverviewTasks = [...roleScoped.scopedTasks]
+                .filter((t) => t.status === 'completed')
+                .sort((a, b) => {
+                  const aTime = new Date(a.completed_at || a.updated_at || a.created_at).getTime();
+                  const bTime = new Date(b.completed_at || b.updated_at || b.created_at).getTime();
+                  return bTime - aTime;
+                })
+                .slice(0, 6);
+
+              if (approvedOverviewTasks.length === 0) return null;
+
+              return (
+                <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-emerald-500/25 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <h3 className="text-base font-bold font-display">
+                        {canManageTasks ? 'Recently Approved Tasks' : 'Your Approved & Completed Tasks'}
+                      </h3>
+                    </div>
+                    <button
+                      onClick={() => handleTabChange('tasks')}
+                      className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      View All ({kpis.completed}) →
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {approvedOverviewTasks.map((t) => {
+                      const approvedSub = (submissionsByTask[t.id] || []).find(
+                        (s) => s.review_status === 'approved'
+                      );
+                      return (
+                        <div
+                          key={t.id}
+                          className="p-3.5 rounded-2xl bg-emerald-500/[0.04] dark:bg-emerald-500/[0.05] border border-emerald-500/20 hover:border-emerald-500/45 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div
+                            onClick={() => setDetailTaskId(t.id)}
+                            className="flex-1 cursor-pointer group"
+                          >
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-mono font-bold text-violet-500">{t.task_code}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                Approved ✓
+                              </span>
+                              {t.completed_at && (
+                                <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
+                                  {new Date(t.completed_at).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-bold text-sm mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                              {t.title}
+                            </div>
+                            {approvedSub?.reviewer_comment && (
+                              <div className="text-xs font-mono text-emerald-700 dark:text-emerald-300 mt-0.5">
+                                Note: {approvedSub.reviewer_comment}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                            {canManageTasks && (
+                              <button
+                                onClick={() => handleReopenTask(t)}
+                                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                <span>Reopen</span>
+                              </button>
+                            )}
+                            <button
+                              onClick={() => setDetailTaskId(t.id)}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>View Proof</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
             {/* Live Activity Watchtower (Super Admin = All Org Activities, Manager = Reporting Team) */}
             {canManageTasks && (
               <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
@@ -2339,6 +2488,17 @@ export const HrPage: React.FC = () => {
                             >
                               <Upload className="w-3.5 h-3.5" />
                               <span>{t.status === 'pending_review' ? 'Update Proof' : 'Submit Task'}</span>
+                            </button>
+                          )}
+
+                          {t.status === 'completed' && canManageTasks && (
+                            <button
+                              onClick={() => handleReopenTask(t)}
+                              className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                              title="Reopen approved task"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Reopen</span>
                             </button>
                           )}
 
@@ -3250,6 +3410,7 @@ export const HrPage: React.FC = () => {
         currentEmployeeId={profile.id}
         onClose={() => setDetailTaskId(null)}
         onReviewSubmission={handleReviewSubmission}
+        onReopenTask={handleReopenTask}
         onOpenSubmitWork={(t) => setSubmitWorkTask(t)}
         onOpenDailyUpdate={(t, dayNumber) => setDailyUpdateModalState({ task: t, dayNumber })}
         onToggleChecklist={handleToggleChecklist}

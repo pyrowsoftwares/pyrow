@@ -1112,6 +1112,7 @@ interface TaskDetailDrawerProps {
     decision: 'approved' | 'revision_requested';
     comment: string;
   }) => Promise<void>;
+  onReopenTask?: (task: HrTask, reason?: string) => Promise<void>;
   onOpenSubmitWork: (task: HrTask) => void;
   onOpenDailyUpdate: (task: HrTask, dayNumber?: number) => void;
   onToggleChecklist: (task: HrTask, itemId: string) => Promise<void>;
@@ -1127,12 +1128,14 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   currentEmployeeId,
   onClose,
   onReviewSubmission,
+  onReopenTask,
   onOpenSubmitWork,
   onOpenDailyUpdate,
   onToggleChecklist,
 }) => {
   const [reviewComment, setReviewComment] = useState('');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reopening, setReopening] = useState(false);
   const [openingFile, setOpeningFile] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1185,9 +1188,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative w-full max-w-2xl h-full bg-white dark:bg-[#0b0818] border-l border-slate-200 dark:border-white/10 p-5 sm:p-6 overflow-y-auto z-10 text-slate-900 dark:text-white space-y-4"
+            className="relative w-full max-w-5xl h-full bg-white dark:bg-[#0b0818] border-l border-slate-200 dark:border-white/10 p-5 sm:p-6 flex flex-col overflow-hidden z-10 text-slate-900 dark:text-white gap-4"
           >
-            <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/10">
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/10 shrink-0">
               <div>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <span className="px-2 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
@@ -1211,18 +1214,48 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                     : ' • Reports to Super Admin'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {task.status === 'completed' && onReopenTask && (isSuperAdmin || canManage) && (
+                  <button
+                    type="button"
+                    disabled={reopening}
+                    onClick={async () => {
+                      setReopening(true);
+                      try {
+                        await onReopenTask(task, reviewComment.trim() || undefined);
+                      } finally {
+                        setReopening(false);
+                      }
+                    }}
+                    className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{reopening ? 'Reopening...' : 'Reopen Task'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
+            {/* 2-Column Viewport-Fit Layout: Left = Task Instructions / Brief, Right = Proof & Review */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+              {/* LEFT COLUMN: Task Instructions / Brief, Metadata, Checklist & Links */}
+              <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto pr-1 space-y-4 order-2 lg:order-1">
+
             {task.description && (
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-sm whitespace-pre-wrap">
-                {task.description}
+              <div className="space-y-1.5">
+                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Task Instructions / Brief
+                </h4>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-sm whitespace-pre-wrap max-h-[38vh] overflow-y-auto leading-relaxed">
+                  {task.description}
+                </div>
               </div>
             )}
 
@@ -1317,6 +1350,140 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 </div>
               </div>
             )}
+
+              </div>
+
+              {/* RIGHT COLUMN: Submitted Proofs & Review FIRST (no scroll needed), followed by Daily Updates */}
+              <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto pr-1 space-y-4 order-1 lg:order-2">
+                <div className="space-y-3 p-4 rounded-2xl bg-violet-500/[0.04] dark:bg-white/[0.02] border border-violet-500/20 dark:border-white/10">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">
+                      Submitted Proof &amp; Review ({submissions.length})
+                    </h4>
+                    {task.status !== 'completed' && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubmitWork(task)}
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload &amp; Complete Task</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {submissions.length === 0 ? (
+                    <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-dashed border-slate-300 dark:border-white/15 text-center text-xs font-mono text-slate-500 dark:text-zinc-400">
+                      No work uploaded yet. When finished, the assignee uploads files or links here for manager review.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {submissions.map((sub) => (
+                        <div
+                          key={sub.id}
+                          className="p-4 rounded-2xl bg-white dark:bg-[#0f0b21] border border-slate-200 dark:border-white/10 space-y-3 shadow-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="text-xs font-mono">
+                              Uploaded by <strong>{employeesMap[sub.submitted_by]?.full_name || 'Employee'}</strong> •{' '}
+                              {new Date(sub.created_at).toLocaleString()}
+                              {sub.hours_spent ? ` • ${sub.hours_spent}h logged` : ''}
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${
+                                sub.review_status === 'approved'
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
+                                  : sub.review_status === 'revision_requested'
+                                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                                    : 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30'
+                              }`}
+                            >
+                              {sub.review_status === 'approved'
+                                ? 'Approved ✓'
+                                : sub.review_status === 'revision_requested'
+                                  ? 'Revision Requested'
+                                  : 'Pending Manager Review'}
+                            </span>
+                          </div>
+
+                          {sub.submission_notes && (
+                            <p className="text-sm text-slate-700 dark:text-zinc-200 whitespace-pre-wrap">
+                              {sub.submission_notes}
+                            </p>
+                          )}
+
+                          {sub.files && sub.files.length > 0 && (
+                            <AttachmentGallery
+                              files={sub.files}
+                              openingFile={openingFile}
+                              onOpenFile={handleOpenFile}
+                            />
+                          )}
+
+                          {sub.external_links && sub.external_links.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                              {sub.external_links.map((url, idx) => (
+                                <a
+                                  key={idx}
+                                  href={url.startsWith('http') ? url : `https://${url}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/20 text-xs font-mono hover:underline"
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                  <span className="max-w-[220px] truncate">{url}</span>
+                                </a>
+                              ))}
+                            </div>
+                          )}
+
+                          {sub.reviewer_comment && (
+                            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-mono text-amber-700 dark:text-amber-300">
+                              <strong>Manager Feedback:</strong> {sub.reviewer_comment}
+                            </div>
+                          )}
+
+                          {(isSuperAdmin || (canManage && task.assigned_to !== currentEmployeeId)) && sub.review_status === 'pending' && (
+                            <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+                              <input
+                                type="text"
+                                value={reviewComment}
+                                onChange={(e) => setReviewComment(e.target.value)}
+                                placeholder="Optional approval note or required revision feedback..."
+                                className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-violet-500"
+                              />
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <button
+                                  type="button"
+                                  disabled={reviewingId === sub.id}
+                                  onClick={() => handleReview(sub, 'approved')}
+                                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>Approve &amp; Complete</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={reviewingId === sub.id}
+                                  onClick={() => handleReview(sub, 'revision_requested')}
+                                  className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <span>Request Revision</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                          {!isSuperAdmin && task.assigned_to === currentEmployeeId && sub.review_status === 'pending' && (
+                            <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-[11px] font-mono text-violet-600 dark:text-violet-300">
+                              Submitted — awaiting {employeesMap[task.assigned_to]?.manager_id ? 'Manager / Super Admin' : 'Super Admin'} review.
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
             {/* Daily Progress Schedule & Updates Timeline */}
             {(() => {
@@ -1435,135 +1602,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 </div>
               );
             })()}
-
-            <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/10">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  Final Completion Proofs ({submissions.length})
-                </h4>
-                {task.status !== 'completed' && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenSubmitWork(task)}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload &amp; Complete Task</span>
-                  </button>
-                )}
               </div>
-
-              {submissions.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-dashed border-slate-300 dark:border-white/15 text-center text-xs font-mono text-slate-500 dark:text-zinc-400">
-                  No work uploaded yet. When finished, the assignee uploads files or links here for manager review.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {submissions.map((sub) => (
-                    <div
-                      key={sub.id}
-                      className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="text-xs font-mono">
-                          Uploaded by <strong>{employeesMap[sub.submitted_by]?.full_name || 'Employee'}</strong> •{' '}
-                          {new Date(sub.created_at).toLocaleString()}
-                          {sub.hours_spent ? ` • ${sub.hours_spent}h logged` : ''}
-                        </div>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${
-                            sub.review_status === 'approved'
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                              : sub.review_status === 'revision_requested'
-                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                                : 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30'
-                          }`}
-                        >
-                          {sub.review_status === 'approved'
-                            ? 'Approved ✓'
-                            : sub.review_status === 'revision_requested'
-                              ? 'Revision Requested'
-                              : 'Pending Manager Review'}
-                        </span>
-                      </div>
-
-                      {sub.submission_notes && (
-                        <p className="text-sm text-slate-700 dark:text-zinc-200 whitespace-pre-wrap">
-                          {sub.submission_notes}
-                        </p>
-                      )}
-
-                      {sub.files && sub.files.length > 0 && (
-                        <AttachmentGallery
-                          files={sub.files}
-                          openingFile={openingFile}
-                          onOpenFile={handleOpenFile}
-                        />
-                      )}
-
-                      {sub.external_links && sub.external_links.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {sub.external_links.map((url, idx) => (
-                            <a
-                              key={idx}
-                              href={url.startsWith('http') ? url : `https://${url}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-300 border border-blue-500/20 text-xs font-mono hover:underline"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                              <span className="max-w-[220px] truncate">{url}</span>
-                            </a>
-                          ))}
-                        </div>
-                      )}
-
-                      {sub.reviewer_comment && (
-                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-mono text-amber-700 dark:text-amber-300">
-                          <strong>Manager Feedback:</strong> {sub.reviewer_comment}
-                        </div>
-                      )}
-
-                      {(isSuperAdmin || (canManage && task.assigned_to !== currentEmployeeId)) && sub.review_status === 'pending' && (
-                        <div className="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5">
-                          <input
-                            type="text"
-                            value={reviewComment}
-                            onChange={(e) => setReviewComment(e.target.value)}
-                            placeholder="Optional approval note or required revision feedback..."
-                            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-violet-500"
-                          />
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <button
-                              type="button"
-                              disabled={reviewingId === sub.id}
-                              onClick={() => handleReview(sub, 'approved')}
-                              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Approve &amp; Complete</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={reviewingId === sub.id}
-                              onClick={() => handleReview(sub, 'revision_requested')}
-                              className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Request Revision</span>
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                      {!isSuperAdmin && task.assigned_to === currentEmployeeId && sub.review_status === 'pending' && (
-                        <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-[11px] font-mono text-violet-600 dark:text-violet-300">
-                          Submitted — awaiting {employeesMap[task.assigned_to]?.manager_id ? 'Manager / Super Admin' : 'Super Admin'} review.
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </motion.div>
         </div>
