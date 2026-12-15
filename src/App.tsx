@@ -231,10 +231,11 @@ function AppContent() {
     }
 
     if (normalized === '/industries' || normalized.startsWith('/industries/')) {
-      const indSlug = normalized === '/industries' ? undefined : normalized.slice('/industries/'.length).split('/')[0];
+      const parts = normalized === '/industries' ? [] : normalized.slice('/industries/'.length).split('/').filter(Boolean);
       return (
         <IndustriesPage
-          industrySlug={indSlug}
+          industrySlug={parts[0]}
+          solutionSlug={parts[1]}
           onOpenStrategyCall={(topic) => handleOpenStrategyCall(topic)}
           onOpenDemoRequest={handleOpenDemoRequest}
         />

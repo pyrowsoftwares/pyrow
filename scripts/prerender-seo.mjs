@@ -49,7 +49,7 @@ function replaceOrInsertTag(html, regex, replacement) {
   return html.replace('</head>', `  ${replacement}\n</head>`);
 }
 
-function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG) {
+function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS) {
   const today = new Date().toISOString().slice(0, 10);
 
   const staticRoutes = [
@@ -197,6 +197,36 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
     });
   }
 
+  // /industries/:industrySlug/:solutionSlug (curated high-intent P1 pages)
+  const indBySlug = Object.fromEntries(INDUSTRIES_CATALOG.map((i) => [i.slug, i]));
+  const prodBySlug = Object.fromEntries(MAIN_PRODUCTS.map((p) => [p.slug, p]));
+  const svcBySlug = Object.fromEntries(MAIN_SERVICES.map((s) => [s.slug, s]));
+  for (const pair of PRIORITY_INDUSTRY_SOLUTIONS) {
+    const ind = indBySlug[pair.industrySlug];
+    const item = prodBySlug[pair.solutionSlug] || svcBySlug[pair.solutionSlug];
+    if (!ind || !item) continue;
+    const route = `/industries/${ind.slug}/${item.slug}`;
+    seoPages.push({
+      route,
+      title: `${item.name} for ${ind.name} | Pyrow`,
+      description: `${item.summary} Built specifically for ${ind.name.toLowerCase()} across Puducherry, Karaikal, and Tamil Nadu.`,
+      keywords: `${item.name} for ${ind.name}, ${item.shortName} ${ind.category}, ${ind.name} Software, Pyrow`,
+      h1: `${item.name} for ${ind.name}`,
+      bodyHtml: `
+        <p>${escapeHtml(item.summary)}</p>
+        <ul>${item.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: `${item.name} for ${ind.name}`,
+        description: item.summary,
+        url: `https://pyrow.in${route}`,
+      },
+      priority: '0.88',
+      changefreq: 'weekly',
+    });
+  }
+
   // /locations/:locationSlug and /locations/:locationSlug/:productOrServiceSlug
   for (const loc of REGIONAL_LOCATIONS) {
     const locRoute = `/locations/${loc.slug}`;
@@ -309,8 +339,8 @@ function main() {
     process.exit(1);
   }
 
-  const { MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG } = loadCatalog();
-  const { today, staticRoutes, seoPages } = buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG);
+  const { MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS } = loadCatalog();
+  const { today, staticRoutes, seoPages } = buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS);
   const templateHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
 
   // 1. Write pre-rendered HTML files for all SEO routes

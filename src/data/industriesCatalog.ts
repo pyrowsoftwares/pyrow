@@ -268,3 +268,32 @@ export const INDUSTRIES_CATALOG: IndustryInfo[] = [
 export const INDUSTRY_BY_SLUG: Record<string, IndustryInfo> = Object.fromEntries(
   INDUSTRIES_CATALOG.map((ind) => [ind.slug, ind])
 );
+
+export interface PriorityIndustrySolution {
+  industrySlug: string;
+  solutionSlug: string;
+  kind: 'product' | 'service';
+}
+
+export const PRIORITY_INDUSTRY_SOLUTIONS: PriorityIndustrySolution[] = [
+  { industrySlug: 'retail-shops', solutionSlug: 'pos-software', kind: 'product' },
+  { industrySlug: 'retail-shops', solutionSlug: 'ecommerce-website-development', kind: 'service' },
+  { industrySlug: 'retail-shops', solutionSlug: 'google-business-profile-management', kind: 'service' },
+  { industrySlug: 'restaurants-cafes', solutionSlug: 'pos-software', kind: 'product' },
+  { industrySlug: 'restaurants-cafes', solutionSlug: 'instagram-ads', kind: 'service' },
+  { industrySlug: 'clinics-hospitals', solutionSlug: 'website-development', kind: 'service' },
+  { industrySlug: 'clinics-hospitals', solutionSlug: 'google-business-profile-management', kind: 'service' },
+  { industrySlug: 'clinics-hospitals', solutionSlug: 'pyrow-assist', kind: 'product' },
+  { industrySlug: 'education-academies', solutionSlug: 'facebook-ads', kind: 'service' },
+  { industrySlug: 'education-academies', solutionSlug: 'crm-software', kind: 'product' },
+  { industrySlug: 'beauty-salons', solutionSlug: 'instagram-ads', kind: 'service' },
+  { industrySlug: 'beauty-salons', solutionSlug: 'pos-software', kind: 'product' },
+  { industrySlug: 'real-estate-construction', solutionSlug: 'google-ads', kind: 'service' },
+  { industrySlug: 'real-estate-construction', solutionSlug: 'landing-page-development', kind: 'service' },
+  { industrySlug: 'wholesale-distributors', solutionSlug: 'erp-software', kind: 'product' },
+  { industrySlug: 'wholesale-distributors', solutionSlug: 'billing-software', kind: 'product' },
+];
+
+export const PRIORITY_INDUSTRY_SOLUTION_KEYS = new Set(
+  PRIORITY_INDUSTRY_SOLUTIONS.map((item) => `${item.industrySlug}/${item.solutionSlug}`)
+);

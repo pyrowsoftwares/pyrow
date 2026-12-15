@@ -190,8 +190,17 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
   }
 
   if (normalized.startsWith('/industries/')) {
-    const indSlug = normalized.slice('/industries/'.length).split('/')[0];
-    const ind = INDUSTRY_BY_SLUG[indSlug];
+    const parts = normalized.slice('/industries/'.length).split('/').filter(Boolean);
+    const ind = parts[0] ? INDUSTRY_BY_SLUG[parts[0]] : undefined;
+    const item = parts[1] ? (PRODUCT_BY_SLUG[parts[1]] || SERVICE_BY_SLUG[parts[1]]) : undefined;
+    if (ind && item) {
+      return {
+        title: `${item.name} for ${ind.name} | Pyrow`,
+        description: `${item.summary} Built specifically for ${ind.name.toLowerCase()} across Puducherry, Karaikal, and Tamil Nadu.`,
+        canonical: `https://pyrow.in/industries/${ind.slug}/${item.slug}`,
+        keywords: `${item.name} for ${ind.name}, ${item.shortName} ${ind.category}, ${ind.name} Software, Pyrow`,
+      };
+    }
     if (ind) {
       return {
         title: `Software & Marketing for ${ind.name} | Pyrow`,
