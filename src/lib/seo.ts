@@ -168,10 +168,10 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     const prod = PRODUCT_BY_SLUG[prodSlug];
     if (prod) {
       return {
-        title: `${prod.name} (${prod.shortName}) — Complete Guide | Pyrow`,
-        description: prod.summary,
+        title: `Best ${prod.name} (${prod.shortName}) for Retail & Enterprises | Pyrow`,
+        description: `${prod.summary} Starting ${prod.startingPrice}.`,
         canonical: `https://pyrow.in/products/${prod.slug}`,
-        keywords: `${prod.name}, ${prod.shortName}, ${prod.name} Tamil Nadu, ${prod.name} Puducherry, Pyrow`,
+        keywords: `${prod.name}, Best ${prod.name}, ${prod.shortName}, ${prod.name} India, ${prod.name} Tamil Nadu, ${prod.name} Puducherry, Pyrow`,
       };
     }
   }
@@ -181,10 +181,10 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     const svc = SERVICE_BY_SLUG[svcSlug];
     if (svc) {
       return {
-        title: `${svc.name} (${svc.shortName}) — Complete Guide | Pyrow`,
-        description: svc.summary,
+        title: `Best ${svc.name} (${svc.shortName}) — Complete Guide | Pyrow`,
+        description: `${svc.summary} Starting ${svc.startingPrice}.`,
         canonical: `https://pyrow.in/services/${svc.slug}`,
-        keywords: `${svc.name}, ${svc.shortName}, ${svc.name} Tamil Nadu, ${svc.name} Puducherry, Pyrow`,
+        keywords: `${svc.name}, Best ${svc.name}, ${svc.shortName}, ${svc.name} India, ${svc.name} Tamil Nadu, ${svc.name} Puducherry, Pyrow`,
       };
     }
   }
@@ -220,10 +220,10 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
 
     if (loc && item) {
       return {
-        title: `${item.name} in ${loc.name} | Pyrow`,
-        description: `${item.tagline} in ${loc.name} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 3).join(', ')} with full setup and local support.`,
+        title: `Best ${item.name} in ${loc.name} — ${item.shortName} | Pyrow`,
+        description: `${item.tagline} in ${loc.name} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')} across ${loc.nearbyAreas.slice(0, 4).join(', ')} with fast setup and local support.`,
         canonical: `https://pyrow.in/locations/${loc.slug}/${item.slug}`,
-        keywords: `${item.name} in ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}, ${loc.region}`,
+        keywords: `${item.name} in ${loc.name}, Best ${item.name} ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}, ${loc.region}`,
       };
     }
 
