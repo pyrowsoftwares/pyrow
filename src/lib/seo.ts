@@ -219,20 +219,26 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     const item = prod || svc;
 
     if (loc && item) {
+      const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
+      const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
+      const aliasKw = isPuducherry ? `, ${item.name} in Pondicherry, ${item.shortName} Pondicherry, Pondicherry ${item.name}` : '';
       return {
-        title: `Best ${item.name} in ${loc.name} — ${item.shortName} | Pyrow`,
-        description: `${item.tagline} in ${loc.name} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')} across ${loc.nearbyAreas.slice(0, 4).join(', ')} with fast setup and local support.`,
+        title: `Best ${item.name} in ${locTitle} — ${item.shortName} | Pyrow`,
+        description: `${item.tagline} in ${locTitle} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')} across ${loc.nearbyAreas.slice(0, 4).join(', ')} with fast setup and local support.`,
         canonical: `https://pyrow.in/locations/${loc.slug}/${item.slug}`,
-        keywords: `${item.name} in ${loc.name}, Best ${item.name} ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}, ${loc.region}`,
+        keywords: `${item.name} in ${loc.name}, Best ${item.name} ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}${aliasKw}, ${loc.region}`,
       };
     }
 
     if (loc) {
+      const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
+      const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
+      const aliasKw = isPuducherry ? `, Software Company Pondicherry, POS Software Pondicherry, CRM Pondicherry` : '';
       return {
-        title: `POS, Billing, CRM, ERP & Websites in ${loc.name} | Pyrow`,
+        title: `POS, Billing, CRM, ERP & Websites in ${locTitle} | Pyrow`,
         description: `${loc.localContext} Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
         canonical: `https://pyrow.in/locations/${loc.slug}`,
-        keywords: `Software Company ${loc.name}, POS Software ${loc.name}, GST Billing Software ${loc.name}, Website ${loc.name}`,
+        keywords: `Software Company ${loc.name}, POS Software ${loc.name}, GST Billing Software ${loc.name}, Website ${loc.name}${aliasKw}`,
       };
     }
   }

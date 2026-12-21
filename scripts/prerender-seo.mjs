@@ -307,13 +307,16 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
     const locRoute = `/locations/${loc.slug}`;
     const locPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' || loc.slug === 'puducherry-ut' ? '0.95' : loc.priority === 'P1' ? '0.85' : '0.75';
 
-    const locAreaServed = loc.region === 'Global' ? loc.name : `${loc.name}, ${loc.region}, India`;
+    const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
+    const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
+    const locAliasKw = isPuducherry ? ', Pondicherry, Software Company Pondicherry, CRM Pondicherry, POS Pondicherry' : '';
+    const locAreaServed = loc.region === 'Global' ? loc.name : isPuducherry ? `${loc.name} (Pondicherry), India` : `${loc.name}, ${loc.region}, India`;
     seoPages.push({
       route: locRoute,
-      title: `Best POS, Billing, CRM & ERP Software in ${loc.name} | Pyrow`,
+      title: `Best POS, Billing, CRM & ERP Software in ${locTitle} | Pyrow`,
       description: `${loc.localContext} Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
-      keywords: `Software Company ${loc.name}, Best POS Software ${loc.name}, GST Billing Software ${loc.name}, ERP ${loc.name}, CRM ${loc.name}`,
-      h1: `Business Software & Digital Growth in ${loc.name}`,
+      keywords: `Software Company ${loc.name}, Best POS Software ${loc.name}, GST Billing Software ${loc.name}, ERP ${loc.name}, CRM ${loc.name}${locAliasKw}`,
+      h1: `Business Software & Digital Growth in ${locTitle}`,
       bodyHtml: `
         <p>${escapeHtml(loc.localContext)}</p>
         <h2>Key Industries Served in ${escapeHtml(loc.name)}</h2>
@@ -346,10 +349,10 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
 
       seoPages.push({
         route: combRoute,
-        title: `Best ${prod.name} in ${loc.name} — ${prod.shortName} | Pyrow`,
-        description: `${prod.tagline} in ${loc.name} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')}. Fast local onboarding across ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
-        keywords: `${prod.name} in ${loc.name}, Best ${prod.name} ${loc.name}, ${prod.shortName} ${loc.name}, ${loc.name} ${prod.name}, ${loc.nearbyAreas.slice(0, 3).join(', ')}, ${loc.region}`,
-        h1: `Best ${prod.name} in ${loc.name} (${prod.shortName})`,
+        title: `Best ${prod.name} in ${locTitle} — ${prod.shortName} | Pyrow`,
+        description: `${prod.tagline} in ${locTitle} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')}. Fast local onboarding across ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
+        keywords: `${prod.name} in ${loc.name}, Best ${prod.name} ${loc.name}, ${prod.shortName} ${loc.name}, ${loc.name} ${prod.name}${isPuducherry ? `, ${prod.name} in Pondicherry, ${prod.shortName} Pondicherry, Best ${prod.name} Pondicherry` : ''}, ${loc.nearbyAreas.slice(0, 3).join(', ')}, ${loc.region}`,
+        h1: `Best ${prod.name} in ${locTitle} (${prod.shortName})`,
         bodyHtml: `
           <p>${escapeHtml(prod.summary)} Deployed across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}) for ${escapeHtml(loc.keyIndustries.join(', '))}.</p>
           <h2>Key Features of ${escapeHtml(prod.name)} in ${escapeHtml(loc.name)}</h2>
@@ -413,10 +416,10 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
         const svcPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.88' : '0.82';
         seoPages.push({
           route: svcRoute,
-          title: `Best ${svc.name} in ${loc.name} — ${svc.shortName} | Pyrow`,
-          description: `${svc.tagline} in ${loc.name} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 4).join(', ')} with transparent pricing and dedicated support.`,
-          keywords: `${svc.name} in ${loc.name}, Best ${svc.name} ${loc.name}, ${svc.shortName} ${loc.name}, ${loc.name} ${svc.name}, ${loc.region}`,
-          h1: `Best ${svc.name} in ${loc.name}`,
+          title: `Best ${svc.name} in ${locTitle} — ${svc.shortName} | Pyrow`,
+          description: `${svc.tagline} in ${locTitle} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 4).join(', ')} with transparent pricing and dedicated support.`,
+          keywords: `${svc.name} in ${loc.name}, Best ${svc.name} ${loc.name}, ${svc.shortName} ${loc.name}, ${loc.name} ${svc.name}${isPuducherry ? `, ${svc.name} in Pondicherry, Best ${svc.name} Pondicherry` : ''}, ${loc.region}`,
+          h1: `Best ${svc.name} in ${locTitle}`,
           bodyHtml: `
             ${buildRichItemBodyHtml(svc, `${loc.name} (${loc.nearbyAreas.join(', ')})`)}
             <nav><a href="/locations/${loc.slug}">All Solutions in ${escapeHtml(loc.name)}</a></nav>`,

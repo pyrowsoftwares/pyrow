@@ -1653,10 +1653,10 @@ export const REGIONAL_LOCATIONS: RegionalLocationInfo[] = [
     kind: 'state',
     priority: 'P0',
     highlight: true,
-    nearbyAreas: ['Puducherry', 'Karaikal', 'Oulgaret', 'Villianur', 'Ariyankuppam', 'Mahe', 'Yanam'],
+    nearbyAreas: ['Puducherry', 'Pondicherry', 'Karaikal', 'Oulgaret', 'Villianur', 'Ariyankuppam', 'Mahe', 'Yanam'],
     keyIndustries: ['Hospitality & Resorts', 'Retail & Supermarkets', 'Healthcare Clinics', 'Wholesale Distribution', 'Education'],
     localContext:
-      'Dedicated software and digital growth support across Puducherry, Karaikal, and surrounding Union Territory business hubs with quick onboarding.',
+      'Dedicated software and digital growth support across Puducherry (Pondicherry), Karaikal, and surrounding Union Territory business hubs with quick onboarding.',
   },
   {
     slug: 'tamil-nadu',
@@ -1677,12 +1677,12 @@ export const REGIONAL_LOCATIONS: RegionalLocationInfo[] = [
     name: 'Puducherry',
     region: 'Puducherry UT',
     kind: 'city',
-    priority: 'P1',
+    priority: 'P0',
     highlight: true,
-    nearbyAreas: ['White Town', 'Mission Street', 'Lawspet', 'Muthialpet', 'Oulgaret', 'Villianur', 'Ariyankuppam', 'Auroville'],
+    nearbyAreas: ['Pondicherry', 'White Town', 'Mission Street', 'Lawspet', 'Muthialpet', 'Oulgaret', 'Villianur', 'Ariyankuppam', 'Auroville'],
     keyIndustries: ['Boutique Retail & Showrooms', 'Cafes, Restaurants & Resorts', 'Pharmacies & Clinics', 'Wholesale Traders'],
     localContext:
-      'Built for Puducherry retail stores, Mission Street showrooms, White Town cafes & hotels, and growing service businesses.',
+      'Built for Puducherry (Pondicherry) retail stores, Mission Street showrooms, White Town cafes & hotels, and growing service businesses.',
   },
   {
     slug: 'karaikal',
@@ -3791,6 +3791,9 @@ if (LOCATION_BY_SLUG['tiruchirappalli']) {
 }
 if (LOCATION_BY_SLUG['tirunelveli']) {
   LOCATION_BY_SLUG['thirunelveli'] = LOCATION_BY_SLUG['tirunelveli'];
+}
+if (LOCATION_BY_SLUG['puducherry']) {
+  LOCATION_BY_SLUG['pondicherry'] = LOCATION_BY_SLUG['puducherry'];
 }
 
 export const PRODUCT_BY_SLUG: Record<string, MainProductInfo> = Object.fromEntries(
