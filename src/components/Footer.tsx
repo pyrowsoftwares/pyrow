@@ -352,69 +352,83 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </motion.div>
 
-        {/* Dedicated Clean Service Regions & Countries Bar */}
-        <div className="py-6 border-b border-slate-200 dark:border-white/10 space-y-3.5 text-xs">
+        {/* Dedicated Single-Line Service Regions & Countries Bar */}
+        <div className="py-6 border-b border-slate-200 dark:border-white/10 space-y-3 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <a
               href="/locations"
               onClick={(e) => { e.preventDefault(); handleLink('/locations'); }}
-              className="w-32 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white hover:text-violet-500 transition-colors"
+              className="w-28 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white hover:text-violet-500 transition-colors"
             >
               India Hubs
             </a>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
               {[
                 { label: 'Puducherry', path: '/locations/puducherry' },
                 { label: 'Karaikal', path: '/locations/karaikal' },
                 { label: 'Tamil Nadu', path: '/locations/tamil-nadu' },
                 { label: 'Chennai', path: '/locations/chennai' },
                 { label: 'Coimbatore', path: '/locations/coimbatore' },
-                { label: 'Trichy', path: '/locations/tiruchirappalli' },
                 { label: 'Madurai', path: '/locations/madurai' },
-                { label: 'Tirunelveli', path: '/locations/tirunelveli' },
                 { label: 'Bengaluru', path: '/locations/bengaluru' },
                 { label: 'Hyderabad', path: '/locations/hyderabad' },
-                { label: 'Kochi', path: '/locations/kochi' },
                 { label: 'Mumbai', path: '/locations/mumbai' },
-                { label: 'Pune', path: '/locations/pune' },
-                { label: 'Delhi NCR', path: '/locations/delhi-ncr' },
               ].map((loc) => (
                 <a
                   key={loc.path}
                   href={loc.path}
                   onClick={(e) => { e.preventDefault(); handleLink(loc.path); }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                  className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
                 >
                   {loc.label}
                 </a>
               ))}
+              <a
+                href="/locations"
+                onClick={(e) => { e.preventDefault(); handleLink('/locations'); }}
+                className="whitespace-nowrap px-2.5 py-1 rounded-lg text-violet-600 dark:text-violet-400 font-semibold hover:underline"
+              >
+                View All →
+              </a>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-            <span className="w-32 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <a
+              href="/locations"
+              onClick={(e) => { e.preventDefault(); handleLink('/locations'); }}
+              className="w-28 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white hover:text-violet-500 transition-colors"
+            >
               Countries
-            </span>
-            <div className="flex flex-wrap gap-2">
+            </a>
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
               {[
                 { label: 'India', path: '/locations/india' },
                 { label: 'UAE', path: '/locations/uae' },
                 { label: 'Singapore', path: '/locations/singapore' },
                 { label: 'Malaysia', path: '/locations/malaysia' },
-                { label: 'United Kingdom', path: '/locations/united-kingdom' },
-                { label: 'United States', path: '/locations/united-states' },
+                { label: 'UK', path: '/locations/united-kingdom' },
+                { label: 'USA', path: '/locations/united-states' },
                 { label: 'Canada', path: '/locations/canada' },
                 { label: 'Australia', path: '/locations/australia' },
+                { label: 'Germany', path: '/locations/germany' },
               ].map((country) => (
                 <a
                   key={country.path}
                   href={country.path}
                   onClick={(e) => { e.preventDefault(); handleLink(country.path); }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                  className="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
                 >
                   {country.label}
                 </a>
               ))}
+              <a
+                href="/locations"
+                onClick={(e) => { e.preventDefault(); handleLink('/locations'); }}
+                className="whitespace-nowrap px-2.5 py-1 rounded-lg text-violet-600 dark:text-violet-400 font-semibold hover:underline"
+              >
+                All 60 →
+              </a>
             </div>
           </div>
         </div>
