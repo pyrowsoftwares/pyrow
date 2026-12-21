@@ -161,75 +161,78 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          {/* Column 2: Company & Architecture (lg:col-span-3) */}
-          <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-mono font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Company & Culture
-            </h4>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400 font-sans">
-              <li>
-                <button
-                  onClick={() => handleLink('/about')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
-                >
-                  About Pyrow
-                </button>
-              </li>
-              {/* Founder & Leadership (Commented out as requested) */}
-              {/*
-              <li>
-                <button
-                  onClick={() => handleLink('/founder')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
-                >
-                  Founder & Leadership
-                </button>
-              </li>
-              */}
-              <li>
-                <button
-                  onClick={() => handleLink('/philosophy')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
-                >
-                  Philosophy & Core Rules
-                </button>
-              </li>
-              {/* Engineering Squads / Team (Commented out as requested) */}
-              {/*
-              <li>
-                <button
-                  onClick={() => handleLink('/team')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
-                >
-                  Engineering Squads
-                </button>
-              </li>
-              */}
-              <li>
-                <button
-                  onClick={() => handleLink('/why-we-exist')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
-                >
-                  Why We Exist
-                </button>
-              </li>
-              {/* Careers (Hidden as requested)
-              <li>
-                <button
-                  onClick={() => handleLink('/careers')}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left font-medium text-violet-600 dark:text-violet-400"
-                >
-                  Careers (We're Hiring)
-                </button>
-              </li>
-              */}
-            </ul>
+          {/* Column 2: Company & Resources (lg:col-span-2) */}
+          <div className="lg:col-span-2 space-y-5">
+            <div className="space-y-3">
+              <h4 className="text-xs font-mono font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                Company
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400 font-sans">
+                <li>
+                  <button
+                    onClick={() => handleLink('/about')}
+                    className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                  >
+                    About Pyrow
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => handleLink('/philosophy')}
+                    className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                  >
+                    Philosophy &amp; Core Rules
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => handleLink('/why-we-exist')}
+                    className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
+                  >
+                    Why We Exist
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-xs font-mono font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                Resources
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400 font-sans">
+                <li>
+                  <a href="/pricing" onClick={(e) => { e.preventDefault(); handleLink('/pricing'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
+                    Pricing &amp; Plans
+                  </a>
+                </li>
+                <li>
+                  <a href="/tools" onClick={(e) => { e.preventDefault(); handleLink('/tools'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
+                    Free GST &amp; ROAS Tools
+                  </a>
+                </li>
+                <li>
+                  <a href="/templates" onClick={(e) => { e.preventDefault(); handleLink('/templates'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
+                    Business Templates
+                  </a>
+                </li>
+                <li>
+                  <a href="/compare" onClick={(e) => { e.preventDefault(); handleLink('/compare'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
+                    Compare Pyrow
+                  </a>
+                </li>
+                <li>
+                  <a href="/alternatives" onClick={(e) => { e.preventDefault(); handleLink('/alternatives'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
+                    Better Alternatives
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          {/* Column 3: Products & Software (lg:col-span-2) */}
-          <div className="lg:col-span-2 space-y-3">
+          {/* Column 3: Software & Solutions (lg:col-span-3) */}
+          <div className="lg:col-span-3 space-y-3">
             <h4 className="text-xs font-mono font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-              Software & Solutions
+              Software &amp; Solutions
             </h4>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400 font-sans">
               <li>
@@ -237,7 +240,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLink('/services')}
                   className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left font-semibold text-violet-600 dark:text-violet-400"
                 >
-                  Services & Marketing Suite
+                  Services &amp; Marketing Suite
                 </button>
               </li>
               <li>
@@ -249,111 +252,28 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
-                <a
-                  href="/products/pos-software"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/products/pos-software');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
+                <a href="/products/pos-software" onClick={(e) => { e.preventDefault(); handleLink('/products/pos-software'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
                   Retail POS &amp; Billing
                 </a>
               </li>
               <li>
-                <a
-                  href="/products/erp-software"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/products/erp-software');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
+                <a href="/products/erp-software" onClick={(e) => { e.preventDefault(); handleLink('/products/erp-software'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
                   Enterprise Cloud ERP
                 </a>
               </li>
               <li>
-                <a
-                  href="/industries"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/industries');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
+                <a href="/industries" onClick={(e) => { e.preventDefault(); handleLink('/industries'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
                   Industries We Serve
                 </a>
               </li>
               <li>
-                <a
-                  href="/integrations"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/integrations');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
+                <a href="/integrations" onClick={(e) => { e.preventDefault(); handleLink('/integrations'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
                   Integrations &amp; APIs
                 </a>
               </li>
               <li>
-                <a
-                  href="/compare"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/compare');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Compare Pyrow
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/tools"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/tools');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Free GST &amp; ROAS Tools
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/templates"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/templates');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Business Templates
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/platforms"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/platforms');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
+                <a href="/platforms" onClick={(e) => { e.preventDefault(); handleLink('/platforms'); }} className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors">
                   Platforms &amp; Tech Stack
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/alternatives"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/alternatives');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Better Alternatives
                 </a>
               </li>
               <li>
@@ -361,7 +281,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLink('/case-studies')}
                   className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
                 >
-                  Case Studies & Metrics
+                  Case Studies &amp; Metrics
                 </button>
               </li>
               <li>
@@ -369,121 +289,8 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => handleLink('/portfolio')}
                   className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left"
                 >
-                  Portfolio & Clients
+                  Portfolio &amp; Clients
                 </button>
-              </li>
-              <li>
-                <a
-                  href="/pricing"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/pricing');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Pricing &amp; Plans
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/locations"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations');
-                  }}
-                  className="hover:text-violet-600 dark:hover:text-purple-400 transition-colors text-left inline-block"
-                >
-                  Puducherry, Karaikal &amp; TN
-                </a>
-              </li>
-              <li className="flex flex-wrap gap-x-2 gap-y-1 pt-0.5 text-[11px]">
-                <a
-                  href="/locations/puducherry"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/puducherry');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Puducherry
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/karaikal"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/karaikal');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Karaikal
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/tamil-nadu"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/tamil-nadu');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Tamil Nadu
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/chennai"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/chennai');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Chennai
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/coimbatore"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/coimbatore');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Coimbatore
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/tiruchirappalli"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/tiruchirappalli');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Trichy
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/madurai"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/madurai');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Madurai
-                </a>
-                <span>•</span>
-                <a
-                  href="/locations/tirunelveli"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLink('/locations/tirunelveli');
-                  }}
-                  className="hover:text-violet-500 underline-offset-2 hover:underline"
-                >
-                  Tirunelveli
-                </a>
               </li>
             </ul>
           </div>
@@ -544,6 +351,73 @@ export const Footer: React.FC<FooterProps> = ({
             )}
           </div>
         </motion.div>
+
+        {/* Dedicated Clean Service Regions & Countries Bar */}
+        <div className="py-6 border-b border-slate-200 dark:border-white/10 space-y-3.5 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <a
+              href="/locations"
+              onClick={(e) => { e.preventDefault(); handleLink('/locations'); }}
+              className="w-32 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white hover:text-violet-500 transition-colors"
+            >
+              India Hubs
+            </a>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'Puducherry', path: '/locations/puducherry' },
+                { label: 'Karaikal', path: '/locations/karaikal' },
+                { label: 'Tamil Nadu', path: '/locations/tamil-nadu' },
+                { label: 'Chennai', path: '/locations/chennai' },
+                { label: 'Coimbatore', path: '/locations/coimbatore' },
+                { label: 'Trichy', path: '/locations/tiruchirappalli' },
+                { label: 'Madurai', path: '/locations/madurai' },
+                { label: 'Tirunelveli', path: '/locations/tirunelveli' },
+                { label: 'Bengaluru', path: '/locations/bengaluru' },
+                { label: 'Hyderabad', path: '/locations/hyderabad' },
+                { label: 'Kochi', path: '/locations/kochi' },
+                { label: 'Mumbai', path: '/locations/mumbai' },
+                { label: 'Pune', path: '/locations/pune' },
+                { label: 'Delhi NCR', path: '/locations/delhi-ncr' },
+              ].map((loc) => (
+                <a
+                  key={loc.path}
+                  href={loc.path}
+                  onClick={(e) => { e.preventDefault(); handleLink(loc.path); }}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                >
+                  {loc.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <span className="w-32 shrink-0 font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Countries
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'India', path: '/locations/india' },
+                { label: 'UAE', path: '/locations/uae' },
+                { label: 'Singapore', path: '/locations/singapore' },
+                { label: 'Malaysia', path: '/locations/malaysia' },
+                { label: 'United Kingdom', path: '/locations/united-kingdom' },
+                { label: 'United States', path: '/locations/united-states' },
+                { label: 'Canada', path: '/locations/canada' },
+                { label: 'Australia', path: '/locations/australia' },
+              ].map((country) => (
+                <a
+                  key={country.path}
+                  href={country.path}
+                  onClick={(e) => { e.preventDefault(); handleLink(country.path); }}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                >
+                  {country.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
 
         {/* Legal & Copyright */}
         <motion.div

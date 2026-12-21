@@ -13,7 +13,7 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
   onOpenDemoRequest,
 }) => {
   const { navigate } = useRouter();
-  const [regionFilter, setRegionFilter] = useState<'all' | 'Puducherry UT' | 'Tamil Nadu'>('all');
+  const [regionFilter, setRegionFilter] = useState<'all' | 'Puducherry UT' | 'Tamil Nadu' | 'India' | 'Global'>('all');
   const [query, setQuery] = useState('');
 
   const go = (e: React.MouseEvent, path: string) => {
@@ -41,18 +41,33 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
     []
   );
 
+  const globalCountries = useMemo(
+    () => REGIONAL_LOCATIONS.filter((l) => l.region === 'Global'),
+    []
+  );
+
+  const indiaStates = useMemo(
+    () => REGIONAL_LOCATIONS.filter((l) => l.region === 'India' && l.kind === 'state'),
+    []
+  );
+
+  const indiaCities = useMemo(
+    () => REGIONAL_LOCATIONS.filter((l) => l.region === 'India' && l.kind === 'city'),
+    []
+  );
+
   return (
     <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14">
       {/* Hero */}
       <section className="text-center max-w-4xl mx-auto space-y-5">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-xs font-mono font-bold uppercase tracking-wider">
           <Globe2 className="w-3.5 h-3.5" />
-          <span>Puducherry, Karaikal &amp; All 38 Tamil Nadu Districts</span>
+          <span>Puducherry, Tamil Nadu &amp; Global Countries</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-slate-900 dark:text-white leading-[1.1]">
           Enterprise POS, GST Billing, CRM &amp; ERP Across{' '}
           <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-500 bg-clip-text text-transparent">
-            Puducherry, Karaikal &amp; Tamil Nadu
+            India &amp; Global Markets
           </span>
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-400 max-w-2xl mx-auto leading-relaxed">
@@ -188,6 +203,90 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
         </div>
       </section>
 
+      {/* Top Indian States & Metro Cities */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-violet-500" />
+            <span>Major Indian States &amp; Metro Cities ({indiaStates.length + indiaCities.length})</span>
+          </h2>
+          <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">
+            Pan-India POS, GST Billing, ERP, Websites &amp; Digital Growth
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {indiaStates.map((st) => (
+            <a
+              key={st.slug}
+              href={`/locations/${st.slug}`}
+              onClick={(e) => go(e, `/locations/${st.slug}`)}
+              className="px-3 py-1.5 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs font-mono font-bold text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 hover:border-violet-500/50 transition-colors"
+            >
+              {st.name}
+            </a>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {indiaCities.map((city) => (
+            <a
+              key={city.slug}
+              href={`/locations/${city.slug}`}
+              onClick={(e) => go(e, `/locations/${city.slug}`)}
+              className="px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono font-semibold text-slate-700 dark:text-zinc-200 hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+            >
+              {city.name}
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* Global Countries We Serve */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
+            <Globe2 className="w-5 h-5 text-emerald-500" />
+            <span>Global Countries We Serve ({globalCountries.length})</span>
+          </h2>
+          <span className="text-xs font-mono text-slate-500 dark:text-zinc-400">
+            Dedicated remote engineering, POS/ERP &amp; growth marketing
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {globalCountries.map((country) => (
+            <a
+              key={country.slug}
+              href={`/locations/${country.slug}`}
+              onClick={(e) => go(e, `/locations/${country.slug}`)}
+              className="group p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-emerald-500/60 hover:shadow-[0_18px_40px_-12px_rgba(16,185,129,0.22)] dark:hover:shadow-[0_0_32px_-10px_rgba(16,185,129,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold font-display text-slate-900 dark:text-white group-hover:text-emerald-500 transition-colors">
+                    {country.name}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-mono font-bold">
+                    GLOBAL
+                  </span>
+                </div>
+                <p className="text-[11px] font-mono text-violet-600 dark:text-violet-400">
+                  {country.nearbyAreas.slice(0, 3).join(' • ')}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                  {country.localContext}
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                <span>View Solutions</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* Full Searchable Directory */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -213,16 +312,15 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
               />
             </div>
 
-            {(['all', 'Puducherry UT', 'Tamil Nadu'] as const).map((rf) => (
+            {(['all', 'Puducherry UT', 'Tamil Nadu', 'India', 'Global'] as const).map((rf) => (
               <button
                 key={rf}
                 type="button"
                 onClick={() => setRegionFilter(rf)}
-                className={`px-3 py-2 rounded-xl text-xs font-mono font-bold cursor-pointer border transition-colors ${
-                  regionFilter === rf
-                    ? 'bg-violet-600 text-white border-violet-500'
-                    : 'bg-white dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:border-violet-500/40'
-                }`}
+                className={`px-3 py-2 rounded-xl text-xs font-mono font-bold cursor-pointer border transition-colors ${regionFilter === rf
+                  ? 'bg-violet-600 text-white border-violet-500'
+                  : 'bg-white dark:bg-white/5 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:border-violet-500/40'
+                  }`}
               >
                 {rf === 'all' ? 'All Regions' : rf}
               </button>
@@ -253,6 +351,10 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
                   {loc.priority}
                 </span>
               </div>
+
+              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                {loc.localContext}
+              </p>
 
               <div className="flex flex-wrap gap-1.5">
                 {loc.keyIndustries.slice(0, 3).map((ind) => (
