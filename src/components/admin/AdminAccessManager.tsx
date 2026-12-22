@@ -11,6 +11,7 @@ export const ALL_ADMIN_TABS: { id: string; label: string; group: string }[] = [
   { id: 'billing', label: 'Billing & GST', group: 'Sales' },
   { id: 'social', label: 'Social Content Engine', group: 'Marketing' },
   { id: 'manual-social', label: 'Manual Post Queue', group: 'Marketing' },
+  { id: 'email-promotions', label: 'Email Promotions', group: 'Marketing' },
   { id: 'messages', label: 'Contact Messages', group: 'Comms' },
   { id: 'emails', label: 'Email Audit Ledger', group: 'Comms' },
   { id: 'whatsapp', label: 'WhatsApp API', group: 'Comms' },

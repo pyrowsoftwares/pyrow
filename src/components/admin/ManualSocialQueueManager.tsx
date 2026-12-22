@@ -214,11 +214,11 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
           .from('manual_social_posts')
           .insert({ ...payload, status: 'pending' });
         if (error) throw error;
-        await showAlert({
-          title: isMasterAdmin ? 'Queued for Auto-Post Cron ✓' : 'Post Scheduled ✓',
-          text: `Scheduled for ${payload.scheduled_date} at ${formatTime12h(payload.scheduled_time)} IST.`,
-          icon: 'success',
-        });
+      await showAlert({
+        title: isMasterAdmin ? 'Added to Queue ✓' : 'Post Saved ✓',
+        text: `Queued for ${payload.scheduled_date} at ${formatTime12h(payload.scheduled_time)} IST. Click "Trigger Now" whenever you want to publish.`,
+        icon: 'success',
+      });
       }
 
       resetForm();
@@ -317,6 +317,19 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     }
   };
 
+  const handleTriggerNext = async () => {
+    const nextPost = posts.find((p) => p.status === 'pending');
+    if (!nextPost) {
+      await showAlert({
+        title: 'Queue Empty',
+        text: 'No pending posts in the queue right now. Upload a post first.',
+        icon: 'info',
+      });
+      return;
+    }
+    await handlePostNow(nextPost);
+  };
+
   const handleCopyCaption = async (post: ManualSocialPost) => {
     const fullText = [post.caption, post.hashtags].filter(Boolean).join('\n\n');
     try {
@@ -344,17 +357,17 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
       {/* Header Banner */}
       <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[11px] font-mono font-bold">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
             <Clock className="w-3 h-3" />
-            <span>{isMasterAdmin ? 'AUTO CRON • CUSTOM DATE & TIME (15m CHECK)' : 'AUTO-PUBLISH • CHOOSE DATE & TIME'}</span>
+            <span>{isMasterAdmin ? 'MANUAL QUEUE • TRIGGER ON DEMAND' : 'POST QUEUE • MANUAL PUBLISH'}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
-            {isMasterAdmin ? 'Manual Post Queue (Image + Caption + Schedule)' : 'Scheduled Social Posts'}
+            {isMasterAdmin ? 'Manual Post Queue (Image + Caption)' : 'Social Post Queue'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
             {isMasterAdmin
-              ? 'Upload images to Cloudinary with exact captions, pick any date & time (IST), or click Post Now to trigger Buffer immediately.'
-              : 'Upload your post image and caption, choose any date & time, or click Post Now to publish immediately.'}
+              ? 'Upload images to Cloudinary with exact captions and keep them queued with date & time. Posts only publish when you click Trigger Now (via Buffer).'
+              : 'Upload your post image and caption here to keep it ready in your queue. Click Trigger Now whenever you want to publish it to LinkedIn & Instagram.'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -366,6 +379,15 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleTriggerNext}
+            disabled={Boolean(postingNowId) || stats.queued === 0}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>{postingNowId ? 'Triggering...' : 'Trigger Now'}</span>
           </button>
           <button
             type="button"
@@ -590,9 +612,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
                     ? 'Uploading & Saving...'
                     : editingId
                       ? 'Save Changes'
-                      : isMasterAdmin
-                        ? 'Queue for Morning Cron'
-                        : 'Schedule Post'}
+                      : 'Add to Queue'}
                 </button>
               </div>
             </div>
@@ -720,7 +740,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
                         title="Publish immediately"
                       >
                         <Zap className={`w-3 h-3 ${postingNowId === post.id ? 'animate-pulse' : ''}`} />
-                        <span>{postingNowId === post.id ? 'Posting...' : 'Post Now'}</span>
+                        <span>{postingNowId === post.id ? 'Posting...' : 'Trigger Now'}</span>
                       </button>
                       <button
                         type="button"

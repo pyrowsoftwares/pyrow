@@ -69,6 +69,7 @@ import {
 import { SocialContentManager } from '../components/admin/SocialContentManager';
 import { ManualSocialQueueManager } from '../components/admin/ManualSocialQueueManager';
 import { AdminAccessManager } from '../components/admin/AdminAccessManager';
+import { EmailPromotionsManager } from '../components/admin/EmailPromotionsManager';
 import {
   supabase,
   EnquiryRecord,
@@ -90,7 +91,7 @@ import { ClientProjectsTab } from '../components/admin/ClientProjectsTab';
 import { ClientProjectRecord, ClientActivityLogRecord } from '../lib/clientService';
 import { HrEmployee, HrTask, HrTaskDailyUpdate, HrTaskSubmission } from '../lib/hrService';
 
-type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social' | 'manual-social' | 'access';
+type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social' | 'manual-social' | 'email-promotions' | 'access';
 
 interface SoftwarePackagePreset {
   name: string;
@@ -336,6 +337,9 @@ const TAB_ALIASES: Record<string, AdminTab> = {
   'manual-social': 'manual-social',
   'manual-posts': 'manual-social',
   manual: 'manual-social',
+  'email-promotions': 'email-promotions',
+  promotions: 'email-promotions',
+  newsletter: 'email-promotions',
   access: 'access',
   permissions: 'access',
   rbac: 'access',
@@ -2978,6 +2982,7 @@ export const AdminPage: React.FC = () => {
           { id: 'billing', label: `Billing (${invoices.length})` },
           { id: 'social', label: 'Social 365' },
           { id: 'manual-social', label: 'Manual Posts' },
+          { id: 'email-promotions', label: 'Email Promos' },
           { id: 'messages', label: `Inbox (${contactMessages.length})` },
           { id: 'emails', label: `Emails (${emailLogs.length})` },
           { id: 'whatsapp', label: 'WhatsApp' },
@@ -3027,7 +3032,8 @@ export const AdminPage: React.FC = () => {
                   { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
                   { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
                   { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-400" />, badge: '365' },
-                  { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-400" />, badge: 'CRON' },
+                  { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-400" />, badge: 'QUEUE' },
+                  { id: 'email-promotions', label: 'Email Promotions', icon: <Mail className="w-4 h-4 text-violet-400" />, badge: 'NEW' },
                   { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
                   { id: 'emails', label: 'Sent Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
                   { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageSquare className="w-4 h-4 text-emerald-400" /> },
@@ -3124,7 +3130,8 @@ export const AdminPage: React.FC = () => {
               { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
               { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
               { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-500 dark:text-pink-400" />, badge: '365' },
-              { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />, badge: 'CRON' },
+              { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />, badge: 'QUEUE' },
+              { id: 'email-promotions', label: 'Email Promotions', icon: <Mail className="w-4 h-4 text-violet-500 dark:text-violet-400" />, badge: 'NEW' },
               { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
               { id: 'emails', label: 'Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
             ].filter((item) => canAccessAdminTab(item.id)).map((item) => (
@@ -3249,7 +3256,8 @@ export const AdminPage: React.FC = () => {
               {activeTab === 'emails' && 'Sent Email Audit Ledger'}
               {activeTab === 'settings' && 'System Environment & Security'}
               {activeTab === 'social' && 'Social Media Content Engine & Autopost Calendar'}
-              {activeTab === 'manual-social' && (allowedAdminTabs === null ? 'Manual Social Post Queue (9:00 AM IST Cron)' : 'Scheduled Social Posts')}
+              {activeTab === 'manual-social' && (allowedAdminTabs === null ? 'Manual Social Post Queue' : 'Scheduled Social Posts')}
+              {activeTab === 'email-promotions' && 'Email Promotions & Template Studio'}
               {activeTab === 'access' && 'Role & Section Access Control'}
             </h1>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono flex items-center gap-2 mt-0.5">
@@ -5099,6 +5107,7 @@ export const AdminPage: React.FC = () => {
           {/* -------------------------------------------------------- */}
           {activeTab === 'social' && <SocialContentManager />}
           {activeTab === 'manual-social' && <ManualSocialQueueManager isMasterAdmin={allowedAdminTabs === null} />}
+          {activeTab === 'email-promotions' && canAccessAdminTab('email-promotions') && <EmailPromotionsManager />}
           {activeTab === 'access' && allowedAdminTabs === null && <AdminAccessManager />}
         </div>
       </div>
