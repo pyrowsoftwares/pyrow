@@ -58,10 +58,18 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   global: { headers: { Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } },
 });
 
-function getTodayIST() {
+function getNowISTParts() {
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
-  return ist.toISOString().slice(0, 10);
+  const iso = ist.toISOString();
+  return {
+    date: iso.slice(0, 10),
+    time: iso.slice(11, 16), // HH:MM in 24h IST
+  };
+}
+
+function getTodayIST() {
+  return getNowISTParts().date;
 }
 
 async function fetchNextDuePost() {
@@ -75,18 +83,23 @@ async function fetchNextDuePost() {
     return data;
   }
 
-  const todayIst = getTodayIST();
+  const { date: todayIst, time: nowTimeIst } = getNowISTParts();
   const { data, error } = await supabase
     .from('manual_social_posts')
     .select('*')
     .eq('status', 'pending')
     .lte('scheduled_date', todayIst)
     .order('scheduled_date', { ascending: true })
-    .order('created_at', { ascending: true })
-    .limit(1);
+    .order('scheduled_time', { ascending: true })
+    .order('created_at', { ascending: true });
 
   if (error) throw new Error(`Supabase fetch error: ${error.message}`);
-  return data?.[0] || null;
+  const rows = data || [];
+  const due = rows.find((r) => {
+    const postTime = (r.scheduled_time || '09:00').slice(0, 5);
+    return r.scheduled_date < todayIst || (r.scheduled_date === todayIst && postTime <= nowTimeIst);
+  });
+  return due || null;
 }
 
 function buildManualCaption(row) {

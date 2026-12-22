@@ -16,6 +16,7 @@ import {
   Upload,
   AlertCircle,
   X,
+  Zap,
   Image as ImageIcon,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -30,6 +31,7 @@ export interface ManualSocialPost {
   image_url: string;
   platforms: string[];
   scheduled_date: string;
+  scheduled_time?: string | null;
   status: 'pending' | 'completed' | 'failed' | 'paused';
   buffer_linkedin_id: string | null;
   buffer_instagram_id: string | null;
@@ -43,6 +45,22 @@ function getTodayDateString() {
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
   return ist.toISOString().slice(0, 10);
+}
+
+function getCurrentTimeIST() {
+  const now = new Date();
+  const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().slice(11, 16);
+}
+
+function formatTime12h(hhmm?: string | null) {
+  const raw = (hhmm || '09:00').slice(0, 5);
+  const [hStr, mStr] = raw.split(':');
+  const h = Number(hStr);
+  if (Number.isNaN(h)) return raw;
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mStr || '00'} ${suffix}`;
 }
 
 export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = ({
@@ -60,11 +78,13 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
   const [caption, setCaption] = useState('');
   const [hashtags, setHashtags] = useState('');
   const [scheduledDate, setScheduledDate] = useState(getTodayDateString());
+  const [scheduledTime, setScheduledTime] = useState(getCurrentTimeIST());
   const [platforms, setPlatforms] = useState<string[]>(['linkedin', 'instagram']);
   const [imageUrl, setImageUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [postingNowId, setPostingNowId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const todayIst = getTodayDateString();
@@ -103,6 +123,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     setCaption('');
     setHashtags('');
     setScheduledDate(getTodayDateString());
+    setScheduledTime(getCurrentTimeIST());
     setPlatforms(['linkedin', 'instagram']);
     setImageUrl('');
     setSelectedFile(null);
@@ -117,6 +138,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     setCaption(post.caption || '');
     setHashtags(post.hashtags || '');
     setScheduledDate(post.scheduled_date || getTodayDateString());
+    setScheduledTime((post.scheduled_time || '09:00').slice(0, 5));
     setPlatforms(post.platforms?.length ? post.platforms : ['linkedin', 'instagram']);
     setImageUrl(post.image_url || '');
     setSelectedFile(null);
@@ -176,6 +198,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
         image_url: finalImageUrl,
         platforms,
         scheduled_date: scheduledDate || getTodayDateString(),
+        scheduled_time: (scheduledTime || '09:00').slice(0, 5),
         updated_at: new Date().toISOString(),
       };
 
@@ -185,15 +208,15 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
           .update(payload)
           .eq('id', editingId);
         if (error) throw error;
-        await showAlert({ title: 'Post Updated ✓', text: 'Your manual post has been updated.', icon: 'success' });
+        await showAlert({ title: 'Post Updated ✓', text: 'Your scheduled post has been updated.', icon: 'success' });
       } else {
         const { error } = await supabase
           .from('manual_social_posts')
           .insert({ ...payload, status: 'pending' });
         if (error) throw error;
         await showAlert({
-          title: isMasterAdmin ? 'Queued for Morning Cron ✓' : 'Post Scheduled ✓',
-          text: `Scheduled for ${payload.scheduled_date} at 9:00 AM IST.`,
+          title: isMasterAdmin ? 'Queued for Auto-Post Cron ✓' : 'Post Scheduled ✓',
+          text: `Scheduled for ${payload.scheduled_date} at ${formatTime12h(payload.scheduled_time)} IST.`,
           icon: 'success',
         });
       }
@@ -259,6 +282,41 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     }
   };
 
+  const handlePostNow = async (post: ManualSocialPost) => {
+    const ok = await confirmAction({
+      title: 'Publish Post Now?',
+      text: `Publish "${post.title || post.caption.slice(0, 40)}" immediately to ${post.platforms.join(' & ')}?`,
+      confirmButtonText: 'Yes, Post Now',
+      cancelButtonText: 'Cancel',
+    });
+    if (!ok) return;
+
+    setPostingNowId(post.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('social-post', {
+        body: { action: 'trigger-manual', id: post.id },
+      });
+      if (error) throw new Error(error.message || 'Unable to trigger publish.');
+      if (!data?.success) throw new Error(data?.error || 'Publish failed.');
+
+      await showAlert({
+        title: 'Published Live ✓',
+        text: 'Your post has been published immediately!',
+        icon: 'success',
+      });
+      await loadPosts(true);
+    } catch (err: any) {
+      await showAlert({
+        title: 'Publish Failed',
+        text: err?.message || 'Unable to publish right now.',
+        icon: 'error',
+      });
+      await loadPosts(true);
+    } finally {
+      setPostingNowId(null);
+    }
+  };
+
   const handleCopyCaption = async (post: ManualSocialPost) => {
     const fullText = [post.caption, post.hashtags].filter(Boolean).join('\n\n');
     try {
@@ -288,15 +346,15 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-300 text-[11px] font-mono font-bold">
             <Clock className="w-3 h-3" />
-            <span>{isMasterAdmin ? 'DAILY CRON ACTIVE • 9:00 AM IST' : 'AUTO-PUBLISH • DAILY 9:00 AM IST'}</span>
+            <span>{isMasterAdmin ? 'AUTO CRON • CUSTOM DATE & TIME (15m CHECK)' : 'AUTO-PUBLISH • CHOOSE DATE & TIME'}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
-            {isMasterAdmin ? 'Manual Post Queue (Image + Caption Upload)' : 'Scheduled Social Posts'}
+            {isMasterAdmin ? 'Manual Post Queue (Image + Caption + Schedule)' : 'Scheduled Social Posts'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
             {isMasterAdmin
-              ? 'Upload your own designed images to Cloudinary with exact captions. Each morning at 9:00 AM IST, the cron automatically publishes the next queued post to LinkedIn & Instagram via Buffer.'
-              : 'Upload your post image and caption here. It will automatically publish on your chosen date at 9:00 AM to LinkedIn & Instagram.'}
+              ? 'Upload images to Cloudinary with exact captions, pick any date & time (IST), or click Post Now to trigger Buffer immediately.'
+              : 'Upload your post image and caption, choose any date & time, or click Post Now to publish immediately.'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -414,7 +472,7 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
 
             {/* Right: Caption, Hashtags, Date, Platforms */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-mono font-bold text-slate-600 dark:text-zinc-300 mb-1">
                     Internal Title (Optional)
@@ -423,19 +481,31 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., Mon - Restaurant POS Offer"
+                    placeholder="e.g., Mon - Restaurant POS"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:border-violet-500"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-mono font-bold text-slate-600 dark:text-zinc-300 mb-1">
-                    Scheduled Date (9:00 AM IST)
+                    Schedule Date
                   </label>
                   <input
                     type="date"
                     required
                     value={scheduledDate}
                     onChange={(e) => setScheduledDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-violet-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-mono font-bold text-slate-600 dark:text-zinc-300 mb-1">
+                    Schedule Time (IST)
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    value={scheduledTime}
+                    onChange={(e) => setScheduledTime(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm font-mono focus:outline-none focus:border-violet-500"
                   />
                 </div>
@@ -590,9 +660,9 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
 
                 <div className="p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-zinc-400">
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1.5">
                       <Calendar className="w-3 h-3 text-violet-500" />
-                      {post.scheduled_date}
+                      {post.scheduled_date} · {formatTime12h(post.scheduled_time)} IST
                     </span>
                     <div className="flex items-center gap-1.5">
                       {post.platforms?.includes('linkedin') && <Linkedin className="w-3.5 h-3.5 text-[#0A66C2]" />}
@@ -642,6 +712,16 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
                   </button>
                   {post.status !== 'completed' && (
                     <>
+                      <button
+                        type="button"
+                        disabled={postingNowId === post.id}
+                        onClick={() => handlePostNow(post)}
+                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        title="Publish immediately"
+                      >
+                        <Zap className={`w-3 h-3 ${postingNowId === post.id ? 'animate-pulse' : ''}`} />
+                        <span>{postingNowId === post.id ? 'Posting...' : 'Post Now'}</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEdit(post)}

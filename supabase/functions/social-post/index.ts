@@ -99,6 +99,143 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // ── 2.5 ACTION: trigger-manual (instant publish from Manual Post Queue) ──
+    if (action === "trigger-manual") {
+      const id = body.id || url.searchParams.get("id");
+      if (!id) {
+        return new Response(JSON.stringify({ success: false, error: "Missing manual post id" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const mRes = await fetch(`${SUPABASE_URL}/rest/v1/manual_social_posts?id=eq.${id}&limit=1`, {
+        headers: {
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+        },
+      });
+      const rows: any[] = await mRes.json();
+      const row = rows?.[0];
+      if (!row) {
+        return new Response(JSON.stringify({ success: false, error: "Manual post not found" }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (!BUFFER_TOKEN) {
+        throw new Error("Missing BUFFER_ACCESS_TOKEN secret");
+      }
+
+      const fullCaption = [row.caption?.trim(), row.hashtags?.trim()].filter(Boolean).join("\n\n").trim();
+      const platforms: string[] = Array.isArray(row.platforms) && row.platforms.length > 0
+        ? row.platforms
+        : ["linkedin", "instagram"];
+
+      const mutation = `
+        mutation CreatePost($input: CreatePostInput!) {
+          createPost(input: $input) {
+            ... on PostActionSuccess { post { id status } }
+            ... on InvalidInputError { message }
+            ... on UnauthorizedError { message }
+            ... on LimitReachedError { message }
+            ... on UnexpectedError { message }
+            ... on RestProxyError { message }
+          }
+        }
+      `;
+
+      const pushManual = async (channelId: string, isInstagram: boolean, retryAttempt = 0): Promise<string | null> => {
+        const text = retryAttempt === 0 ? fullCaption : `${fullCaption}\n\n${"·".repeat(retryAttempt)}`;
+        const postInput: Record<string, any> = {
+          channelId,
+          mode: BUFFER_POST_MODE || "shareNow",
+          needsApproval: false,
+          schedulingType: "automatic",
+          text,
+          assets: [{ image: { url: row.image_url } }],
+        };
+        if (isInstagram) {
+          postInput.metadata = { instagram: { type: "post", shouldShareToFeed: true } };
+        }
+        const bRes = await fetch("https://api.buffer.com/graphql", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${BUFFER_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ query: mutation, variables: { input: postInput } }),
+        });
+        const bJson = await bRes.json();
+        if (bJson.errors?.length) throw new Error(`Buffer API Error: ${bJson.errors[0]?.message}`);
+        const payload = bJson.data?.createPost;
+        if (payload?.message) {
+          if (payload.message.includes("already got this one") && retryAttempt < 2) {
+            return pushManual(channelId, isInstagram, retryAttempt + 1);
+          }
+          throw new Error(`Buffer Post Error: ${payload.message}`);
+        }
+        return payload?.post?.id || null;
+      };
+
+      let linkedinPostId: string | null = null;
+      let instagramPostId: string | null = null;
+
+      try {
+        if (platforms.includes("linkedin") && BUFFER_LINKEDIN_ID) {
+          linkedinPostId = await pushManual(BUFFER_LINKEDIN_ID, false);
+        }
+        if (platforms.includes("instagram") && BUFFER_INSTAGRAM_ID) {
+          instagramPostId = await pushManual(BUFFER_INSTAGRAM_ID, true);
+        }
+
+        await fetch(`${SUPABASE_URL}/rest/v1/manual_social_posts?id=eq.${row.id}`, {
+          method: "PATCH",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            status: "completed",
+            published_at: new Date().toISOString(),
+            buffer_linkedin_id: linkedinPostId,
+            buffer_instagram_id: instagramPostId,
+            error_message: null,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            id: row.id,
+            linkedin_post_id: linkedinPostId,
+            instagram_post_id: instagramPostId,
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      } catch (pubErr: any) {
+        await fetch(`${SUPABASE_URL}/rest/v1/manual_social_posts?id=eq.${row.id}`, {
+          method: "PATCH",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            status: "failed",
+            error_message: pubErr?.message || "Publish failed",
+            updated_at: new Date().toISOString(),
+          }),
+        });
+        throw pubErr;
+      }
+    }
+
     // ── 3. ACTION: generate-image / run-daily-post / trigger-day / trigger-next ──
     if (
       action === "generate-image" ||
