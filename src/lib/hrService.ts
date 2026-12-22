@@ -255,13 +255,22 @@ export async function fetchCurrentHrProfile(authUserId: string, email?: string):
   return null;
 }
 
+function isDeadRefreshTokenError(msg?: string): boolean {
+  if (!msg) return false;
+  return /refresh token not found|invalid refresh token|session_not_found|session not found/i.test(msg);
+}
+
 /**
  * Obtains a valid, non-expired Supabase access token (refreshing automatically when stale).
+ * Clears the local zombie session automatically when the refresh token is permanently invalid.
  */
 async function getValidAccessToken(forceRefresh = false): Promise<string> {
   if (forceRefresh) {
     const { data, error } = await supabase.auth.refreshSession();
     if (error || !data?.session?.access_token) {
+      if (isDeadRefreshTokenError(error?.message)) {
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      }
       throw new Error(error?.message || 'Authentication session expired. Please sign in again.');
     }
     return data.session.access_token;
@@ -274,14 +283,21 @@ async function getValidAccessToken(forceRefresh = false): Promise<string> {
     if (!refreshErr && refreshed?.session?.access_token) {
       return refreshed.session.access_token;
     }
+    if (isDeadRefreshTokenError(refreshErr?.message)) {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    }
     throw new Error(refreshErr?.message || 'Authentication session expired. Please sign in again.');
   }
 
   const expiresAtMs = (session.expires_at ?? 0) * 1000;
-  if (expiresAtMs > 0 && expiresAtMs - Date.now() < 60_000) {
+  if (expiresAtMs > 0 && expiresAtMs - Date.now() < 120_000) {
     const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
     if (!refreshErr && refreshed?.session?.access_token) {
       return refreshed.session.access_token;
+    }
+    if (isDeadRefreshTokenError(refreshErr?.message)) {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      throw new Error(refreshErr?.message || 'Authentication session expired. Please sign in again.');
     }
   }
 
@@ -344,8 +360,9 @@ async function invokeAuthenticatedEdgeFunction<T = any>(
     if (parsed.status === 401 || /invalid or expired session|session invalid|jwt/i.test(parsed.message)) {
       try {
         token = await getValidAccessToken(true);
-      } catch {
-        throw new Error(parsed.message || 'Authentication session expired. Please sign in again.');
+      } catch (refreshErr: any) {
+        const reason = refreshErr?.message || parsed.message || 'Session expired';
+        throw new Error(`Session expired (${reason}). Please log out and sign in again to upload images.`);
       }
       result = await supabase.functions.invoke(functionName, {
         body,
@@ -360,6 +377,9 @@ async function invokeAuthenticatedEdgeFunction<T = any>(
 
   if (result.error) {
     const parsed = await extractEdgeFunctionError(result.error, fallbackMessage);
+    if (parsed.status === 401 || /invalid or expired session|session invalid|jwt/i.test(parsed.message)) {
+      throw new Error(`${parsed.message} — Please log out and sign in again to refresh your session.`);
+    }
     throw new Error(parsed.message);
   }
   if (result.data?.error) {

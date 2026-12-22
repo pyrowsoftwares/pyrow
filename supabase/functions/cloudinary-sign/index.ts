@@ -28,6 +28,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const cloudName = Deno.env.get("CLOUDINARY_CLOUD_NAME") || "";
     const apiKey = Deno.env.get("CLOUDINARY_API_KEY") || "";
@@ -50,21 +51,66 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    // Verify JWT using adminClient first, falling back to scoped anon client if needed
+    let verifiedUser = null;
+    let lastAuthError = "";
+
     const { data: userData, error: userErr } = await adminClient.auth.getUser(jwt);
-    if (userErr || !userData?.user) {
-      return jsonResponse({ error: "Invalid or expired session" }, 401);
+    if (!userErr && userData?.user) {
+      verifiedUser = userData.user;
+    } else {
+      lastAuthError = userErr?.message || "";
+      if (anonKey) {
+        const userClient = createClient(supabaseUrl, anonKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+          global: { headers: { Authorization: `Bearer ${jwt}` } },
+        });
+        const { data: fallbackData, error: fallbackErr } = await userClient.auth.getUser();
+        if (!fallbackErr && fallbackData?.user) {
+          verifiedUser = fallbackData.user;
+        } else if (fallbackErr?.message) {
+          lastAuthError = fallbackErr.message;
+        }
+      }
     }
 
-    const callerEmail = (userData.user.email || "").toLowerCase();
+    if (!verifiedUser) {
+      return jsonResponse(
+        {
+          error: lastAuthError
+            ? `Session invalid: ${lastAuthError}`
+            : "Invalid or expired session",
+        },
+        401
+      );
+    }
+
+    const callerEmail = (verifiedUser.email || "").toLowerCase();
     const { data: callerEmp } = await adminClient
       .from("hr_employees")
       .select("id, status")
-      .or(`auth_user_id.eq.${userData.user.id},email.ilike.${callerEmail}`)
+      .or(`auth_user_id.eq.${verifiedUser.id},email.ilike.${callerEmail}`)
       .maybeSingle();
 
-    const isAllowed = callerEmail === "support@pyrow.in" || callerEmp?.status === "active";
+    let isAdminUploader = false;
+    if (callerEmail !== "support@pyrow.in" && callerEmp?.status !== "active") {
+      const { data: permRow } = await adminClient
+        .from("admin_user_permissions")
+        .select("is_super_admin, allowed_tabs")
+        .eq("email", callerEmail)
+        .maybeSingle();
+      if (permRow?.is_super_admin) {
+        isAdminUploader = true;
+      } else if (Array.isArray(permRow?.allowed_tabs)) {
+        isAdminUploader = permRow.allowed_tabs.some((tab: string) =>
+          ["email-promotions", "manual-social", "social"].includes(tab)
+        );
+      }
+    }
+
+    const isAllowed = callerEmail === "support@pyrow.in" || callerEmp?.status === "active" || isAdminUploader;
     if (!isAllowed) {
-      return jsonResponse({ error: "Only active HR staff can upload deliverables" }, 403);
+      return jsonResponse({ error: "Only active staff or authorized admins can upload images" }, 403);
     }
 
     const body = await req.json().catch(() => ({}));

@@ -1724,7 +1724,23 @@ export const AdminPage: React.FC = () => {
       fetchAllData();
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (session?.access_token) {
+        const { error: userErr } = await supabase.auth.getUser(session.access_token);
+        if (userErr && /jwt|expired|invalid|session|not found|sub claim/i.test(userErr.message || '')) {
+          const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+          if (refreshErr || !refreshed?.session) {
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            setSession(null);
+            setAllowedAdminTabs(null);
+            setLoginError('Your previous session expired. Please sign in again.');
+            setAuthLoading(false);
+            return;
+          }
+          verifyAndLoadAdmin(refreshed.session);
+          return;
+        }
+      }
       verifyAndLoadAdmin(session);
     });
 
@@ -3239,7 +3255,7 @@ export const AdminPage: React.FC = () => {
       </aside>
 
       {/* MAIN VIEW AREA */}
-      <div className="admin-dashboard-view flex-1 h-full md:h-screen overflow-y-auto bg-slate-50 dark:bg-[#04030a] text-slate-900 dark:text-slate-100 flex flex-col min-w-0">
+      <div className={`admin-dashboard-view flex-1 h-full md:h-screen ${activeTab === 'email-promotions' ? 'overflow-y-auto xl:overflow-hidden' : 'overflow-y-auto'} bg-slate-50 dark:bg-[#04030a] text-slate-900 dark:text-slate-100 flex flex-col min-w-0`}>
         {/* Top Header (MotionSites Award Standard) */}
         <header className="admin-main-header sticky top-0 z-30 bg-white/95 dark:bg-[#070512]/90 backdrop-blur-2xl border-b border-slate-200 dark:border-white/[0.08] px-4 sm:px-5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm dark:shadow-lg dark:shadow-black/40">
           <div>
@@ -3342,7 +3358,7 @@ export const AdminPage: React.FC = () => {
           </div>
         </header>
 
-        <div className="p-3.5 sm:p-5 space-y-4">
+        <div className={activeTab === 'email-promotions' ? 'p-3 sm:p-4 flex-1 min-h-0 flex flex-col' : 'p-3.5 sm:p-5 space-y-4'}>
           {/* -------------------------------------------------------- */}
           {/* TAB: OVERVIEW DASHBOARD (MotionSites High-Density Cards) */}
           {/* -------------------------------------------------------- */}

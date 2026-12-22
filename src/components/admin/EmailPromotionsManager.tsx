@@ -532,20 +532,22 @@ export const EmailPromotionsManager: React.FC = () => {
   const eligiblePreviewCount = resolveEligibleRecipients(targetGroups, parseExtraEmails()).length;
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-3.5 xl:h-full xl:min-h-0 xl:overflow-hidden">
       {/* Header */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className={`shrink-0 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3 ${subTab === 'editor' ? 'px-4 py-3' : 'p-5 sm:p-6 rounded-3xl gap-4'}`}>
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-[11px] font-mono font-bold">
-            <Mail className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-[10px] font-mono font-bold">
+            <Mail className="w-3 h-3" />
             <span>SENDER: Pyrow &lt;support@pyrow.in&gt;</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
+          <h2 className={`${subTab === 'editor' ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'} font-bold font-display text-slate-900 dark:text-white`}>
             Email Promotions &amp; Dynamic Template Studio
           </h2>
-          <p className="text-xs text-slate-500 dark:text-zinc-400">
-            Select a template, upload images to Cloudinary, customize text &amp; CTAs, preview on desktop/mobile, and send promotional campaigns from support@pyrow.in.
-          </p>
+          {subTab !== 'editor' && (
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Select a template, upload images to Cloudinary, customize text &amp; CTAs, preview on desktop/mobile, and send promotional campaigns from support@pyrow.in.
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -569,7 +571,7 @@ export const EmailPromotionsManager: React.FC = () => {
       </div>
 
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2">
+      <div className="shrink-0 flex flex-wrap gap-2">
         {[
           { id: 'campaigns', label: 'Campaigns & Analytics', icon: <BarChart3 className="w-3.5 h-3.5" /> },
           { id: 'editor', label: 'Template Editor', icon: <Edit3 className="w-3.5 h-3.5" /> },
@@ -594,7 +596,7 @@ export const EmailPromotionsManager: React.FC = () => {
 
       {/* 1. CAMPAIGNS & ANALYTICS */}
       {subTab === 'campaigns' && (
-        <div className="space-y-4">
+        <div className="space-y-4 xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1 pb-4">
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
             {[
               { label: 'Total Sent', val: analytics.totalSent, color: 'text-violet-500' },
@@ -675,9 +677,9 @@ export const EmailPromotionsManager: React.FC = () => {
 
       {/* 2. DYNAMIC TEMPLATE EDITOR + LIVE PREVIEW */}
       {subTab === 'editor' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 xl:flex-1 xl:min-h-0 xl:overflow-hidden">
           {/* Left: Settings & Blocks */}
-          <div className="xl:col-span-6 space-y-4">
+          <div className="xl:col-span-6 space-y-4 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:pr-2 pb-4">
             <div className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -784,6 +786,7 @@ export const EmailPromotionsManager: React.FC = () => {
                             className="hidden"
                             onChange={(e) => {
                               const f = e.target.files?.[0];
+                              e.target.value = '';
                               if (f) handleBlockImageUpload(block.id, f);
                             }}
                           />
@@ -968,8 +971,8 @@ export const EmailPromotionsManager: React.FC = () => {
           </div>
 
           {/* Right: Live Desktop / Mobile Preview */}
-          <div className="xl:col-span-6 xl:sticky xl:top-20 space-y-3">
-            <div className="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10">
+          <div className="xl:col-span-6 space-y-2.5 xl:h-full xl:flex xl:flex-col xl:min-h-0">
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2 text-xs font-mono font-bold">
                 <Eye className="w-4 h-4 text-violet-500" />
                 <span>Live Email Preview</span>
@@ -996,12 +999,12 @@ export const EmailPromotionsManager: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-slate-200/70 dark:bg-black/50 p-3 flex justify-center border border-slate-200 dark:border-white/10">
+            <div className="flex-1 min-h-0 overflow-hidden rounded-3xl bg-slate-200/70 dark:bg-black/50 p-3 flex justify-center border border-slate-200 dark:border-white/10">
               <iframe
                 title="Email Preview"
                 srcDoc={livePreviewHtml}
                 className={`bg-white rounded-2xl border-0 shadow-xl transition-all duration-300 ${
-                  previewMode === 'mobile' ? 'w-[375px] h-[680px]' : 'w-full h-[760px]'
+                  previewMode === 'mobile' ? 'w-[375px] max-w-full h-[640px] xl:h-full' : 'w-full h-[640px] xl:h-full'
                 }`}
               />
             </div>
@@ -1011,7 +1014,7 @@ export const EmailPromotionsManager: React.FC = () => {
 
       {/* 3. RECIPIENTS & CSV */}
       {subTab === 'recipients' && (
-        <div className="space-y-4">
+        <div className="space-y-4 xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1 pb-4">
           <form onSubmit={handleAddRecipient} className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div>
               <label className="block text-[11px] font-mono font-bold text-slate-500 mb-1">Email *</label>
@@ -1101,7 +1104,7 @@ export const EmailPromotionsManager: React.FC = () => {
 
       {/* 4. TEMPLATES LIBRARY */}
       {subTab === 'templates' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 content-start xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1 pb-4">
           {allTemplates.map((tpl) => (
             <div key={tpl.id} className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/50 transition-all flex flex-col justify-between gap-4">
               <div className="space-y-2">
