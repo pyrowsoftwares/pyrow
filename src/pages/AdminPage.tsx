@@ -21,6 +21,7 @@ import {
   Edit3,
   ExternalLink,
   Lock,
+  ShieldCheck,
   LogOut,
   RefreshCw,
   Users,
@@ -66,6 +67,8 @@ import {
   sendInvoiceEmail,
 } from '../lib/hostingerMail';
 import { SocialContentManager } from '../components/admin/SocialContentManager';
+import { ManualSocialQueueManager } from '../components/admin/ManualSocialQueueManager';
+import { AdminAccessManager } from '../components/admin/AdminAccessManager';
 import {
   supabase,
   EnquiryRecord,
@@ -87,7 +90,7 @@ import { ClientProjectsTab } from '../components/admin/ClientProjectsTab';
 import { ClientProjectRecord, ClientActivityLogRecord } from '../lib/clientService';
 import { HrEmployee, HrTask, HrTaskDailyUpdate, HrTaskSubmission } from '../lib/hrService';
 
-type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social';
+type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social' | 'manual-social' | 'access';
 
 interface SoftwarePackagePreset {
   name: string;
@@ -330,6 +333,12 @@ const TAB_ALIASES: Record<string, AdminTab> = {
   autopost: 'social',
   calendar: 'social',
   content: 'social',
+  'manual-social': 'manual-social',
+  'manual-posts': 'manual-social',
+  manual: 'manual-social',
+  access: 'access',
+  permissions: 'access',
+  rbac: 'access',
 };
 
 const resolveTabFromUrl = (path?: string): AdminTab => {
@@ -426,7 +435,13 @@ export const AdminPage: React.FC = () => {
 
   // Auth state
   const [session, setSession] = useState<any>(null);
+  const [allowedAdminTabs, setAllowedAdminTabs] = useState<AdminTab[] | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+
+  const canAccessAdminTab = (tabId: string): boolean => {
+    if (allowedAdminTabs === null) return true;
+    return allowedAdminTabs.includes(tabId as AdminTab);
+  };
   const [loginEmail, setLoginEmail] = useState('support@pyrow.in');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -1653,26 +1668,52 @@ export const AdminPage: React.FC = () => {
 
   // Initial auth check (enforces Executive / HR Admin access only)
   useEffect(() => {
+    const resolveAdminAccess = async (activeSession: any): Promise<{ ok: boolean; tabs: AdminTab[] | null }> => {
+      const emailLower = (activeSession.user.email || '').toLowerCase();
+      if (emailLower === 'support@pyrow.in') {
+        return { ok: true, tabs: null };
+      }
+      const { data: hrRow } = await supabase
+        .from('hr_employees')
+        .select('role, is_founder, status')
+        .or(`auth_user_id.eq.${activeSession.user.id},email.ilike.${emailLower}`)
+        .maybeSingle();
+      if (hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr')) {
+        return { ok: true, tabs: null };
+      }
+      const { data: permRow } = await supabase
+        .from('admin_user_permissions')
+        .select('allowed_tabs, is_super_admin')
+        .eq('email', emailLower)
+        .maybeSingle();
+      if (permRow?.is_super_admin) {
+        return { ok: true, tabs: null };
+      }
+      const tabs = Array.isArray(permRow?.allowed_tabs) ? (permRow.allowed_tabs as AdminTab[]) : [];
+      if (tabs.length > 0) {
+        return { ok: true, tabs };
+      }
+      return { ok: false, tabs: [] };
+    };
+
     const verifyAndLoadAdmin = async (activeSession: any) => {
       if (!activeSession?.user) {
         setSession(null);
+        setAllowedAdminTabs(null);
         setAuthLoading(false);
         return;
       }
-      const emailLower = (activeSession.user.email || '').toLowerCase();
-      if (emailLower !== 'support@pyrow.in') {
-        const { data: hrRow } = await supabase
-          .from('hr_employees')
-          .select('role, is_founder, status')
-          .or(`auth_user_id.eq.${activeSession.user.id},email.ilike.${emailLower}`)
-          .maybeSingle();
-        const allowed = hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr');
-        if (!allowed) {
-          setSession(null);
-          setLoginError('Executive / HR Admin permission required for /admin. Team members should use /hr.');
-          setAuthLoading(false);
-          return;
-        }
+      const access = await resolveAdminAccess(activeSession);
+      if (!access.ok) {
+        setSession(null);
+        setAllowedAdminTabs(null);
+        setLoginError('No /admin access granted for this account. Ask Super Admin or use /hr.');
+        setAuthLoading(false);
+        return;
+      }
+      setAllowedAdminTabs(access.tabs);
+      if (access.tabs && access.tabs.length > 0 && !access.tabs.includes(activeTab)) {
+        handleTabChange(access.tabs[0]);
       }
       setSession(activeSession);
       setAuthLoading(false);
@@ -1794,19 +1835,35 @@ export const AdminPage: React.FC = () => {
 
       if (!error && data?.session) {
         const emailLower = (data.session.user.email || '').toLowerCase();
+        let resolvedTabs: AdminTab[] | null = null;
         if (emailLower !== 'support@pyrow.in') {
           const { data: hrRow } = await supabase
             .from('hr_employees')
             .select('role, is_founder, status')
             .or(`auth_user_id.eq.${data.session.user.id},email.ilike.${emailLower}`)
             .maybeSingle();
-          const allowed = hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr');
-          if (!allowed) {
-            await supabase.auth.signOut();
-            setLoginError('Restricted to Executive / HR Admin only. Use /hr for team portal.');
-            soundFX.playClick(300);
-            return;
+          const isFull = hrRow && hrRow.status === 'active' && (hrRow.is_founder || hrRow.role === 'founder' || hrRow.role === 'hr');
+          if (!isFull) {
+            const { data: permRow } = await supabase
+              .from('admin_user_permissions')
+              .select('allowed_tabs, is_super_admin')
+              .eq('email', emailLower)
+              .maybeSingle();
+            if (!permRow?.is_super_admin) {
+              const tabs = Array.isArray(permRow?.allowed_tabs) ? (permRow.allowed_tabs as AdminTab[]) : [];
+              if (tabs.length === 0) {
+                await supabase.auth.signOut();
+                setLoginError('No /admin access granted for this account. Ask Super Admin or use /hr.');
+                soundFX.playClick(300);
+                return;
+              }
+              resolvedTabs = tabs;
+            }
           }
+        }
+        setAllowedAdminTabs(resolvedTabs);
+        if (resolvedTabs && resolvedTabs.length > 0) {
+          handleTabChange(resolvedTabs[0]);
         }
         setSession(data.session);
         soundFX.playChime();
@@ -2920,13 +2977,15 @@ export const AdminPage: React.FC = () => {
           { id: 'quotations', label: `Quotes (${quotations.length})` },
           { id: 'billing', label: `Billing (${invoices.length})` },
           { id: 'social', label: 'Social 365' },
+          { id: 'manual-social', label: 'Manual Posts' },
           { id: 'messages', label: `Inbox (${contactMessages.length})` },
           { id: 'emails', label: `Emails (${emailLogs.length})` },
           { id: 'whatsapp', label: 'WhatsApp' },
           { id: 'traffic', label: 'Traffic' },
           { id: 'database', label: 'Database' },
+          { id: 'access', label: 'Access Control' },
           { id: 'settings', label: 'Security' },
-        ].map((item) => {
+        ].filter((item) => canAccessAdminTab(item.id)).map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
@@ -2968,13 +3027,15 @@ export const AdminPage: React.FC = () => {
                   { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
                   { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
                   { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-400" />, badge: '365' },
+                  { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-400" />, badge: 'CRON' },
                   { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
                   { id: 'emails', label: 'Sent Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
                   { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageSquare className="w-4 h-4 text-emerald-400" /> },
                   { id: 'traffic', label: 'Traffic & Geolocation', icon: <BarChart3 className="w-4 h-4 text-cyan-400" /> },
                   { id: 'database', label: 'Database & SQL Health', icon: <Database className="w-4 h-4 text-violet-400" /> },
+                  { id: 'access', label: 'Access Control', icon: <ShieldCheck className="w-4 h-4 text-emerald-400" /> },
                   { id: 'settings', label: 'Admin Security Config', icon: <Settings className="w-4 h-4" /> },
-                ].map((item) => (
+                ].filter((item) => canAccessAdminTab(item.id)).map((item) => (
                   <button
                     key={item.id}
                     onClick={() => {
@@ -3063,9 +3124,10 @@ export const AdminPage: React.FC = () => {
               { id: 'quotations', label: 'Quotation Studio', icon: <FileText className="w-4 h-4" />, count: quotations.length },
               { id: 'billing', label: 'Billing & GST Invoices', icon: <Receipt className="w-4 h-4" />, count: invoices.length },
               { id: 'social', label: 'Social Content Engine', icon: <Share2 className="w-4 h-4 text-pink-500 dark:text-pink-400" />, badge: '365' },
+              { id: 'manual-social', label: 'Manual Post Queue', icon: <Calendar className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />, badge: 'CRON' },
               { id: 'messages', label: 'Contact Messages', icon: <Mail className="w-4 h-4" />, count: contactMessages.length },
               { id: 'emails', label: 'Email Audit Ledger', icon: <MailCheck className="w-4 h-4 text-violet-400" />, count: emailLogs.length },
-            ].map((item) => (
+            ].filter((item) => canAccessAdminTab(item.id)).map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleTabChange(item.id as AdminTab)}
@@ -3099,8 +3161,11 @@ export const AdminPage: React.FC = () => {
               { id: 'whatsapp', label: 'WhatsApp Cloud API', icon: <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />, badge: 'Meta' },
               { id: 'traffic', label: 'Traffic & Geolocation', icon: <BarChart3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />, count: totalViews },
               { id: 'database', label: 'Database & SQL Health', icon: <Database className="w-4 h-4 text-violet-600 dark:text-violet-400" />, badge: 'PG17' },
+              ...(allowedAdminTabs === null
+                ? [{ id: 'access', label: 'Role & Access Control', icon: <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />, badge: 'RBAC' }]
+                : []),
               { id: 'settings', label: 'Admin Security Config', icon: <Settings className="w-4 h-4" />, count: null },
-            ].map((item) => (
+            ].filter((item) => canAccessAdminTab(item.id)).map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleTabChange(item.id as AdminTab)}
@@ -3184,6 +3249,8 @@ export const AdminPage: React.FC = () => {
               {activeTab === 'emails' && 'Sent Email Audit Ledger'}
               {activeTab === 'settings' && 'System Environment & Security'}
               {activeTab === 'social' && 'Social Media Content Engine & Autopost Calendar'}
+              {activeTab === 'manual-social' && (allowedAdminTabs === null ? 'Manual Social Post Queue (9:00 AM IST Cron)' : 'Scheduled Social Posts')}
+              {activeTab === 'access' && 'Role & Section Access Control'}
             </h1>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono flex items-center gap-2 mt-0.5">
               <span>Pyrow Technologies Enterprise</span>
@@ -5031,6 +5098,8 @@ export const AdminPage: React.FC = () => {
           {/* TAB: SOCIAL MEDIA CONTENT ENGINE & 365 AUTOPOST CALENDAR */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'social' && <SocialContentManager />}
+          {activeTab === 'manual-social' && <ManualSocialQueueManager isMasterAdmin={allowedAdminTabs === null} />}
+          {activeTab === 'access' && allowedAdminTabs === null && <AdminAccessManager />}
         </div>
       </div>
 

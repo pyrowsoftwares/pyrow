@@ -1,0 +1,45 @@
+name: PyRow Manual Social Post Cron
+
+on:
+  # Runs every morning at 9:00 AM IST (3:30 AM UTC)
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: 'Optional manual_social_posts UUID to publish immediately'
+        required: false
+        default: ''
+
+jobs:
+  publish-manual-post:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automation/social-bot
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: automation/social-bot/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish next due manual image & caption to LinkedIn + Instagram
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
+          BUFFER_LINKEDIN_CHANNEL_ID: ${{ secrets.BUFFER_LINKEDIN_CHANNEL_ID }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ secrets.BUFFER_INSTAGRAM_CHANNEL_ID }}
+          BUFFER_POST_MODE: shareNow
+          TARGET_POST_ID: ${{ github.event.inputs.post_id || '' }}
+          DRY_RUN: 'false'
+        run: node manual_main.mjs
