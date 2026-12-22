@@ -1642,14 +1642,8 @@ export const AdminPage: React.FC = () => {
     activityEvents.forEach((evt) => window.addEventListener(evt, handleActivity, { passive: true }));
     resetInactivityTimer();
 
-    const handleBeforeUnload = () => {
-      supabase.auth.signOut();
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
     return () => {
       activityEvents.forEach((evt) => window.removeEventListener(evt, handleActivity));
-      window.removeEventListener('beforeunload', handleBeforeUnload);
       if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
     };
   }, []);
