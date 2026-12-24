@@ -67,6 +67,12 @@ import {
   getCurrentTaskDayNumber,
   computeSalaryTotals,
   formatSalaryMonthLabel,
+  getLocalDateKey,
+  shiftDateKey,
+  getAttendanceDurationMinutes,
+  getAttendanceState,
+  formatDuration,
+  formatClockTime,
 } from '../lib/hrService';
 import { HrProjectOption, fetchHrProjectOptions } from '../lib/clientService';
 import {
@@ -83,8 +89,13 @@ import {
   PrintablePayslipModal,
   MarkSalaryPaidModal,
 } from '../components/hr/HrSalaryModals';
+import { HrAttendanceBoard } from '../components/hr/HrAttendanceBoard';
+import {
+  HrActivityWatchtower,
+  WatchtowerActivityItem,
+} from '../components/hr/HrActivityWatchtower';
 
-type HrTab = 'overview' | 'tasks' | 'vault' | 'salaries' | 'team' | 'attendance' | 'leaves';
+type HrTab = 'overview' | 'tasks' | 'vault' | 'salaries' | 'team' | 'attendance' | 'activity' | 'leaves';
 
 const HR_TAB_ALIASES: Record<string, HrTab> = {
   overview: 'overview',
@@ -109,6 +120,11 @@ const HR_TAB_ALIASES: Record<string, HrTab> = {
   attendance: 'attendance',
   eod: 'attendance',
   checkin: 'attendance',
+  activity: 'activity',
+  watchtower: 'activity',
+  live: 'activity',
+  feed: 'activity',
+  logs: 'activity',
   leaves: 'leaves',
   leave: 'leaves',
 };
@@ -216,6 +232,7 @@ export const HrPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | HrTaskStatus>('all');
   const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | HrPriority>('all');
+  const [vaultFilter, setVaultFilter] = useState<'all' | 'ongoing' | 'pending' | 'approved' | 'revision_requested'>('all');
   const [salaryMonthFilter, setSalaryMonthFilter] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [salaryStatusFilter, setSalaryStatusFilter] = useState<'all' | HrSalaryPaymentStatus>('all');
   const [salarySearch, setSalarySearch] = useState('');
@@ -224,7 +241,6 @@ export const HrPage: React.FC = () => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignDefaultEmpId, setAssignDefaultEmpId] = useState<string | undefined>(undefined);
   const [editingTask, setEditingTask] = useState<HrTask | null>(null);
-  const [activityFilter, setActivityFilter] = useState<'all' | 'tasks' | 'daily' | 'attendance'>('all');
   const [submitWorkTask, setSubmitWorkTask] = useState<HrTask | null>(null);
   const [dailyUpdateModalState, setDailyUpdateModalState] = useState<{ task: HrTask; dayNumber?: number } | null>(null);
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
@@ -243,6 +259,13 @@ export const HrPage: React.FC = () => {
   const [workMode, setWorkMode] = useState<'office' | 'wfh' | 'field'>('office');
   const [eodText, setEodText] = useState('');
   const [savingAttendance, setSavingAttendance] = useState(false);
+  const [selectedAttendanceDate, setSelectedAttendanceDate] = useState<string>(() => getLocalDateKey());
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const isPrivileged = useMemo(() => {
     if (!profile) return false;
@@ -338,12 +361,13 @@ export const HrPage: React.FC = () => {
   const fetchAllHrData = async () => {
     setLoadingData(true);
     try {
+      const attSinceKey = shiftDateKey(getLocalDateKey(), -90);
       const [empRes, taskRes, subRes, updRes, attRes, leaveRes, compRes, salRes, projOpts] = await Promise.all([
         supabase.from('hr_employees').select('*').order('employee_code', { ascending: true }),
         supabase.from('hr_tasks').select('*').order('created_at', { ascending: false }),
         supabase.from('hr_task_submissions').select('*').order('created_at', { ascending: false }),
         supabase.from('hr_task_daily_updates').select('*').order('day_number', { ascending: true }),
-        supabase.from('hr_attendance').select('*').order('work_date', { ascending: false }).limit(150),
+        supabase.from('hr_attendance').select('*').gte('work_date', attSinceKey).order('work_date', { ascending: false }),
         supabase.from('hr_leaves').select('*').order('created_at', { ascending: false }),
         supabase.from('hr_compensation').select('*'),
         supabase.from('hr_salaries').select('*').order('salary_month', { ascending: false }).order('created_at', { ascending: false }),
@@ -366,11 +390,20 @@ export const HrPage: React.FC = () => {
     }
   };
 
-  // Sync today's EOD draft when attendance loads
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // Sync today's EOD draft when attendance loads (local IST date)
+  const todayStr = getLocalDateKey();
   const myTodayAttendance = useMemo(() => {
     if (!profile) return null;
     return attendance.find((a) => a.employee_id === profile.id && a.work_date === todayStr) || null;
+  }, [attendance, profile, todayStr]);
+
+  const myStaleOpenAttendance = useMemo(() => {
+    if (!profile) return null;
+    return (
+      attendance.find(
+        (a) => a.employee_id === profile.id && getAttendanceState(a, todayStr) === 'stale_open'
+      ) || null
+    );
   }, [attendance, profile, todayStr]);
 
   useEffect(() => {
@@ -910,6 +943,28 @@ export const HrPage: React.FC = () => {
   };
 
   // Attendance Handlers
+  const handleAttendanceDateChange = async (dateKey: string) => {
+    setSelectedAttendanceDate(dateKey);
+    const hasLoadedForDate = attendance.some((a) => a.work_date === dateKey);
+    if (hasLoadedForDate) return;
+    try {
+      const { data } = await supabase
+        .from('hr_attendance')
+        .select('*')
+        .eq('work_date', dateKey)
+        .order('check_in_at', { ascending: true });
+      if (data && data.length > 0) {
+        setAttendance((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const fresh = (data as HrAttendance[]).filter((r) => !existingIds.has(r.id));
+          return [...prev, ...fresh].sort((a, b) => (a.work_date < b.work_date ? 1 : -1));
+        });
+      }
+    } catch (err) {
+      console.error('On-demand attendance fetch error:', err);
+    }
+  };
+
   const handleCheckInOrSaveEod = async (checkout = false) => {
     if (!profile) return;
     setSavingAttendance(true);
@@ -919,12 +974,13 @@ export const HrPage: React.FC = () => {
           {
             employee_id: profile.id,
             work_date: todayStr,
+            check_in_at: new Date().toISOString(),
             work_mode: workMode,
             eod_summary: eodText.trim() || null,
           },
         ]);
         if (error) throw error;
-        await showAlert({ title: 'Checked In ✓', text: `Marked present (${workMode.toUpperCase()}) for today.`, icon: 'success' });
+        await showAlert({ title: 'Logged In ✓', text: `Marked present (${workMode.toUpperCase()}) for today.`, icon: 'success' });
       } else {
         const { error } = await supabase
           .from('hr_attendance')
@@ -936,8 +992,10 @@ export const HrPage: React.FC = () => {
           .eq('id', myTodayAttendance.id);
         if (error) throw error;
         await showAlert({
-          title: checkout ? 'Checked Out & EOD Saved ✓' : 'Daily Work Log Updated ✓',
-          text: 'Your attendance and EOD work update have been saved.',
+          title: checkout ? 'Logged Out & EOD Saved ✓' : 'Daily Work Log Updated ✓',
+          text: checkout
+            ? 'Your logout time and hours worked for today have been recorded.'
+            : 'Your attendance and EOD work update have been saved.',
           icon: 'success',
         });
       }
@@ -947,6 +1005,88 @@ export const HrPage: React.FC = () => {
     } finally {
       setSavingAttendance(false);
     }
+  };
+
+  const handleResumeWork = async () => {
+    if (!myTodayAttendance) return;
+    setSavingAttendance(true);
+    try {
+      const { error } = await supabase
+        .from('hr_attendance')
+        .update({
+          work_mode: workMode,
+          check_out_at: null,
+        })
+        .eq('id', myTodayAttendance.id);
+      if (error) throw error;
+      await showAlert({
+        title: 'Work Resumed ✓',
+        text: 'Your timer is active again for today. Click Log Out when you finish.',
+        icon: 'success',
+      });
+      await fetchAllHrData();
+    } catch (err: any) {
+      await showAlert({ title: 'Resume Error', text: err?.message, icon: 'error' });
+    } finally {
+      setSavingAttendance(false);
+    }
+  };
+
+  const handleQuickCloseSession = async (record: HrAttendance) => {
+    setSavingAttendance(true);
+    try {
+      const startDt = new Date(record.check_in_at);
+      // Close at 18:30 local on that work_date, or start + 1 hour if logged in after 18:30
+      const [y, m, d] = record.work_date.split('-').map(Number);
+      const endOfDay = new Date(y, (m || 1) - 1, d || 1, 18, 30, 0);
+      const closeDt =
+        endOfDay.getTime() > startDt.getTime()
+          ? endOfDay
+          : new Date(startDt.getTime() + 3600000);
+      const { error } = await supabase
+        .from('hr_attendance')
+        .update({ check_out_at: closeDt.toISOString() })
+        .eq('id', record.id);
+      if (error) throw error;
+      await showAlert({
+        title: 'Session Closed ✓',
+        text: `Closed ${record.work_date} at ${formatClockTime(closeDt.toISOString())}. You can edit the exact time if needed.`,
+        icon: 'success',
+      });
+      await fetchAllHrData();
+    } catch (err: any) {
+      await showAlert({ title: 'Close Error', text: err?.message, icon: 'error' });
+    } finally {
+      setSavingAttendance(false);
+    }
+  };
+
+  const handleUpdateAttendanceTime = async (payload: {
+    attendanceId: string;
+    check_in_at: string;
+    check_out_at: string | null;
+    work_mode: 'office' | 'wfh' | 'field';
+    eod_summary: string | null;
+  }) => {
+    const { error } = await supabase
+      .from('hr_attendance')
+      .update({
+        check_in_at: payload.check_in_at,
+        check_out_at: payload.check_out_at,
+        work_mode: payload.work_mode,
+        eod_summary: payload.eod_summary,
+      })
+      .eq('id', payload.attendanceId);
+    if (error) {
+      await showAlert({ title: 'Update Failed', text: error.message, icon: 'error' });
+      return;
+    }
+    await showAlert({
+      title: 'Attendance Updated ✓',
+      text: 'Login/logout times and hours worked have been saved.',
+      icon: 'success',
+    });
+    await fetchAllHrData();
   };
 
   // Leave Handlers
@@ -1380,34 +1520,25 @@ export const HrPage: React.FC = () => {
   }, [profile, isPrivileged, employees]);
 
   const activityFeed = useMemo(() => {
-    if (!profile) return [];
+    if (!profile) return [] as WatchtowerActivityItem[];
     const scopedTaskMap: Record<string, HrTask> = {};
     roleScoped.scopedTasks.forEach((t) => {
       scopedTaskMap[t.id] = t;
     });
 
-    type ActivityItem = {
-      id: string;
-      kind: 'tasks' | 'daily' | 'attendance';
-      timestamp: string;
-      actorName: string;
-      badge: string;
-      badgeTone: string;
-      summary: string;
-      taskId?: string;
-    };
-
-    const items: ActivityItem[] = [];
+    const items: WatchtowerActivityItem[] = [];
 
     roleScoped.scopedSubmissions.forEach((sub) => {
       const task = scopedTaskMap[sub.task_id] || tasks.find((t) => t.id === sub.task_id);
       const submitter = employeesMap[sub.submitted_by]?.full_name || 'Employee';
       const reviewer = sub.reviewed_by ? employeesMap[sub.reviewed_by]?.full_name || 'Manager' : null;
+      const isPending = sub.review_status === 'pending';
       items.push({
         id: `sub-${sub.id}`,
         kind: 'tasks',
         timestamp: sub.reviewed_at || sub.created_at,
-        actorName: sub.review_status === 'pending' ? submitter : reviewer || submitter,
+        actorId: isPending ? sub.submitted_by : sub.reviewed_by || sub.submitted_by,
+        actorName: isPending ? submitter : reviewer || submitter,
         badge:
           sub.review_status === 'approved'
             ? 'Approved'
@@ -1420,10 +1551,9 @@ export const HrPage: React.FC = () => {
             : sub.review_status === 'revision_requested'
               ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
               : 'bg-violet-500/15 text-violet-600 dark:text-violet-300',
-        summary:
-          sub.review_status === 'pending'
-            ? `${submitter} submitted ${sub.files?.length || 0} file(s) for ${task?.task_code || 'task'}: ${task?.title || ''}`
-            : `${reviewer || 'Reviewer'} marked ${submitter}'s submission (${task?.task_code || 'task'}) as ${sub.review_status.replace('_', ' ')}`,
+        summary: isPending
+          ? `${submitter} submitted ${sub.files?.length || 0} file(s) for ${task?.task_code || 'task'}: ${task?.title || ''}`
+          : `${reviewer || 'Reviewer'} marked ${submitter}'s submission (${task?.task_code || 'task'}) as ${sub.review_status.replace('_', ' ')}`,
         taskId: task?.id,
       });
     });
@@ -1436,6 +1566,7 @@ export const HrPage: React.FC = () => {
         id: `upd-${upd.id}`,
         kind: 'daily',
         timestamp: upd.created_at,
+        actorId: upd.employee_id,
         actorName: actor,
         badge: `Day ${upd.day_number} • ${upd.progress_percent}%`,
         badgeTone: 'bg-blue-500/15 text-blue-600 dark:text-blue-300',
@@ -1451,6 +1582,7 @@ export const HrPage: React.FC = () => {
         id: `tsk-${t.id}`,
         kind: 'tasks',
         timestamp: t.created_at,
+        actorId: t.assigned_by || undefined,
         actorName: assigner,
         badge: 'Assigned',
         badgeTone: 'bg-slate-500/15 text-slate-600 dark:text-zinc-300',
@@ -1461,14 +1593,22 @@ export const HrPage: React.FC = () => {
 
     roleScoped.scopedAttendance.forEach((att) => {
       const staff = employeesMap[att.employee_id]?.full_name || 'Staff';
+      const mins = getAttendanceDurationMinutes(att, nowMs);
       items.push({
         id: `att-${att.id}`,
         kind: 'attendance',
         timestamp: att.check_out_at || att.check_in_at,
+        actorId: att.employee_id,
         actorName: staff,
-        badge: att.check_out_at ? `Clock Out (${att.work_mode.toUpperCase()})` : `Check In (${att.work_mode.toUpperCase()})`,
-        badgeTone: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
-        summary: att.eod_summary ? `${staff}: ${att.eod_summary}` : `${staff} logged ${att.work_mode.toUpperCase()} attendance for ${att.work_date}`,
+        badge: att.check_out_at
+          ? `Logout (${att.work_mode.toUpperCase()} • ${formatDuration(mins)})`
+          : `Login (${att.work_mode.toUpperCase()})`,
+        badgeTone: att.check_out_at
+          ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
+          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+        summary: att.eod_summary
+          ? `${staff} (${formatClockTime(att.check_in_at)}${att.check_out_at ? ` → ${formatClockTime(att.check_out_at)}` : ''}): ${att.eod_summary}`
+          : `${staff} logged ${att.work_mode.toUpperCase()} • In: ${formatClockTime(att.check_in_at)}${att.check_out_at ? ` • Out: ${formatClockTime(att.check_out_at)} (${formatDuration(mins)})` : ' (Active)'}`,
       });
     });
 
@@ -1476,8 +1616,9 @@ export const HrPage: React.FC = () => {
       const staff = employeesMap[lv.employee_id]?.full_name || 'Staff';
       items.push({
         id: `lv-${lv.id}`,
-        kind: 'attendance',
+        kind: 'leaves',
         timestamp: lv.created_at,
+        actorId: lv.employee_id,
         actorName: staff,
         badge: `Leave (${lv.status})`,
         badgeTone:
@@ -1491,7 +1632,7 @@ export const HrPage: React.FC = () => {
     });
 
     return items.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  }, [profile, roleScoped, tasks, dailyUpdates, employeesMap]);
+  }, [profile, roleScoped, tasks, dailyUpdates, employeesMap, nowMs]);
 
   // Derived Filters & KPIs
   const filteredTasks = useMemo(() => {
@@ -1703,6 +1844,15 @@ export const HrPage: React.FC = () => {
       badge: roleScoped.teamBadgeCount,
     },
     { id: 'attendance', label: 'Attendance & EOD', icon: <Clock className="w-4 h-4" /> },
+    ...(canManageTasks
+      ? [
+          {
+            id: 'activity' as HrTab,
+            label: isPrivileged ? 'Activity Watchtower' : 'Team Activity',
+            icon: <Activity className="w-4 h-4" />,
+          },
+        ]
+      : []),
     { id: 'leaves', label: 'Leaves', icon: <Calendar className="w-4 h-4" />, badge: kpis.pendingLeaves },
   ];
 
@@ -1945,15 +2095,50 @@ export const HrPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Quick Daily Check-In + EOD Summary */}
+            {/* Quick Daily Login / Logout + Hours Worked */}
+            {myStaleOpenAttendance && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-mono text-amber-800 dark:text-amber-300">
+                  You forgot to log out on <strong>{myStaleOpenAttendance.work_date}</strong> (logged in at{' '}
+                  {formatClockTime(myStaleOpenAttendance.check_in_at)}).
+                </div>
+                <button
+                  type="button"
+                  disabled={savingAttendance}
+                  onClick={() => handleQuickCloseSession(myStaleOpenAttendance)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                >
+                  Close {myStaleOpenAttendance.work_date}
+                </button>
+              </div>
+            )}
+
             <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <h3 className="text-base font-bold font-display">Today&apos;s Check-In &amp; Work Update ({todayStr})</h3>
-                  <p className="text-xs font-mono text-slate-500 dark:text-zinc-400">
-                    {myTodayAttendance
-                      ? `Checked in at ${new Date(myTodayAttendance.check_in_at).toLocaleTimeString()}`
-                      : 'You have not checked in yet today.'}
+                  <h3 className="text-base font-bold font-display">Today&apos;s Login / Logout ({todayStr})</h3>
+                  <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 mt-0.5">
+                    {myTodayAttendance ? (
+                      myTodayAttendance.check_out_at ? (
+                        <>
+                          In: <strong>{formatClockTime(myTodayAttendance.check_in_at)}</strong> • Out:{' '}
+                          <strong>{formatClockTime(myTodayAttendance.check_out_at)}</strong> • Worked:{' '}
+                          <strong className="text-violet-500">
+                            {formatDuration(getAttendanceDurationMinutes(myTodayAttendance, nowMs))}
+                          </strong>
+                        </>
+                      ) : (
+                        <>
+                          Logged in at <strong>{formatClockTime(myTodayAttendance.check_in_at)}</strong> •{' '}
+                          <span className="inline-flex items-center gap-1.5 text-emerald-500 font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Working: {formatDuration(getAttendanceDurationMinutes(myTodayAttendance, nowMs))}
+                          </span>
+                        </>
+                      )
+                    ) : (
+                      'Flexible hours — click Log In Now when you start working.'
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1989,7 +2174,7 @@ export const HrPage: React.FC = () => {
                   onClick={() => handleCheckInOrSaveEod(false)}
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
                 >
-                  {myTodayAttendance ? 'Save EOD Update' : 'Check In Now'}
+                  {myTodayAttendance ? 'Save EOD Note' : 'Log In Now'}
                 </button>
                 {myTodayAttendance && !myTodayAttendance.check_out_at && (
                   <button
@@ -1998,10 +2183,57 @@ export const HrPage: React.FC = () => {
                     onClick={() => handleCheckInOrSaveEod(true)}
                     className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
                   >
-                    Clock Out &amp; Finish Day
+                    Log Out &amp; End Day
+                  </button>
+                )}
+                {myTodayAttendance && myTodayAttendance.check_out_at && (
+                  <button
+                    type="button"
+                    disabled={savingAttendance}
+                    onClick={handleResumeWork}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    Resume Work Today
                   </button>
                 )}
               </div>
+
+              {canManageTasks && (() => {
+                const activeEmps = isPrivileged
+                  ? employees.filter((e) => e.status === 'active')
+                  : employees.filter((e) => e.status === 'active' && (e.id === profile.id || roleScoped.directReportIds.has(e.id)));
+                const todayRows = roleScoped.scopedAttendance.filter((a) => a.work_date === todayStr);
+                const workingNow = todayRows.filter((a) => !a.check_out_at).length;
+                const loggedOut = todayRows.filter((a) => Boolean(a.check_out_at)).length;
+                const presentIds = new Set(todayRows.map((a) => a.employee_id));
+                const leaveIds = new Set(
+                  leaves
+                    .filter((lv) => lv.status === 'approved' && lv.start_date <= todayStr && lv.end_date >= todayStr)
+                    .map((lv) => lv.employee_id)
+                );
+                const onLeave = activeEmps.filter((e) => !presentIds.has(e.id) && leaveIds.has(e.id)).length;
+                const notIn = Math.max(0, activeEmps.length - presentIds.size - onLeave);
+                const teamMins = todayRows.reduce((sum, a) => sum + getAttendanceDurationMinutes(a, nowMs), 0);
+
+                return (
+                  <div className="pt-3 mt-1 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">● {workingNow} Working</span>
+                      <span className="text-blue-600 dark:text-blue-400 font-bold">{loggedOut} Logged Out</span>
+                      <span className="text-slate-500 dark:text-zinc-400">{notIn} Not In</span>
+                      {onLeave > 0 && <span className="text-violet-500">{onLeave} On Leave</span>}
+                      <span className="text-amber-600 dark:text-amber-400 font-bold">Total: {formatDuration(teamMins)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('attendance')}
+                      className="text-violet-500 hover:underline font-bold cursor-pointer"
+                    >
+                      Open Attendance Tracker →
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Active Tasks & Review Queue */}
@@ -2203,94 +2435,6 @@ export const HrPage: React.FC = () => {
                 </div>
               );
             })()}
-            {/* Live Activity Watchtower (Super Admin = All Org Activities, Manager = Reporting Team) */}
-            {canManageTasks && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-2 rounded-xl bg-violet-500/15 text-violet-500">
-                      <Activity className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold font-display">
-                        {isPrivileged ? 'Super Admin Live Activity Watchtower' : 'Team Activity Watch'}
-                      </h3>
-                      <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
-                        {isPrivileged
-                          ? 'Real-time feed of all tasks, daily updates, proof uploads, attendance & leaves across every role'
-                          : 'Live progress updates, task submissions & check-ins from your reporting team'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {(
-                      [
-                        { id: 'all', label: 'All' },
-                        { id: 'tasks', label: 'Tasks & Proofs' },
-                        { id: 'daily', label: 'Daily Updates' },
-                        { id: 'attendance', label: 'Attendance & Leaves' },
-                      ] as const
-                    ).map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setActivityFilter(f.id)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold cursor-pointer border ${
-                          activityFilter === f.id
-                            ? 'bg-violet-600 text-white border-violet-600'
-                            : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-300'
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {(() => {
-                  const visibleActivities = activityFeed
-                    .filter((item) => activityFilter === 'all' || item.kind === activityFilter)
-                    .slice(0, 15);
-                  if (visibleActivities.length === 0) {
-                    return (
-                      <div className="p-6 text-center text-xs font-mono text-slate-500 dark:text-zinc-400">
-                        No recorded team activity in this category yet.
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="divide-y divide-slate-100 dark:divide-white/5 max-h-[360px] overflow-y-auto pr-1">
-                      {visibleActivities.map((act) => (
-                        <div
-                          key={act.id}
-                          onClick={() => {
-                            if (act.taskId) setDetailTaskId(act.taskId);
-                          }}
-                          className={`py-3 flex items-start justify-between gap-3 ${
-                            act.taskId ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.02] px-2 -mx-2 rounded-xl transition-colors' : ''
-                          }`}
-                        >
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${act.badgeTone}`}>
-                                {act.badge}
-                              </span>
-                              <span className="text-xs font-bold">{act.actorName}</span>
-                            </div>
-                            <p className="text-xs text-slate-600 dark:text-zinc-300 truncate sm:whitespace-normal">
-                              {act.summary}
-                            </p>
-                          </div>
-                          <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                            {new Date(act.timestamp).toLocaleString()}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
           </div>
         )}
 
@@ -2546,62 +2690,157 @@ export const HrPage: React.FC = () => {
         )}
 
         {/* TAB 3: PROOF VAULT */}
-        {activeTab === 'vault' && (
-          <div className="space-y-4">
-            {roleScoped.scopedSubmissions.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-500 dark:text-zinc-400">
-                No finished work has been uploaded yet.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {roleScoped.scopedSubmissions.map((sub) => {
-                  const parentTask = tasks.find((t) => t.id === sub.task_id);
-                  return (
-                    <div
-                      key={sub.id}
-                      className="p-5 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-mono font-bold text-violet-500">
-                            {parentTask?.task_code || 'TASK'}
-                          </span>
-                          <span className="font-bold text-sm">{parentTask?.title || 'Task Submission'}</span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                              sub.review_status === 'approved'
-                                ? 'bg-emerald-500/15 text-emerald-500'
-                                : sub.review_status === 'revision_requested'
-                                  ? 'bg-amber-500/15 text-amber-500'
-                                  : 'bg-blue-500/15 text-blue-500'
-                            }`}
-                          >
-                            {sub.review_status}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-zinc-400">{sub.submission_notes}</p>
-                        <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-500">
-                          By {employeesMap[sub.submitted_by]?.full_name || 'Employee'} •{' '}
-                          {new Date(sub.created_at).toLocaleString()} • {sub.files?.length || 0} files ·{' '}
-                          {sub.external_links?.length || 0} links
-                        </div>
-                      </div>
+        {activeTab === 'vault' && (() => {
+          const ongoingTasks = roleScoped.scopedTasks.filter(
+            (t) => t.status === 'assigned' || t.status === 'in_progress' || t.status === 'revision'
+          );
+          const pendingSubs = roleScoped.scopedSubmissions.filter((s) => s.review_status === 'pending');
+          const approvedSubs = roleScoped.scopedSubmissions.filter((s) => s.review_status === 'approved');
+          const revisionSubs = roleScoped.scopedSubmissions.filter((s) => s.review_status === 'revision_requested');
 
-                      {parentTask && (
-                        <button
-                          onClick={() => setDetailTaskId(parentTask.id)}
-                          className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold shrink-0 cursor-pointer"
-                        >
-                          Inspect Files &amp; Review
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
+          const showOngoing = vaultFilter === 'all' || vaultFilter === 'ongoing';
+          const visibleSubs =
+            vaultFilter === 'ongoing'
+              ? []
+              : vaultFilter === 'all'
+                ? roleScoped.scopedSubmissions
+                : roleScoped.scopedSubmissions.filter((s) => s.review_status === vaultFilter);
+
+          const totalVisible = (showOngoing ? ongoingTasks.length : 0) + visibleSubs.length;
+
+          return (
+            <div className="space-y-4">
+              {/* Vault Filter Bar */}
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex items-center gap-1.5 flex-wrap">
+                {(
+                  [
+                    { id: 'all', label: `All (${ongoingTasks.length + roleScoped.scopedSubmissions.length})` },
+                    { id: 'ongoing', label: `Ongoing (${ongoingTasks.length})` },
+                    { id: 'pending', label: `Pending Review (${pendingSubs.length})` },
+                    { id: 'approved', label: `Approved (${approvedSubs.length})` },
+                    { id: 'revision_requested', label: `Revision (${revisionSubs.length})` },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setVaultFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold cursor-pointer border ${
+                      vaultFilter === f.id
+                        ? 'bg-violet-600 text-white border-violet-600'
+                        : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-zinc-300'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-        )}
+
+              {totalVisible === 0 ? (
+                <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 text-xs font-mono text-slate-500 dark:text-zinc-400">
+                  No ongoing tasks or uploaded proofs match this filter.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {/* Ongoing Tasks & Daily Progress Proofs */}
+                  {showOngoing &&
+                    ongoingTasks.map((t) => {
+                      const updates = dailyUpdatesByTask[t.id] || [];
+                      const latestUpdate = updates[updates.length - 1];
+                      const totalFiles = updates.reduce((sum, u) => sum + (u.files?.length || 0), 0);
+                      const totalLinks = updates.reduce((sum, u) => sum + (u.external_links?.length || 0), 0);
+                      const totalDays = Math.max(1, t.total_days || computeTaskDayCount(t.start_date, t.due_at));
+
+                      return (
+                        <div
+                          key={`ongoing-${t.id}`}
+                          className="p-5 rounded-3xl bg-white dark:bg-[#0c091a] border border-blue-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-mono font-bold text-violet-500">{t.task_code}</span>
+                              <span className="font-bold text-sm">{t.title}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-blue-500/15 text-blue-500">
+                                Ongoing
+                              </span>
+                              {t.status === 'revision' && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-500">
+                                  Revision
+                                </span>
+                              )}
+                              <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                {t.progress_percent ?? 0}%
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-600 dark:text-zinc-400">
+                              {latestUpdate?.update_note || t.description || 'In progress — no daily update logged yet.'}
+                            </p>
+                            <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-500">
+                              Assignee: {employeesMap[t.assigned_to]?.full_name || 'Staff'} • {updates.length}/{totalDays}{' '}
+                              day updates • {totalFiles} files · {totalLinks} links
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => setDetailTaskId(t.id)}
+                            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-bold shrink-0 cursor-pointer"
+                          >
+                            View Progress
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                  {/* Submitted Proofs */}
+                  {visibleSubs.map((sub) => {
+                    const parentTask = tasks.find((t) => t.id === sub.task_id);
+                    return (
+                      <div
+                        key={sub.id}
+                        className="p-5 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-mono font-bold text-violet-500">
+                              {parentTask?.task_code || 'TASK'}
+                            </span>
+                            <span className="font-bold text-sm">{parentTask?.title || 'Task Submission'}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                                sub.review_status === 'approved'
+                                  ? 'bg-emerald-500/15 text-emerald-500'
+                                  : sub.review_status === 'revision_requested'
+                                    ? 'bg-amber-500/15 text-amber-500'
+                                    : 'bg-violet-500/15 text-violet-500'
+                              }`}
+                            >
+                              {sub.review_status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-zinc-400">{sub.submission_notes}</p>
+                          <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-500">
+                            By {employeesMap[sub.submitted_by]?.full_name || 'Employee'} •{' '}
+                            {new Date(sub.created_at).toLocaleString()} • {sub.files?.length || 0} files ·{' '}
+                            {sub.external_links?.length || 0} links
+                          </div>
+                        </div>
+
+                        {parentTask && (
+                          <button
+                            onClick={() => setDetailTaskId(parentTask.id)}
+                            className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-mono font-bold shrink-0 cursor-pointer"
+                          >
+                            Inspect Files &amp; Review
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* TAB 3.5: SALARIES & PAYSLIPS */}
         {activeTab === 'salaries' && (
@@ -3266,35 +3505,36 @@ export const HrPage: React.FC = () => {
 
         {/* TAB 5: ATTENDANCE & EOD */}
         {activeTab === 'attendance' && (
-          <div className="rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-slate-50 dark:bg-white/[0.03] border-b border-slate-200 dark:border-white/10">
-                  <tr>
-                    <th className="p-4">Date</th>
-                    <th className="p-4">Team Member</th>
-                    <th className="p-4">Mode</th>
-                    <th className="p-4">Check In / Out</th>
-                    <th className="p-4">Daily Work Log (EOD)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                  {roleScoped.scopedAttendance.map((att) => (
-                    <tr key={att.id}>
-                      <td className="p-4 whitespace-nowrap font-bold">{att.work_date}</td>
-                      <td className="p-4">{employeesMap[att.employee_id]?.full_name || 'Staff'}</td>
-                      <td className="p-4 uppercase">{att.work_mode}</td>
-                      <td className="p-4 whitespace-nowrap">
-                        {new Date(att.check_in_at).toLocaleTimeString()}
-                        {att.check_out_at ? ` → ${new Date(att.check_out_at).toLocaleTimeString()}` : ' (Active)'}
-                      </td>
-                      <td className="p-4 text-slate-600 dark:text-zinc-300">{att.eod_summary || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <HrAttendanceBoard
+            profile={profile}
+            employees={employees}
+            directReportIds={roleScoped.directReportIds}
+            attendance={roleScoped.scopedAttendance}
+            leaves={roleScoped.scopedLeaves}
+            isPrivileged={isPrivileged}
+            canManageTasks={canManageTasks}
+            todayKey={todayStr}
+            selectedDate={selectedAttendanceDate}
+            nowMs={nowMs}
+            onDateChange={handleAttendanceDateChange}
+            onUpdateAttendanceTime={handleUpdateAttendanceTime}
+            onQuickCloseSession={handleQuickCloseSession}
+          />
+        )}
+
+        {/* TAB 5.5: DEDICATED LIVE ACTIVITY WATCHTOWER */}
+        {activeTab === 'activity' && canManageTasks && (
+          <HrActivityWatchtower
+            isPrivileged={isPrivileged}
+            items={activityFeed}
+            employees={
+              isPrivileged
+                ? employees
+                : employees.filter((e) => e.id === profile.id || roleScoped.directReportIds.has(e.id))
+            }
+            todayKey={todayStr}
+            onOpenTask={(taskId) => setDetailTaskId(taskId)}
+          />
         )}
 
         {/* TAB 6: LEAVES */}

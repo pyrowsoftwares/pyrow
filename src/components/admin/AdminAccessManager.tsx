@@ -20,6 +20,34 @@ export const ALL_ADMIN_TABS: { id: string; label: string; group: string }[] = [
   { id: 'settings', label: 'Security & Settings', group: 'System' },
 ];
 
+export const ADMIN_ROLE_PRESETS: { id: string; label: string; tabs: string[] }[] = [
+  {
+    id: 'sales',
+    label: 'Sales Exec',
+    tabs: ['dashboard', 'enquiries', 'clients', 'quotations', 'messages', 'whatsapp'],
+  },
+  {
+    id: 'accountant',
+    label: 'Accountant',
+    tabs: ['dashboard', 'billing', 'quotations', 'emails'],
+  },
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    tabs: ['dashboard', 'social', 'manual-social', 'email-promotions', 'traffic'],
+  },
+  {
+    id: 'pm',
+    label: 'Project Manager',
+    tabs: ['dashboard', 'clients', 'enquiries', 'messages', 'quotations'],
+  },
+  {
+    id: 'full',
+    label: 'All Sections',
+    tabs: ALL_ADMIN_TABS.map((t) => t.id),
+  },
+];
+
 interface HrEmpLite {
   id: string;
   full_name: string;
@@ -85,6 +113,11 @@ export const AdminAccessManager: React.FC = () => {
       const next = cur.includes(tabId) ? cur.filter((t) => t !== tabId) : [...cur, tabId];
       return { ...prev, [key]: next };
     });
+  };
+
+  const applyPreset = (email: string, presetTabs: string[]) => {
+    const key = email.toLowerCase();
+    setPermMap((prev) => ({ ...prev, [key]: [...presetTabs] }));
   };
 
   const savePermissions = async (emp: HrEmpLite) => {
@@ -237,7 +270,22 @@ export const AdminAccessManager: React.FC = () => {
                 </div>
 
                 {!isOwner && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
+                  <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-white/10">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 mr-1">Quick Preset:</span>
+                      {ADMIN_ROLE_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => applyPreset(emp.email, preset.tabs)}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-violet-500/15 dark:bg-white/5 dark:hover:bg-violet-500/20 text-[10px] font-mono font-bold text-slate-600 dark:text-zinc-300 hover:text-violet-600 dark:hover:text-violet-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                     {ALL_ADMIN_TABS.map((tab) => {
                       const checked = selectedTabs.includes(tab.id);
                       return (
@@ -264,6 +312,7 @@ export const AdminAccessManager: React.FC = () => {
                         </button>
                       );
                     })}
+                    </div>
                   </div>
                 )}
               </div>

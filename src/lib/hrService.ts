@@ -103,6 +103,149 @@ export interface HrAttendance {
   created_at: string;
 }
 
+/**
+ * Formats a Date into a local YYYY-MM-DD key (avoids UTC drift in IST).
+ */
+export function getLocalDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Shifts a YYYY-MM-DD date key by a signed number of days.
+ */
+export function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setDate(dt.getDate() + deltaDays);
+  return getLocalDateKey(dt);
+}
+
+export type HrAttendanceState = 'active' | 'stale_open' | 'completed';
+
+/**
+ * Classifies an attendance record relative to today's local date key.
+ */
+export function getAttendanceState(record: HrAttendance, todayKey: string): HrAttendanceState {
+  if (record.check_out_at) return 'completed';
+  if (record.work_date < todayKey) return 'stale_open';
+  return 'active';
+}
+
+/**
+ * Computes duration in whole minutes between check-in and check-out (or nowMs if active).
+ */
+export function getAttendanceDurationMinutes(record: HrAttendance, nowMs: number = Date.now()): number {
+  const startMs = new Date(record.check_in_at).getTime();
+  if (Number.isNaN(startMs)) return 0;
+  const endMs = record.check_out_at ? new Date(record.check_out_at).getTime() : nowMs;
+  if (Number.isNaN(endMs) || endMs <= startMs) return 0;
+  return Math.floor((endMs - startMs) / 60000);
+}
+
+/**
+ * Formats a duration in minutes into a compact human label (e.g., "6h 40m", "45m").
+ */
+export function formatDuration(totalMinutes: number): string {
+  const safe = Math.max(0, Math.floor(totalMinutes));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
+}
+
+/**
+ * Formats an ISO timestamp into a compact local clock time (e.g., "09:42 AM").
+ */
+export function formatClockTime(iso?: string | null): string {
+  if (!iso) return '—';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return '—';
+  return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+/**
+ * Converts a Date or ISO timestamp into an <input type="datetime-local"> string.
+ */
+export function toDateTimeLocalValue(iso?: string | null): string {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return '';
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  return `${y}-${m}-${d}T${hh}:${mm}`;
+}
+
+/**
+ * Exports a single day's attendance rows as a downloadable CSV file.
+ */
+export function exportDayAttendanceCsv(
+  rows: Array<{
+    employee: HrEmployee;
+    attendance?: HrAttendance;
+    statusLabel: string;
+    durationMinutes: number;
+  }>,
+  dateKey: string
+): void {
+  const esc = (val: string | number | null | undefined) => {
+    const s = String(val ?? '');
+    if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  };
+  const header = [
+    'Date',
+    'Employee Code',
+    'Name',
+    'Role',
+    'Department',
+    'Status',
+    'Mode',
+    'Login Time',
+    'Logout Time',
+    'Hours Worked',
+    'Minutes',
+    'EOD Summary',
+  ];
+  const lines = [header.join(',')];
+  rows.forEach(({ employee, attendance, statusLabel, durationMinutes }) => {
+    lines.push(
+      [
+        dateKey,
+        employee.employee_code,
+        employee.full_name,
+        HR_ROLE_LABELS[employee.role] || employee.role,
+        employee.department,
+        statusLabel,
+        attendance ? attendance.work_mode.toUpperCase() : '',
+        attendance ? formatClockTime(attendance.check_in_at) : '',
+        attendance?.check_out_at ? formatClockTime(attendance.check_out_at) : '',
+        attendance ? formatDuration(durationMinutes) : '',
+        attendance ? durationMinutes : 0,
+        attendance?.eod_summary || '',
+      ]
+        .map(esc)
+        .join(',')
+    );
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pyrow-attendance-${dateKey}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export type HrSalaryPaymentStatus = 'pending' | 'processing' | 'paid';
 
 export interface HrCompensation {
