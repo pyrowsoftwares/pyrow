@@ -70,6 +70,12 @@ import { SocialContentManager } from '../components/admin/SocialContentManager';
 import { ManualSocialQueueManager } from '../components/admin/ManualSocialQueueManager';
 import { AdminAccessManager } from '../components/admin/AdminAccessManager';
 import { AdminCommandPalette } from '../components/admin/AdminCommandPalette';
+import { ExecutiveActionCenter } from '../components/admin/ExecutiveActionCenter';
+import { RevenueFunnelCard } from '../components/admin/RevenueFunnelCard';
+import { ProjectProfitabilityPanel } from '../components/admin/ProjectProfitabilityPanel';
+import { FinancialInsightsPanel } from '../components/admin/FinancialInsightsPanel';
+import { GstExportButton } from '../components/admin/GstExportButton';
+import { DatabaseHealthTab } from '../components/admin/DatabaseHealthTab';
 import { EmailPromotionsManager } from '../components/admin/EmailPromotionsManager';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { SOFTWARE_PRESETS } from '../data/adminSoftwarePresets';
@@ -3187,6 +3193,39 @@ export const AdminPage: React.FC = () => {
           {/* -------------------------------------------------------- */}
           {activeTab === 'dashboard' && (
             <div className="space-y-4">
+              {/* Business Pulse KPIs & Action Needed Today */}
+              <ExecutiveActionCenter
+                enquiries={enquiries}
+                quotations={quotations}
+                invoices={invoices}
+                clientProjects={clientProjects}
+                clientActivityLogs={clientLogs}
+                onNavigateTab={(tabId) => handleTabChange(tabId as AdminTab)}
+              />
+
+              {/* Lead-to-Cash Funnel & Top Lead-Converting Pages */}
+              <RevenueFunnelCard
+                enquiries={enquiries}
+                quotations={quotations}
+                invoices={invoices}
+                clientProjects={clientProjects}
+                onNavigateTab={(tabId) => handleTabChange(tabId as AdminTab)}
+              />
+
+              {/* Project Profitability & Delivery Risk */}
+              <ProjectProfitabilityPanel
+                clientProjects={clientProjects}
+                hrTasks={hrTasks}
+                hrSubmissions={hrSubmissions}
+                onNavigateTab={(tabId) => handleTabChange(tabId as AdminTab)}
+              />
+
+              {/* 6-Month Revenue Trend, Invoice Aging & Top Clients LTV */}
+              <FinancialInsightsPanel
+                invoices={invoices}
+                onNavigateTab={(tabId) => handleTabChange(tabId as AdminTab)}
+              />
+
               {/* Financial & Operational KPI Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
@@ -3229,13 +3268,18 @@ export const AdminPage: React.FC = () => {
 
                 <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">WhatsApp Engine</span>
-                    <MessageSquare className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">This Month Collected</span>
+                    <TrendingUp className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold font-display text-violet-600 dark:text-violet-400 tracking-tight tabular-nums">99.4%</div>
+                  <div className="text-2xl sm:text-3xl font-bold font-display text-violet-600 dark:text-violet-400 tracking-tight tabular-nums">
+                    ₹{invoices
+                      .filter((inv) => inv.status === 'paid' && String(inv.created_at || '').slice(0, 7) === new Date().toISOString().slice(0, 7))
+                      .reduce((sum, inv) => sum + Number(inv.total_amount || 0), 0)
+                      .toLocaleString('en-IN')}
+                  </div>
                   <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-1 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span>Meta Cloud Delivery SLA</span>
+                    <span>Live paid GST invoices</span>
                   </div>
                 </div>
               </div>
@@ -3573,7 +3617,18 @@ export const AdminPage: React.FC = () => {
           {/* TAB: BILLING & GST INVOICES */}
           {/* -------------------------------------------------------- */}
           {activeTab === 'billing' && (
-            <div className="space-y-8">
+            <div className="space-y-6">
+              {/* GST Accountant Export Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10">
+                <div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">CA / Accountant GST Export</div>
+                  <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
+                    Download GST-ready invoice CSV with GSTIN, HSN/SAC, tax breakdown &amp; UTR refs
+                  </div>
+                </div>
+                <GstExportButton invoices={invoices} />
+              </div>
+
               {/* Billing Financial Counters */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <div className="p-5 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-violet-500/30 transition-colors shadow-sm">
@@ -3850,126 +3905,7 @@ export const AdminPage: React.FC = () => {
           {/* -------------------------------------------------------- */}
           {/* TAB: DATABASE EXPLORER & SQL HEALTH */}
           {/* -------------------------------------------------------- */}
-          {activeTab === 'database' && (
-            <div className="space-y-8">
-              {/* Database Connection Specs */}
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-violet-500/10 via-white to-white dark:from-violet-950/40 dark:via-slate-900 dark:to-slate-900 border border-violet-500/30 space-y-4 shadow-sm dark:shadow-none">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400">
-                      <Database className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">PostgreSQL 17.12 Production Database</h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-bold flex items-center gap-1">
-                          <CheckCircle className="w-3 h-3" />
-                          Healthy Active
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 dark:text-zinc-400 font-mono">
-                        Host: <span className="text-slate-900 dark:text-white font-mono">db.dgpkfrkhmkvywsgezhxh.supabase.co</span> • Port: 5432 • TLS 1.3
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleRunDiagnosticQuery('stats')}
-                      disabled={sqlRunning}
-                      className="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs font-mono flex items-center gap-1.5 cursor-pointer shadow-md"
-                    >
-                      <Activity className="w-4 h-4" />
-                      <span>{sqlRunning ? 'Querying...' : 'Run Diagnostics'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-200 dark:border-white/10 text-xs font-mono">
-                  <div>
-                    <span className="text-slate-500 dark:text-zinc-500 block">Supabase Region:</span>
-                    <span className="text-slate-900 dark:text-white font-bold">ap-northeast-2 (Seoul/Asia)</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-zinc-500 block">Connection Pooling:</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">Supavisor Active</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-zinc-500 block">RLS Security Status:</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">STRICT (All 5 tables)</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-zinc-500 block">Automated Backups:</span>
-                    <span className="text-slate-900 dark:text-white font-bold">Daily Cloud Snapshots</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Database Tables Inspector */}
-              <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Database className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                  <span>Public Database Tables & Live Row Counts</span>
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                  {[
-                    { table: 'public.enquiries', rows: enquiries.length, desc: 'Contact & lead records' },
-                    { table: 'public.quotations', rows: quotations.length, desc: 'Commercial proposals' },
-                    { table: 'public.invoices', rows: invoices.length, desc: 'GST billing & receipts' },
-                    { table: 'public.page_views', rows: pageViews.length, desc: 'Visitor IP & geolocation' },
-                    { table: 'public.whatsapp_logs', rows: whatsappLogs.length, desc: 'Meta Cloud API logs' },
-                  ].map((tbl) => (
-                    <div key={tbl.table} className="p-4 rounded-2xl bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-1 shadow-xs">
-                      <div className="text-xs font-mono text-slate-700 dark:text-zinc-400 truncate font-semibold">{tbl.table}</div>
-                      <div className="text-2xl font-black font-display text-slate-900 dark:text-white">{tbl.rows}</div>
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-zinc-500">{tbl.desc}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Diagnostic SQL Console */}
-              <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>SQL Diagnostics & Security Inspector</span>
-                  </h3>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      onClick={() => handleRunDiagnosticQuery('stats')}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-xs font-mono text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
-                    >
-                      Table Stats
-                    </button>
-                    <button
-                      onClick={() => handleRunDiagnosticQuery('rls')}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-xs font-mono text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
-                    >
-                      RLS Audit
-                    </button>
-                    <button
-                      onClick={() => handleRunDiagnosticQuery('perf')}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-xs font-mono text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 cursor-pointer transition-colors"
-                    >
-                      Network & Backup
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 min-h-[140px] overflow-x-auto shadow-inner">
-                  {sqlResult ? (
-                    <pre className="whitespace-pre-wrap">{JSON.stringify(sqlResult, null, 2)}</pre>
-                  ) : (
-                    <div className="text-zinc-500 italic">
-                      Click any diagnostic button above to query Supabase PostgreSQL telemetry...
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+          {activeTab === 'database' && <DatabaseHealthTab />}
 
           {/* -------------------------------------------------------- */}
           {/* TAB: QUOTATIONS STUDIO */}
@@ -5693,7 +5629,7 @@ export const AdminPage: React.FC = () => {
                       onChange={(e) => setInvoiceFormData({ ...invoiceFormData, payment_mode: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white cursor-pointer font-mono text-xs focus:outline-none focus:border-violet-500"
                     >
-                      <option value="UPI">UPI / Instant QR (pyrow@upi)</option>
+                      <option value="UPI">UPI / Instant QR</option>
                       <option value="NEFT">NEFT Bank Transfer</option>
                       <option value="RTGS">RTGS Immediate Clearing</option>
                       <option value="NetBanking">Corporate Net Banking</option>

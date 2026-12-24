@@ -61,6 +61,7 @@ import { CustomCursor } from './components/ui/CustomCursor';
 import { AnimatedGlobalBackground } from './components/ui/AnimatedGlobalBackground';
 import { TooltipProvider } from './components/ui/tooltip';
 import { EssentialMolecules } from './components/ui/EssentialMolecules';
+import { FloatingWhatsAppCta } from './components/common/FloatingWhatsAppCta';
 import { ArrowUp, PhoneCall } from 'lucide-react';
 import { soundFX } from './components/ui/sound-effects';
 import { recordPageView } from './lib/supabase';
@@ -442,6 +443,9 @@ function AppContent() {
             onOpenDemoRequest={handleOpenDemoRequest}
           />
         )}
+
+        {/* Context-Aware Floating WhatsApp CTA (public pages only) */}
+        <FloatingWhatsAppCta currentPath={currentPath} />
 
         {/* Floating Scroll-To-Top & Quick Action Pill */}
         {showScrollTop && !currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
