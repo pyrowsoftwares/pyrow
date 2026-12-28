@@ -18,6 +18,9 @@ import {
   X,
   Zap,
   Image as ImageIcon,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadDeliverableFiles } from '../../lib/hrService';
@@ -29,6 +32,7 @@ export interface ManualSocialPost {
   caption: string;
   hashtags: string | null;
   image_url: string;
+  image_urls?: string[] | null;
   platforms: string[];
   scheduled_date: string;
   scheduled_time?: string | null;
@@ -40,6 +44,23 @@ export interface ManualSocialPost {
   created_at: string;
   updated_at: string;
 }
+
+interface SlideItem {
+  id: string;
+  url?: string;
+  file?: File;
+  preview: string;
+  isLocal?: boolean;
+}
+
+function getPostImages(post: ManualSocialPost): string[] {
+  if (Array.isArray(post.image_urls) && post.image_urls.filter(Boolean).length > 0) {
+    return post.image_urls.filter(Boolean);
+  }
+  return post.image_url ? [post.image_url] : [];
+}
+
+const MAX_CAROUSEL_SLIDES = 10;
 
 function getTodayDateString() {
   const now = new Date();
@@ -81,8 +102,8 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
   const [scheduledTime, setScheduledTime] = useState(getCurrentTimeIST());
   const [platforms, setPlatforms] = useState<string[]>(['linkedin', 'instagram']);
   const [imageUrl, setImageUrl] = useState('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const [slides, setSlides] = useState<SlideItem[]>([]);
+  const [cardSlideIndex, setCardSlideIndex] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
   const [postingNowId, setPostingNowId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -117,6 +138,12 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     loadPosts();
   }, []);
 
+  const clearSlides = (items: SlideItem[]) => {
+    items.forEach((s) => {
+      if (s.isLocal) URL.revokeObjectURL(s.preview);
+    });
+  };
+
   const resetForm = () => {
     setEditingId(null);
     setTitle('');
@@ -126,9 +153,10 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     setScheduledTime(getCurrentTimeIST());
     setPlatforms(['linkedin', 'instagram']);
     setImageUrl('');
-    setSelectedFile(null);
-    if (localPreview) URL.revokeObjectURL(localPreview);
-    setLocalPreview(null);
+    setSlides((prev) => {
+      clearSlides(prev);
+      return [];
+    });
     setShowForm(false);
   };
 
@@ -140,23 +168,102 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
     setScheduledDate(post.scheduled_date || getTodayDateString());
     setScheduledTime((post.scheduled_time || '09:00').slice(0, 5));
     setPlatforms(post.platforms?.length ? post.platforms : ['linkedin', 'instagram']);
-    setImageUrl(post.image_url || '');
-    setSelectedFile(null);
-    if (localPreview) URL.revokeObjectURL(localPreview);
-    setLocalPreview(null);
+    setImageUrl('');
+    const existingUrls = getPostImages(post);
+    setSlides((prev) => {
+      clearSlides(prev);
+      return existingUrls.map((url, i) => ({
+        id: `existing-${post.id}-${i}-${Date.now()}`,
+        url,
+        preview: url,
+        isLocal: false,
+      }));
+    });
     setShowForm(true);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showAlert({ title: 'Invalid File', text: 'Please select an image file (PNG, JPG, WebP).', icon: 'warning' });
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (fileList.length === 0) return;
+
+    const validFiles = fileList.filter((f) => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      showAlert({ title: 'Invalid File', text: 'Please select image files (PNG, JPG, WebP).', icon: 'warning' });
       return;
     }
-    setSelectedFile(file);
-    if (localPreview) URL.revokeObjectURL(localPreview);
-    setLocalPreview(URL.createObjectURL(file));
+
+    const remaining = MAX_CAROUSEL_SLIDES - slides.length;
+    if (remaining <= 0) {
+      showAlert({
+        title: 'Slide Limit Reached',
+        text: `Carousel posts support up to ${MAX_CAROUSEL_SLIDES} images.`,
+        icon: 'warning',
+      });
+      return;
+    }
+
+    const toAdd = validFiles.slice(0, remaining);
+    if (validFiles.length > remaining) {
+      showAlert({
+        title: 'Trimmed to 10 Slides',
+        text: `Added ${remaining} image(s) to stay within the ${MAX_CAROUSEL_SLIDES}-slide carousel limit.`,
+        icon: 'info',
+      });
+    }
+
+    const newItems: SlideItem[] = toAdd.map((file, idx) => ({
+      id: `local-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+      file,
+      preview: URL.createObjectURL(file),
+      isLocal: true,
+    }));
+    setSlides((prev) => [...prev, ...newItems]);
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrl.trim();
+    if (!trimmed) return;
+    if (!/^https?:\/\//i.test(trimmed)) {
+      showAlert({ title: 'Invalid URL', text: 'Enter a valid HTTPS image URL.', icon: 'warning' });
+      return;
+    }
+    if (slides.length >= MAX_CAROUSEL_SLIDES) {
+      showAlert({
+        title: 'Slide Limit Reached',
+        text: `Carousel posts support up to ${MAX_CAROUSEL_SLIDES} images.`,
+        icon: 'warning',
+      });
+      return;
+    }
+    setSlides((prev) => [
+      ...prev,
+      {
+        id: `url-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        url: trimmed,
+        preview: trimmed,
+        isLocal: false,
+      },
+    ]);
+    setImageUrl('');
+  };
+
+  const moveSlide = (index: number, dir: -1 | 1) => {
+    setSlides((prev) => {
+      const next = index + dir;
+      if (next < 0 || next >= prev.length) return prev;
+      const copy = [...prev];
+      [copy[index], copy[next]] = [copy[next], copy[index]];
+      return copy;
+    });
+  };
+
+  const removeSlide = (id: string) => {
+    setSlides((prev) => {
+      const target = prev.find((s) => s.id === id);
+      if (target?.isLocal) URL.revokeObjectURL(target.preview);
+      return prev.filter((s) => s.id !== id);
+    });
   };
 
   const togglePlatform = (p: 'linkedin' | 'instagram') => {
@@ -175,50 +282,100 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
       await showAlert({ title: 'Select Platform', text: 'Choose at least LinkedIn or Instagram.', icon: 'warning' });
       return;
     }
-    if (!selectedFile && !imageUrl.trim()) {
-      await showAlert({ title: 'Image Required', text: 'Upload an image or paste a public HTTPS image URL.', icon: 'warning' });
+    const pendingUrl = imageUrl.trim() && /^https?:\/\//i.test(imageUrl.trim()) ? imageUrl.trim() : '';
+    const effectiveSlides: SlideItem[] = pendingUrl
+      ? [...slides, { id: `pending-url-${Date.now()}`, url: pendingUrl, preview: pendingUrl, isLocal: false }]
+      : slides;
+
+    if (effectiveSlides.length === 0) {
+      await showAlert({ title: 'Image Required', text: 'Upload at least 1 poster image (or up to 10 for a carousel).', icon: 'warning' });
       return;
     }
 
     setSaving(true);
     try {
-      let finalImageUrl = imageUrl.trim();
-      if (selectedFile) {
-        const uploaded = await uploadDeliverableFiles('manual-social-posts', [selectedFile]);
-        if (!uploaded[0]?.path) {
-          throw new Error('Image upload to Cloudinary did not return a URL.');
+      const filesToUpload = effectiveSlides.filter((s) => s.file).map((s) => s.file as File);
+      let uploadedIdx = 0;
+      let uploadedResults: { path: string }[] = [];
+
+      if (filesToUpload.length > 0) {
+        uploadedResults = await uploadDeliverableFiles('manual-social-posts', filesToUpload);
+        if (uploadedResults.length !== filesToUpload.length || uploadedResults.some((u) => !u?.path)) {
+          throw new Error('One or more images failed to upload.');
         }
-        finalImageUrl = uploaded[0].path;
       }
 
-      const payload = {
+      const finalUrls = effectiveSlides.map((s) => {
+        if (s.file) {
+          const url = uploadedResults[uploadedIdx]?.path;
+          uploadedIdx += 1;
+          return url;
+        }
+        return s.url || s.preview;
+      }).filter(Boolean);
+
+      const payload: Record<string, any> = {
         title: title.trim() || null,
         caption: caption.trim(),
         hashtags: hashtags.trim() || null,
-        image_url: finalImageUrl,
+        image_url: finalUrls[0],
+        image_urls: finalUrls,
         platforms,
         scheduled_date: scheduledDate || getTodayDateString(),
         scheduled_time: (scheduledTime || '09:00').slice(0, 5),
         updated_at: new Date().toISOString(),
       };
 
+      const isMissingColError = (err: any) =>
+        /image_urls/i.test(err?.message || '') && /column|schema cache/i.test(err?.message || '');
+
       if (editingId) {
         const { error } = await supabase
           .from('manual_social_posts')
           .update(payload)
           .eq('id', editingId);
-        if (error) throw error;
-        await showAlert({ title: 'Post Updated ✓', text: 'Your scheduled post has been updated.', icon: 'success' });
+        if (error) {
+          if (isMissingColError(error)) {
+            if (finalUrls.length > 1) {
+              throw new Error(
+                'Database column "image_urls" is missing for multi-image carousels. Run supabase/migrations/20261228_manual_social_carousel.sql in Supabase SQL Editor.'
+              );
+            }
+            const { image_urls: _drop, ...fallbackPayload } = payload;
+            const retry = await supabase.from('manual_social_posts').update(fallbackPayload).eq('id', editingId);
+            if (retry.error) throw retry.error;
+          } else {
+            throw error;
+          }
+        }
+        await showAlert({
+          title: 'Post Updated ✓',
+          text: finalUrls.length > 1 ? `Carousel post (${finalUrls.length} slides) updated.` : 'Your scheduled post has been updated.',
+          icon: 'success',
+        });
       } else {
         const { error } = await supabase
           .from('manual_social_posts')
           .insert({ ...payload, status: 'pending' });
-        if (error) throw error;
-      await showAlert({
-        title: isMasterAdmin ? 'Added to Queue ✓' : 'Post Saved ✓',
-        text: `Queued for ${payload.scheduled_date} at ${formatTime12h(payload.scheduled_time)} IST. Click "Trigger Now" whenever you want to publish.`,
-        icon: 'success',
-      });
+        if (error) {
+          if (isMissingColError(error)) {
+            if (finalUrls.length > 1) {
+              throw new Error(
+                'Database column "image_urls" is missing for multi-image carousels. Run supabase/migrations/20261228_manual_social_carousel.sql in Supabase SQL Editor.'
+              );
+            }
+            const { image_urls: _drop, ...fallbackPayload } = payload;
+            const retry = await supabase.from('manual_social_posts').insert({ ...fallbackPayload, status: 'pending' });
+            if (retry.error) throw retry.error;
+          } else {
+            throw error;
+          }
+        }
+        await showAlert({
+          title: isMasterAdmin ? 'Added to Queue ✓' : 'Post Saved ✓',
+          text: `${finalUrls.length > 1 ? `Carousel (${finalUrls.length} slides)` : 'Post'} queued for ${payload.scheduled_date} at ${formatTime12h(payload.scheduled_time)} IST. Click "Trigger Now" whenever you want to publish.`,
+          icon: 'success',
+        });
       }
 
       resetForm();
@@ -445,50 +602,116 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left: Image Upload + Preview */}
+            {/* Left: Multi-Image Carousel Upload + Reorder Preview */}
             <div className="lg:col-span-5 space-y-3">
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
-                {isMasterAdmin ? 'Post Creative Image (Cloudinary)' : 'Post Image'}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-violet-500" />
+                  <span>{isMasterAdmin ? 'Post Posters / Carousel (Cloudinary)' : 'Post Images / Carousel'}</span>
+                </label>
+                <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[10px] font-mono font-bold">
+                  {slides.length}/{MAX_CAROUSEL_SLIDES}
+                </span>
+              </div>
 
               <label className="block rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/15 hover:border-violet-500/60 bg-slate-50 dark:bg-white/[0.02] p-4 text-center cursor-pointer transition-colors">
                 <input
                   type="file"
                   accept="image/*"
+                  multiple
                   onChange={handleFileChange}
                   className="hidden"
                 />
-                {localPreview || imageUrl ? (
-                  <div className="space-y-2">
-                    <img
-                      src={localPreview || imageUrl}
-                      alt="Post preview"
-                      className="w-full max-h-64 object-contain rounded-xl mx-auto"
-                    />
-                    <div className="text-[11px] font-mono text-violet-600 dark:text-violet-400">
-                      Click to replace image
-                    </div>
+                <div className="py-4 space-y-1.5 text-slate-500 dark:text-zinc-400">
+                  <Upload className="w-6 h-6 mx-auto text-violet-500" />
+                  <div className="text-xs font-semibold">
+                    {slides.length === 0
+                      ? 'Click to select 1 or multiple posters'
+                      : 'Click to add more slides to carousel'}
                   </div>
-                ) : (
-                  <div className="py-8 space-y-2 text-slate-500 dark:text-zinc-400">
-                    <Upload className="w-7 h-7 mx-auto text-violet-500" />
-                    <div className="text-xs font-semibold">Click to upload PNG / JPG / WebP</div>
-                    <div className="text-[11px] font-mono">Recommended: 1080 × 1350 (4:5 portrait)</div>
+                  <div className="text-[11px] font-mono">
+                    Select up to {MAX_CAROUSEL_SLIDES} PNG / JPG / WebP images (4:5 recommended)
                   </div>
-                )}
+                </div>
               </label>
+
+              {slides.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                  {slides.map((slide, idx) => (
+                    <div
+                      key={slide.id}
+                      className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-black/40"
+                    >
+                      <img
+                        src={slide.preview}
+                        alt={`Slide ${idx + 1}`}
+                        className="w-full aspect-square object-cover"
+                      />
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-mono font-bold">
+                        {idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeSlide(slide.id)}
+                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white cursor-pointer"
+                        title="Remove slide"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                      {slides.length > 1 && (
+                        <div className="absolute inset-x-0 bottom-0 p-1 bg-black/60 flex items-center justify-between">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveSlide(idx, -1)}
+                            className="p-0.5 rounded text-white hover:bg-white/20 disabled:opacity-30 cursor-pointer"
+                            title="Move left"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-[9px] font-mono text-white/80">Slide {idx + 1}</span>
+                          <button
+                            type="button"
+                            disabled={idx === slides.length - 1}
+                            onClick={() => moveSlide(idx, 1)}
+                            className="p-0.5 rounded text-white hover:bg-white/20 disabled:opacity-30 cursor-pointer"
+                            title="Move right"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-mono text-slate-500 dark:text-zinc-400 mb-1">
                   {isMasterAdmin ? 'Or paste direct HTTPS image URL' : 'Or paste image link'}
                 </label>
-                <input
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder={isMasterAdmin ? 'https://res.cloudinary.com/...' : 'https://...'}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-violet-500"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddImageUrl();
+                      }
+                    }}
+                    placeholder={isMasterAdmin ? 'https://res.cloudinary.com/...' : 'https://...'}
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-violet-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddImageUrl}
+                    className="px-3 py-2 rounded-xl bg-violet-600/15 text-violet-600 dark:text-violet-300 text-xs font-mono font-bold hover:bg-violet-600/25 shrink-0 cursor-pointer"
+                  >
+                    + Add
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -651,7 +874,11 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredPosts.map((post) => (
+          {filteredPosts.map((post) => {
+            const imgs = getPostImages(post);
+            const activeIdx = Math.min(cardSlideIndex[post.id] || 0, Math.max(0, imgs.length - 1));
+            const activeImg = imgs[activeIdx] || post.image_url;
+            return (
             <div
               key={post.id}
               className="rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 overflow-hidden flex flex-col justify-between"
@@ -659,10 +886,44 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
               <div>
                 <div className="relative aspect-[4/3] bg-slate-100 dark:bg-black/40 overflow-hidden">
                   <img
-                    src={post.image_url}
+                    src={activeImg}
                     alt={post.title || 'Scheduled post'}
                     className="w-full h-full object-cover"
                   />
+                  {imgs.length > 1 && (
+                    <>
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/70 text-white backdrop-blur-md border border-white/15 flex items-center gap-1">
+                        <Layers className="w-3 h-3" />
+                        <span>{activeIdx + 1}/{imgs.length}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCardSlideIndex((prev) => ({
+                            ...prev,
+                            [post.id]: (activeIdx - 1 + imgs.length) % imgs.length,
+                          }))
+                        }
+                        className="absolute left-2 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/60 hover:bg-black/80 text-white cursor-pointer"
+                        title="Previous slide"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCardSlideIndex((prev) => ({
+                            ...prev,
+                            [post.id]: (activeIdx + 1) % imgs.length,
+                          }))
+                        }
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full bg-black/60 hover:bg-black/80 text-white cursor-pointer"
+                        title="Next slide"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
                   <span
                     className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase backdrop-blur-md border ${
                       post.status === 'completed'
@@ -781,7 +1042,8 @@ export const ManualSocialQueueManager: React.FC<{ isMasterAdmin?: boolean }> = (
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -132,6 +132,15 @@ Deno.serve(async (req: Request) => {
       const platforms: string[] = Array.isArray(row.platforms) && row.platforms.length > 0
         ? row.platforms
         : ["linkedin", "instagram"];
+      const imageUrls: string[] =
+        Array.isArray(row.image_urls) && row.image_urls.filter(Boolean).length > 0
+          ? row.image_urls.filter(Boolean)
+          : row.image_url
+            ? [row.image_url]
+            : [];
+      if (imageUrls.length === 0) {
+        throw new Error("Manual post has no image URLs");
+      }
 
       const mutation = `
         mutation CreatePost($input: CreatePostInput!) {
@@ -154,7 +163,7 @@ Deno.serve(async (req: Request) => {
           needsApproval: false,
           schedulingType: "automatic",
           text,
-          assets: [{ image: { url: row.image_url } }],
+          assets: imageUrls.map((u) => ({ image: { url: u } })),
         };
         if (isInstagram) {
           postInput.metadata = { instagram: { type: "post", shouldShareToFeed: true } };

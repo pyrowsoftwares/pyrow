@@ -109,7 +109,8 @@ function buildManualCaption(row) {
   return parts.join('\n\n').trim();
 }
 
-async function bufferPost(channelId, imageUrl, caption, isInstagram = false, retryAttempt = 0) {
+async function bufferPost(channelId, imageUrls, caption, isInstagram = false, retryAttempt = 0) {
+  const urls = Array.isArray(imageUrls) ? imageUrls.filter(Boolean) : [imageUrls].filter(Boolean);
   const mutation = `
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -136,7 +137,7 @@ async function bufferPost(channelId, imageUrl, caption, isInstagram = false, ret
     needsApproval: false,
     schedulingType: 'automatic',
     text: attemptText,
-    assets: [{ image: { url: imageUrl } }],
+    assets: urls.map((u) => ({ image: { url: u } })),
   };
 
   if (isInstagram) {
@@ -166,13 +167,13 @@ async function bufferPost(channelId, imageUrl, caption, isInstagram = false, ret
   const payload = json.data?.createPost;
   if (payload?.message) {
     if (payload.message.includes('already got this one') && retryAttempt < 2) {
-      return bufferPost(channelId, imageUrl, caption, isInstagram, retryAttempt + 1);
+      return bufferPost(channelId, urls, caption, isInstagram, retryAttempt + 1);
     }
     throw new Error(`Buffer Action error: ${payload.message}`);
   }
 
   const postId = payload?.post?.id || null;
-  console.log(`[Buffer] ✅ Posted to ${isInstagram ? 'Instagram' : 'LinkedIn'} → ID: ${postId}`);
+  console.log(`[Buffer] ✅ Posted (${urls.length} image(s)) to ${isInstagram ? 'Instagram' : 'LinkedIn'} → ID: ${postId}`);
   return postId;
 }
 
@@ -188,15 +189,22 @@ async function run() {
     return;
   }
 
+  const imageUrls =
+    Array.isArray(row.image_urls) && row.image_urls.filter(Boolean).length > 0
+      ? row.image_urls.filter(Boolean)
+      : row.image_url
+        ? [row.image_url]
+        : [];
+
   console.log(`→ Post: ${row.title || row.id} | Scheduled: ${row.scheduled_date}`);
-  console.log(`→ Image: ${row.image_url}`);
+  console.log(`→ Slides (${imageUrls.length}): ${imageUrls.join(', ')}`);
 
   const platforms = Array.isArray(row.platforms) && row.platforms.length > 0
     ? row.platforms
     : ['linkedin', 'instagram'];
   const fullCaption = buildManualCaption(row);
 
-  if (!row.image_url) throw new Error('Manual post is missing image_url');
+  if (imageUrls.length === 0) throw new Error('Manual post is missing image_url / image_urls');
   if (!fullCaption) throw new Error('Manual post is missing caption');
 
   let linkedinId = null;
@@ -212,12 +220,12 @@ async function run() {
 
     if (platforms.includes('linkedin')) {
       if (!BUFFER_LINKEDIN_ID) throw new Error('Missing BUFFER_LINKEDIN_CHANNEL_ID');
-      linkedinId = await bufferPost(BUFFER_LINKEDIN_ID, row.image_url, fullCaption, false);
+      linkedinId = await bufferPost(BUFFER_LINKEDIN_ID, imageUrls, fullCaption, false);
     }
 
     if (platforms.includes('instagram')) {
       if (!BUFFER_INSTAGRAM_ID) throw new Error('Missing BUFFER_INSTAGRAM_CHANNEL_ID');
-      instagramId = await bufferPost(BUFFER_INSTAGRAM_ID, row.image_url, fullCaption, true);
+      instagramId = await bufferPost(BUFFER_INSTAGRAM_ID, imageUrls, fullCaption, true);
     }
 
     const { error: updErr } = await supabase
