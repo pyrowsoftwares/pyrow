@@ -150,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <Linkedin className="w-4 h-4 text-[#0A66C2]" />
               </a>
               <a
-                href="https://www.instagram.com/pyrow.in?gwpx=bXJ2ZzczemU3YWVu"
+                href="https://www.instagram.com/pyrow.in"
                 target="_blank"
                 rel="noreferrer"
                 className="p-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-obsidian-700 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors"

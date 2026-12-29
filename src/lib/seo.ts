@@ -221,10 +221,12 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     if (loc && item) {
       const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
       const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
+      const regionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
+      const regionSuffix = regionLabel && regionLabel !== 'Global' && !locTitle.toLowerCase().includes(regionLabel.toLowerCase()) ? `, ${regionLabel}` : '';
       const aliasKw = isPuducherry ? `, ${item.name} in Pondicherry, ${item.shortName} Pondicherry, Pondicherry ${item.name}` : '';
       return {
-        title: `Best ${item.name} in ${locTitle} — ${item.shortName} | Pyrow`,
-        description: `${item.tagline} in ${locTitle} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')} across ${loc.nearbyAreas.slice(0, 4).join(', ')} with fast setup and local support.`,
+        title: `${item.name} in ${locTitle}${regionSuffix} | Pyrow`,
+        description: `${item.name} for businesses in ${locTitle}${regionSuffix}. ${item.tagline} with phone & WhatsApp support (+91 73581 63590). Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
         canonical: `https://pyrow.in/locations/${loc.slug}/${item.slug}`,
         keywords: `${item.name} in ${loc.name}, Best ${item.name} ${loc.name}, ${item.shortName} ${loc.name}, ${loc.name} ${item.name}${aliasKw}, ${loc.region}`,
       };

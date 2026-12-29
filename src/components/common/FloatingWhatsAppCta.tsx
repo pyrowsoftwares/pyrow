@@ -5,7 +5,7 @@ interface FloatingWhatsAppCtaProps {
   currentPath: string;
 }
 
-const PYROW_WHATSAPP_NUMBER = '919363046093';
+const PYROW_WHATSAPP_NUMBER = '917358163590';
 
 const formatPageLabel = (path: string): string => {
   if (!path || path === '/') return 'Pyrow website';

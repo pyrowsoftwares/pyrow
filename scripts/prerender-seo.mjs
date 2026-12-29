@@ -346,15 +346,38 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
     for (const prod of locProducts) {
       const combRoute = `/locations/${loc.slug}/${prod.slug}`;
       const combPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.9' : loc.priority === 'P1' ? '0.85' : '0.7';
+      const regionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
+      const regionSuffix = regionLabel && regionLabel !== 'Global' && !locTitle.toLowerCase().includes(regionLabel.toLowerCase()) ? `, ${regionLabel}` : '';
+      const areaListText = loc.nearbyAreas.slice(0, 4).join(', ');
+      const numericPrice = String(prod.startingPrice || '').replace(/[^\d]/g, '') || undefined;
+      const localizedFaqs = [
+        ...(prod.faqs || []),
+        {
+          q: `Do you provide ${prod.name} onboarding and support in ${loc.name}?`,
+          a: `Yes. Pyrow provides complete setup, data import, staff training, and phone/WhatsApp support (+91 73581 63590) for businesses across ${areaListText} in ${loc.name}${regionSuffix}.`,
+        },
+      ];
+      const structuredAreaServed =
+        loc.region === 'Global'
+          ? { '@type': 'Place', name: loc.name }
+          : {
+            '@type': 'City',
+            name: loc.name,
+            containedInPlace: {
+              '@type': 'AdministrativeArea',
+              name: regionLabel || loc.region,
+            },
+          };
 
       seoPages.push({
         route: combRoute,
-        title: `Best ${prod.name} in ${locTitle} — ${prod.shortName} | Pyrow`,
-        description: `${prod.tagline} in ${locTitle} (${loc.region}). Built for ${loc.keyIndustries.slice(0, 3).join(', ')}. Fast local onboarding across ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
-        keywords: `${prod.name} in ${loc.name}, Best ${prod.name} ${loc.name}, ${prod.shortName} ${loc.name}, ${loc.name} ${prod.name}${isPuducherry ? `, ${prod.name} in Pondicherry, ${prod.shortName} Pondicherry, Best ${prod.name} Pondicherry` : ''}, ${loc.nearbyAreas.slice(0, 3).join(', ')}, ${loc.region}`,
-        h1: `Best ${prod.name} in ${locTitle} (${prod.shortName})`,
+        title: `${prod.name} in ${locTitle}${regionSuffix} | Pyrow`,
+        description: `${prod.name} for businesses in ${locTitle}${regionSuffix}. ${prod.tagline} with phone & WhatsApp support (+91 73581 63590). Serving ${areaListText}.`,
+        keywords: `${prod.name} in ${loc.name}, ${prod.shortName} ${loc.name}, ${loc.name} ${prod.name}${isPuducherry ? `, ${prod.name} in Pondicherry, ${prod.shortName} Pondicherry, Pondicherry ${prod.name}` : ''}, ${loc.nearbyAreas.slice(0, 3).join(', ')}, ${regionLabel || loc.region}`,
+        h1: `${prod.name} in ${locTitle}${regionSuffix}`,
         bodyHtml: `
-          <p>${escapeHtml(prod.summary)} Deployed across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}) for ${escapeHtml(loc.keyIndustries.join(', '))}.</p>
+          <p>${escapeHtml(loc.localContext)}</p>
+          <p>${escapeHtml(prod.summary)} Deployed across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}) for ${escapeHtml(loc.keyIndustries.join(', '))}. Local phone &amp; WhatsApp support: +91 73581 63590.</p>
           <h2>Key Features of ${escapeHtml(prod.name)} in ${escapeHtml(loc.name)}</h2>
           <ul>${prod.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
           <h2>Ideal For Businesses in ${escapeHtml(loc.name)}</h2>
@@ -363,7 +386,7 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
           <ol>${(prod.howItWorks || []).map((s) => `<li><strong>${escapeHtml(s.title)}:</strong> ${escapeHtml(s.detail)}</li>`).join('')}</ol>
           ${(prod.guideSections || []).map((g) => `<section><h2>${escapeHtml(g.heading)}</h2><p>${escapeHtml(g.body)}</p></section>`).join('')}
           <h2>Frequently Asked Questions — ${escapeHtml(prod.name)} in ${escapeHtml(loc.name)}</h2>
-          ${(prod.faqs || []).map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}
+          ${localizedFaqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}
           <nav>
             <a href="/locations/${loc.slug}">All Software in ${escapeHtml(loc.name)}</a> |
             ${MAIN_PRODUCTS.filter((p) => p.slug !== prod.slug).map((p) => `<a href="/locations/${loc.slug}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a>`).join(' | ')}
@@ -375,19 +398,21 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
             name: `Pyrow ${prod.name} in ${loc.name}`,
             applicationCategory: prod.category,
             operatingSystem: 'Web, Cloud, Android, iOS, Windows',
-            areaServed: `${loc.name}, ${loc.region}`,
-            description: `${prod.summary} Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
+            areaServed: structuredAreaServed,
+            description: `${prod.summary} Serving ${areaListText} with phone & WhatsApp support (+91 73581 63590).`,
             url: `https://pyrow.in${combRoute}`,
             offers: {
               '@type': 'Offer',
               priceCurrency: 'INR',
+              ...(numericPrice ? { price: numericPrice } : {}),
+              availability: 'https://schema.org/InStock',
               description: prod.startingPrice,
             },
           },
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: (prod.faqs || []).map((f) => ({
+            mainEntity: localizedFaqs.map((f) => ({
               '@type': 'Question',
               name: f.q,
               acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -414,12 +439,14 @@ function buildRouteEntries(MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES,
       for (const svc of CORE_REGIONAL_SERVICES) {
         const svcRoute = `/locations/${loc.slug}/${svc.slug}`;
         const svcPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.88' : '0.82';
+        const svcRegionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
+        const svcRegionSuffix = svcRegionLabel && svcRegionLabel !== 'Global' && !locTitle.toLowerCase().includes(svcRegionLabel.toLowerCase()) ? `, ${svcRegionLabel}` : '';
         seoPages.push({
           route: svcRoute,
-          title: `Best ${svc.name} in ${locTitle} — ${svc.shortName} | Pyrow`,
-          description: `${svc.tagline} in ${locTitle} (${loc.region}). Serving ${loc.nearbyAreas.slice(0, 4).join(', ')} with transparent pricing and dedicated support.`,
+          title: `${svc.name} in ${locTitle}${svcRegionSuffix} | Pyrow`,
+          description: `${svc.name} for businesses in ${locTitle}${svcRegionSuffix}. ${svc.tagline} with phone & WhatsApp support (+91 73581 63590). Serving ${loc.nearbyAreas.slice(0, 4).join(', ')}.`,
           keywords: `${svc.name} in ${loc.name}, Best ${svc.name} ${loc.name}, ${svc.shortName} ${loc.name}, ${loc.name} ${svc.name}${isPuducherry ? `, ${svc.name} in Pondicherry, Best ${svc.name} Pondicherry` : ''}, ${loc.region}`,
-          h1: `Best ${svc.name} in ${locTitle}`,
+          h1: `${svc.name} in ${locTitle}${svcRegionSuffix}`,
           bodyHtml: `
             ${buildRichItemBodyHtml(svc, `${loc.name} (${loc.nearbyAreas.join(', ')})`)}
             <nav><a href="/locations/${loc.slug}">All Solutions in ${escapeHtml(loc.name)}</a></nav>`,
@@ -512,8 +539,9 @@ function main() {
     const ldScript = `<script id="pyrow-route-jsonld" type="application/ld+json">${JSON.stringify(page.jsonLd)}</script>`;
     html = html.replace('</head>', `  ${ldScript}\n</head>`);
 
-    // Inject semantic crawlable snapshot inside #root (React cleanly replaces it on mount)
-    const seoBody = `<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><h1>${escapeHtml(page.h1)}</h1>${page.bodyHtml}</div>`;
+    // Inject visible semantic crawlable snapshot inside #root (React replaces it on mount)
+    // Never use off-screen hidden positioning (left:-9999px), which Google treats as hidden text.
+    const seoBody = `<main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:Inter,system-ui,sans-serif;line-height:1.6;"><h1>${escapeHtml(page.h1)}</h1>${page.bodyHtml}</main>`;
     html = html.replace('<div id="root"></div>', `<div id="root">${seoBody}</div>`);
 
     const outDir = path.join(DIST_DIR, page.route.replace(/^\/+/, ''));
@@ -543,7 +571,7 @@ function main() {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlItems
     .map(
       (u) =>
-        `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${u.loc}</loc>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
     )
     .join('\n')}\n</urlset>\n`;
 

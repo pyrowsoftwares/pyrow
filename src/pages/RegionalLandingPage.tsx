@@ -95,17 +95,37 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
   const isCombined = Boolean(location && activeItem);
   const itemBasePath = product ? '/products' : '/services';
 
+  const regionLabel = (location?.region || '').replace(/\s+UT$/i, '').trim();
+  const regionSuffix =
+    location && regionLabel && regionLabel !== 'Global' && !location.name.toLowerCase().includes(regionLabel.toLowerCase())
+      ? `, ${regionLabel}`
+      : '';
+
   const pageTitle = isCombined
-    ? `${activeItem!.name} in ${location!.name}`
+    ? `${activeItem!.name} in ${location!.name}${regionSuffix}`
     : isLocationOnly
-      ? `Software & Digital Services in ${location!.name}`
+      ? `Software & Digital Services in ${location!.name}${regionSuffix}`
       : activeItem!.name;
 
   const pageSubtitle = isCombined
-    ? `${activeItem!.tagline}. Complete setup, training, and local support across ${location!.name} (${location!.nearbyAreas.slice(0, 4).join(', ')}).`
+    ? `${activeItem!.tagline}. Complete setup, training, and local support across ${location!.name}${regionSuffix} (${location!.nearbyAreas.slice(0, 4).join(', ')}).`
     : isLocationOnly
       ? `${location!.localContext} Choose any software product or service below to read the complete step-by-step guide.`
       : `${activeItem!.tagline} — ${activeItem!.summary}`;
+
+  const localizedFaqs = activeItem
+    ? [
+        ...activeItem.faqs,
+        ...(location
+          ? [
+              {
+                q: `Do you provide ${activeItem.name} onboarding and support in ${location.name}?`,
+                a: `Yes. Pyrow provides complete setup, data import, staff training, and phone/WhatsApp support across ${location.nearbyAreas.slice(0, 4).join(', ')} in ${location.name}${regionSuffix}.`,
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   const siblingLocations = REGIONAL_LOCATIONS.filter(
     (l) => l.slug !== location?.slug && (!location || l.region === location.region || l.highlight)
@@ -487,7 +507,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
             <span>Common Questions</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {activeItem.faqs.map((faq) => (
+            {localizedFaqs.map((faq) => (
               <div
                 key={faq.q}
                 className="p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-2"
@@ -508,12 +528,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
         <div className="flex flex-wrap gap-2">
           {siblingLocations.map((loc) => {
             const targetUrl = activeItem ? `/locations/${loc.slug}/${activeItem.slug}` : `/locations/${loc.slug}`;
-            const locationProducts =
-    location && PRIORITY_FOCUS_SLUGS.has(location.slug)
-      ? MAIN_PRODUCTS
-      : CORE_REGIONAL_PRODUCTS;
-
-  return (
+            return (
               <a
                 key={loc.slug}
                 href={targetUrl}

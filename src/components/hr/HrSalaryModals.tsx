@@ -106,7 +106,7 @@ export function printPayslipDocument(
           </span>
         </div>
         <div style="font-size:11px; color:#475569; font-family:monospace;">
-          Pyrow Technologies • support@pyrow.in • +91 93630 46093
+          Pyrow Technologies • support@pyrow.in • +91 73581 63590
         </div>
       </div>
       <div class="meta-right">
@@ -1093,7 +1093,7 @@ export const PrintablePayslipModal: React.FC<PrintablePayslipModalProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-mono">
-                  Pyrow Technologies • support@pyrow.in • +91 93630 46093
+                  Pyrow Technologies • support@pyrow.in • +91 73581 63590
                 </p>
               </div>
               <div className="text-right">
