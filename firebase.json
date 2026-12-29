@@ -3,15 +3,18 @@
     {
       "site": "pyrow",
       "public": "dist",
+      "cleanUrls": true,
+      "trailingSlash": false,
       "ignore": [
         "firebase.json",
         "**/.*",
         "**/node_modules/**"
       ],
+      "redirects": [{ "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 }],
       "rewrites": [
         {
-          "source": "**",
-          "destination": "/index.html"
+          "source": "/{admin,hr,locations,industries}{,/**}",
+          "destination": "/route-fallback.html"
         }
       ],
       "headers": [
@@ -59,15 +62,18 @@
     {
       "site": "pyrow-1d510",
       "public": "dist",
+      "cleanUrls": true,
+      "trailingSlash": false,
       "ignore": [
         "firebase.json",
         "**/.*",
         "**/node_modules/**"
       ],
+      "redirects": [{ "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 }],
       "rewrites": [
         {
-          "source": "**",
-          "destination": "/index.html"
+          "source": "/{admin,hr,locations,industries}{,/**}",
+          "destination": "/route-fallback.html"
         }
       ],
       "headers": [

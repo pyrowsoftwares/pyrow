@@ -53,6 +53,26 @@ export interface RegionalLocationInfo {
   localContext: string;
 }
 
+export const KARAIKAL_CRM = {
+  path: '/locations/karaikal/crm-software',
+  heading: 'CRM Software in Karaikal',
+  description: 'Capture WhatsApp, website and Meta leads with Pyrow CRM in Karaikal. Assign enquiries, track quotes and get follow-up reminders. Plans from ₹1,999/month.',
+  sections: [
+    {
+      heading: 'Manage sales enquiries in Karaikal',
+      body: 'Collect enquiries from WhatsApp, website forms and Facebook or Instagram lead ads in one sales pipeline. Give each enquiry an owner and a next step so the team can see which replies, calls and quotations are due.',
+    },
+    {
+      heading: 'How local teams can use Pyrow CRM',
+      body: 'A property or interiors team in Karaikal Town can track site visits and quotations. A coaching centre in Thirunallar can assign admission enquiries to counsellors and set callback reminders. A service business in Kottucherry can log calls and see which quotes still need a response.',
+    },
+    {
+      heading: 'CRM setup, training and pricing',
+      body: 'Plans start at ₹1,999 per month. Pyrow can help import existing lead data, connect enquiry sources and train your team. Phone and WhatsApp support are available for businesses in Karaikal Town, Thirunallar, Kottucherry, Neravy, Nedungadu and T.R. Pattinam.',
+    },
+  ],
+};
+
 export const MAIN_PRODUCTS: MainProductInfo[] = [
   {
     slug: 'pos-software',
@@ -250,10 +270,10 @@ export const MAIN_PRODUCTS: MainProductInfo[] = [
     ],
     guideSections: [
       {
-        heading: 'Why Businesses Lose 40% of Enquiries Without a CRM',
-        body: 'When leads sit inside personal WhatsApp chats, notebooks, or scattered Excel sheets, staff forget to follow up after the first call. Pyrow CRM keeps every customer conversation, quote, and follow-up date organized so your team closes more sales from the same ad budget.',
+        heading: 'Keep track of enquiries and follow-ups',
+        body: 'When leads sit in personal WhatsApp chats, notebooks or spreadsheets, it is easy to miss a callback. Pyrow CRM keeps lead records, call notes, quotes and follow-up reminders together so staff can see what to do next.',
         highlights: [
-          'Zero lost leads from website, WhatsApp, or social ads',
+          'One list for website, WhatsApp and social ad enquiries',
           'Full visibility into every staff member’s daily calls and follow-ups',
           'Instant automated WhatsApp welcome messages to new enquiries',
         ],

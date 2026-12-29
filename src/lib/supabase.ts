@@ -345,7 +345,10 @@ export async function submitEnquiry(
 let lastLoggedPath = '';
 export async function recordPageView(path: string) {
   if (typeof window === 'undefined') return;
-  if (path === lastLoggedPath || path.startsWith('/admin')) return;
+  if (path === lastLoggedPath || /^\/(admin|hr)(\/|$)/.test(path)) return;
+  const referrer = lastLoggedPath
+    ? new URL(lastLoggedPath, window.location.origin).href
+    : document.referrer;
   lastLoggedPath = path;
 
   try {
@@ -364,7 +367,7 @@ export async function recordPageView(path: string) {
     await supabase.from('page_views').insert([
       {
         page_path: path,
-        referrer: document.referrer || null,
+        referrer: referrer || null,
         device_type,
         session_id: sessionId,
         ip_address: geo?.ip || null,

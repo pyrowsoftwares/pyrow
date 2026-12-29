@@ -65,9 +65,11 @@ import { FloatingWhatsAppCta } from './components/common/FloatingWhatsAppCta';
 import { ArrowUp, PhoneCall } from 'lucide-react';
 import { soundFX } from './components/ui/sound-effects';
 import { recordPageView } from './lib/supabase';
+import { isPrivatePath, resolvePageSEO } from './lib/seo';
 
 function AppContent() {
   const { currentPath } = useRouter();
+  const privateRoute = isPrivatePath(currentPath);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
@@ -89,8 +91,10 @@ function AppContent() {
 
   // Track page views in Supabase Analytics
   useEffect(() => {
-    recordPageView(currentPath);
-  }, [currentPath]);
+    if (privateRoute) return;
+    const seo = resolvePageSEO(currentPath);
+    if (seo) recordPageView(new URL(seo.canonical).pathname);
+  }, [currentPath, privateRoute]);
 
   // Sync theme to document element
   useEffect(() => {
@@ -166,13 +170,22 @@ function AppContent() {
       : currentPath;
 
     // Route any /admin or /admin/* to AdminPage
-    if (normalized.startsWith('/admin')) {
+    if (privateRoute && normalized.startsWith('/admin')) {
       return <AdminPage />;
     }
 
     // Route any /hr or /hr/* to HrPage
-    if (normalized.startsWith('/hr')) {
+    if (privateRoute && normalized.startsWith('/hr')) {
       return <HrPage />;
+    }
+
+    if (!resolvePageSEO(normalized)) {
+      return (
+        <section className="mx-auto max-w-4xl px-4 pt-32 pb-24 text-center space-y-4">
+          <h1 className="text-3xl font-bold">Page not found</h1>
+          <p><a href="/" className="underline">Return to Pyrow</a> or <a href="/locations" className="underline">browse locations</a>.</p>
+        </section>
+      );
     }
 
     if (normalized === '/pricing') {
@@ -419,7 +432,7 @@ function AppContent() {
         <CustomCursor theme={theme} />
 
         {/* Global Navigation Bar */}
-        {!currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
+        {!privateRoute && (
           <Navigation
             onOpenStrategyCall={() => handleOpenStrategyCall()}
             onOpenDemoRequest={handleOpenDemoRequest}
@@ -437,7 +450,7 @@ function AppContent() {
         </main>
 
         {/* Section 11: Global Footer */}
-        {!currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
+        {!privateRoute && (
           <Footer
             onOpenStrategyCall={() => handleOpenStrategyCall()}
             onOpenDemoRequest={handleOpenDemoRequest}
@@ -448,7 +461,7 @@ function AppContent() {
         <FloatingWhatsAppCta currentPath={currentPath} />
 
         {/* Floating Scroll-To-Top & Quick Action Pill */}
-        {showScrollTop && !currentPath.startsWith('/admin') && !currentPath.startsWith('/hr') && (
+        {showScrollTop && !privateRoute && (
           <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
             <button
               onClick={() => {

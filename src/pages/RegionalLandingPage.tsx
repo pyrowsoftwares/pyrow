@@ -18,6 +18,7 @@ import {
   CORE_REGIONAL_PRODUCTS,
   MAIN_SERVICES,
   CORE_REGIONAL_SERVICES,
+  KARAIKAL_CRM,
   REGIONAL_LOCATIONS,
   PRIORITY_FOCUS_SLUGS,
   LOCATION_BY_SLUG,
@@ -60,17 +61,13 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
   const activeItem = product || service;
 
   const go = (e: React.MouseEvent, path: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     navigate(path);
   };
 
   if ((locationSlug && !location) || (productSlug && !product) || (serviceSlug && !service)) {
-    const locationProducts =
-    location && PRIORITY_FOCUS_SLUGS.has(location.slug)
-      ? MAIN_PRODUCTS
-      : CORE_REGIONAL_PRODUCTS;
-
-  return (
+    return (
       <div className="min-h-screen pt-32 pb-24 px-4 max-w-4xl mx-auto text-center space-y-6">
         <h1 className="text-3xl font-black font-display text-slate-900 dark:text-white">
           Explore Pyrow Software &amp; Regional Services
@@ -94,6 +91,9 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
   const isItemOnly = Boolean(activeItem && !location);
   const isCombined = Boolean(location && activeItem);
   const itemBasePath = product ? '/products' : '/services';
+  const localPage = `/locations/${location?.slug}/${product?.slug}` === KARAIKAL_CRM.path
+    ? KARAIKAL_CRM
+    : undefined;
 
   const regionLabel = (location?.region || '').replace(/\s+UT$/i, '').trim();
   const regionSuffix =
@@ -101,17 +101,17 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
       ? `, ${regionLabel}`
       : '';
 
-  const pageTitle = isCombined
+  const pageTitle = localPage?.heading ?? (isCombined
     ? `${activeItem!.name} in ${location!.name}${regionSuffix}`
     : isLocationOnly
       ? `Software & Digital Services in ${location!.name}${regionSuffix}`
-      : activeItem!.name;
+      : activeItem!.name);
 
-  const pageSubtitle = isCombined
+  const pageSubtitle = localPage?.description ?? (isCombined
     ? `${activeItem!.tagline}. Complete setup, training, and local support across ${location!.name}${regionSuffix} (${location!.nearbyAreas.slice(0, 4).join(', ')}).`
     : isLocationOnly
       ? `${location!.localContext} Choose any software product or service below to read the complete step-by-step guide.`
-      : `${activeItem!.tagline} — ${activeItem!.summary}`;
+      : `${activeItem!.tagline} — ${activeItem!.summary}`);
 
   const localizedFaqs = activeItem
     ? [
@@ -186,7 +186,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               <span>{location.name} • {location.region}</span>
             </span>
           )}
-          {activeItem && (
+          {activeItem && !localPage && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-300 text-xs font-bold">
               <Clock className="w-3.5 h-3.5" />
               <span>{activeItem.readTime} • Complete Guide</span>
@@ -245,15 +245,6 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               {locationProducts.map((prod) => (
                 <div
                   key={prod.slug}
-                  role="link"
-                  tabIndex={0}
-                  onClick={() => navigate(`/locations/${location!.slug}/${prod.slug}`)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      navigate(`/locations/${location!.slug}/${prod.slug}`);
-                    }
-                  }}
                   className="group relative overflow-hidden cursor-pointer p-6 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] hover:-translate-y-1 transition-all duration-300 space-y-4 flex flex-col justify-between"
                 >
                   <div className="absolute -top-10 -right-10 w-36 h-36 bg-gradient-to-bl from-violet-500/25 via-indigo-500/10 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -267,7 +258,13 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                       </span>
                     </div>
                     <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-                      {prod.name} in {location!.name}
+                      <a
+                        href={`/locations/${location!.slug}/${prod.slug}`}
+                        onClick={(e) => go(e, `/locations/${location!.slug}/${prod.slug}`)}
+                        className="after:absolute after:inset-0"
+                      >
+                        {prod.name} in {location!.name}
+                      </a>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                       {prod.summary}
@@ -285,11 +282,8 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                   <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-end">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenDemoRequest(`${prod.name} (${location!.name})`);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold cursor-pointer"
+                      onClick={() => onOpenDemoRequest(`${prod.name} (${location!.name})`)}
+                      className="relative z-10 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold cursor-pointer"
                     >
                       Demo
                     </button>
@@ -336,18 +330,29 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
         /* BLOG-STYLE COMPLETE GUIDE VIEW */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Main Editorial Article Column */}
-          <article className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-8">
             {/* Article Sections */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 space-y-8">
               <div className="space-y-3 border-b border-slate-100 dark:border-white/10 pb-6">
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-violet-600 dark:text-violet-400">
                   <BookOpen className="w-4 h-4" />
-                  <span>Overview &amp; Business Guide</span>
+                  <span>{localPage ? 'Pyrow CRM' : 'Overview & Business Guide'}</span>
                 </div>
                 <p className="text-sm sm:text-base text-slate-700 dark:text-zinc-200 leading-relaxed">
                   {activeItem!.summary}
                 </p>
               </div>
+
+              {localPage?.sections.map((section) => (
+                <section key={section.heading} className="space-y-3">
+                  <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                    {section.heading}
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
 
               {activeItem!.guideSections.map((sec, idx) => (
                 <section key={idx} className="space-y-3">
@@ -407,7 +412,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                 ))}
               </div>
             </section>
-          </article>
+          </div>
 
           {/* Sticky Sidebar Summary Card */}
           <aside className="space-y-5 lg:sticky lg:top-28">
@@ -461,7 +466,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
             Service Coverage Across {location.name} &amp; Nearby Towns
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-            Setup, data import, GST bill customization, and staff training available across:
+            Setup, data import, and staff training are available in these areas.
           </p>
           <div className="flex flex-wrap gap-2">
             {location.nearbyAreas.map((area) => (

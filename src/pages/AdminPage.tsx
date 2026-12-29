@@ -102,6 +102,39 @@ import { HrEmployee, HrTask, HrTaskDailyUpdate, HrTaskSubmission } from '../lib/
 
 type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social' | 'manual-social' | 'email-promotions' | 'access';
 
+const TRAFFIC_REFRESH_MS = 15_000;
+const TRAFFIC_LOG_LIMIT = 200;
+const SEARCH_REFERRERS = new Set([
+  'google.com', 'google.co.in', 'google.co.uk', 'google.ca', 'google.com.au', 'google.ae',
+  'google.com.sg', 'google.de', 'google.fr', 'bing.com', 'duckduckgo.com', 'search.yahoo.com',
+]);
+
+function recentSearchVisits(pageViews: PageViewRecord[]) {
+  const sessions = new Set<string>();
+  const pages = new Map<string, number>();
+  for (const row of [...pageViews].reverse()) {
+    if (!row.session_id || sessions.has(row.session_id)) continue;
+    sessions.add(row.session_id);
+    if (!row.referrer) continue;
+    try {
+      const hostname = new URL(row.referrer).hostname.replace(/^www\./, '');
+      if (!SEARCH_REFERRERS.has(hostname)) continue;
+      const path = row.page_path.replace(/\/+$/, '') || '/';
+      pages.set(path, (pages.get(path) ?? 0) + 1);
+    } catch {
+      // Older records may not have a valid referrer URL.
+    }
+  }
+  return [...pages.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function queryRecentPageViews() {
+  return supabase.from('page_views').select('*')
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(TRAFFIC_LOG_LIMIT);
+}
+
 const TAB_ALIASES: Record<string, AdminTab> = {
   dashboard: 'dashboard',
   overview: 'dashboard',
@@ -307,6 +340,9 @@ export const AdminPage: React.FC = () => {
   const [whatsappLogs, setWhatsappLogs] = useState<WhatsAppLogRecord[]>([]);
   const [emailLogs, setEmailLogs] = useState<EmailLogRecord[]>([]);
   const [pageViews, setPageViews] = useState<PageViewRecord[]>([]);
+  const [trafficUpdatedAt, setTrafficUpdatedAt] = useState<Date | null>(null);
+  const [trafficRefreshFailed, setTrafficRefreshFailed] = useState(false);
+  const trafficRevision = useRef(0);
   const [dataLoading, setDataLoading] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -1610,8 +1646,42 @@ export const AdminPage: React.FC = () => {
     mobileNavOpen,
   ]);
 
-  // Fetch all tables from Supabase with realistic fallback data
+  const canViewTraffic = canAccessAdminTab('traffic');
+
+  useEffect(() => {
+    if (!session || activeTab !== 'traffic' || !canViewTraffic) return;
+
+    const controller = new AbortController();
+    let timer: number | undefined;
+    const refresh = async () => {
+      const revision = trafficRevision.current;
+      try {
+        if (document.visibilityState === 'visible') {
+          const { data, error } = await queryRecentPageViews().abortSignal(controller.signal);
+          if (!controller.signal.aborted && revision === trafficRevision.current) {
+            if (error) throw error;
+            setPageViews(data);
+            setTrafficUpdatedAt(new Date());
+            setTrafficRefreshFailed(false);
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted) setTrafficRefreshFailed(true);
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(refresh, TRAFFIC_REFRESH_MS);
+      }
+    };
+    void refresh();
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [activeTab, canViewTraffic, session]);
+
+  // Fetch the dashboard snapshot from Supabase.
   const fetchAllData = async () => {
+    const revision = trafficRevision.current;
     setDataLoading(true);
     try {
       const [enqRes, quoteRes, invRes, waRes, pvRes, clRes, clLogRes, hrEmpRes, hrTaskRes, hrUpdRes, hrSubRes] = await Promise.all([
@@ -1619,7 +1689,7 @@ export const AdminPage: React.FC = () => {
         supabase.from('quotations').select('*').order('created_at', { ascending: false }),
         supabase.from('invoices').select('*').order('created_at', { ascending: false }),
         supabase.from('whatsapp_logs').select('*').order('created_at', { ascending: false }).limit(50),
-        supabase.from('page_views').select('*').order('created_at', { ascending: false }).limit(200),
+        queryRecentPageViews(),
         supabase.from('client_projects').select('*').order('updated_at', { ascending: false }),
         supabase.from('client_activity_logs').select('*').order('created_at', { ascending: false }),
         supabase.from('hr_employees').select('*').order('employee_code', { ascending: true }),
@@ -1640,7 +1710,7 @@ export const AdminPage: React.FC = () => {
       setHrSubmissions((hrSubRes.data as HrTaskSubmission[]) || []);
 
       if (waRes.data) setWhatsappLogs(waRes.data);
-      if (pvRes.data) setPageViews(pvRes.data);
+      if (pvRes.data && revision === trafficRevision.current) setPageViews(pvRes.data);
 
       try {
         const logs = await fetchEmailLogs();
@@ -2522,7 +2592,8 @@ export const AdminPage: React.FC = () => {
     if (error) {
       showAlert({ title: 'Error Deleting Traffic Log', text: error.message, icon: 'error' });
     } else {
-      setPageViews(pageViews.filter((p) => p.id !== id));
+      trafficRevision.current += 1;
+      setPageViews((current) => current.filter((p) => p.id !== id));
       soundFX.playChime();
     }
   };
@@ -2540,6 +2611,7 @@ export const AdminPage: React.FC = () => {
     if (error) {
       showAlert({ title: 'Error Clearing Traffic Logs', text: error.message, icon: 'error' });
     } else {
+      trafficRevision.current += 1;
       setPageViews([]);
       soundFX.playChime();
     }
@@ -2630,6 +2702,8 @@ export const AdminPage: React.FC = () => {
   });
   const sortedPages = Object.entries(pageCounts).sort((a, b) => b[1] - a[1]);
   const sortedCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
+  const searchPages = activeTab === 'traffic' ? recentSearchVisits(pageViews) : [];
+  const searchVisits = searchPages.reduce((total, [, visits]) => total + visits, 0);
 
   // Billing Metrics
   const totalInvoiced = invoices.reduce((sum, i) => sum + Number(i.total_amount || 0), 0);
@@ -3256,7 +3330,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="p-4 rounded-xl bg-white dark:bg-[#0E121D] border border-slate-200/90 dark:border-white/[0.08] hover:border-cyan-500/30 transition-colors shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Live Pageviews</span>
+                    <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Recent Page Views</span>
                     <BarChart3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
                   <div className="text-2xl sm:text-3xl font-bold font-display text-cyan-600 dark:text-cyan-400 tracking-tight tabular-nums">{totalViews}</div>
@@ -4303,13 +4377,13 @@ export const AdminPage: React.FC = () => {
                 <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-cyan-200 dark:border-cyan-500/20 hover:border-cyan-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
                   <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent" />
                   <div className="text-xs font-mono text-cyan-700 dark:text-cyan-300 uppercase tracking-widest mb-1.5 flex items-center justify-between font-bold">
-                    <span>Total Visitors Logged</span>
+                    <span>Recent Page Views</span>
                     <BarChart3 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
                   <div className="text-3xl sm:text-4xl font-black font-display text-cyan-600 dark:text-cyan-400 tracking-tight">{totalViews}</div>
                   <div className="text-xs text-cyan-600/70 dark:text-cyan-300/70 font-mono mt-1.5 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
-                    <span>IP & Geolocation Active</span>
+                    <span>Latest {TRAFFIC_LOG_LIMIT} recorded views</span>
                   </div>
                 </div>
 
@@ -4336,13 +4410,45 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
+              <section className="rounded-[28px] border border-slate-200 bg-white p-6 dark:border-white/[0.08] dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">Search referrals</h3>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
+                      Sessions with a recognized search referrer in the latest {TRAFFIC_LOG_LIMIT} recorded page views.
+                    </p>
+                    <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apyrow.in" target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-medium text-violet-600 underline dark:text-violet-300">
+                      View impressions and search positions in Search Console
+                    </a>
+                  </div>
+                  <p role="status" className="text-xs text-slate-600 dark:text-zinc-400">
+                    {trafficRefreshFailed
+                      ? (trafficUpdatedAt ? 'Refresh unavailable. Showing the last loaded data.' : 'Traffic data could not be refreshed.')
+                      : (trafficUpdatedAt ? `Updated at ${trafficUpdatedAt.toLocaleTimeString('en-IN')} · Refreshes every 15 seconds` : 'Loading traffic data…')}
+                  </p>
+                </div>
+                <p className="my-4 text-2xl font-bold text-slate-900 dark:text-white">{trafficUpdatedAt ? searchVisits : '—'}</p>
+                {searchPages.length > 0 && (
+                  <table className="w-full text-left text-sm text-slate-700 dark:text-zinc-300">
+                    <thead><tr><th scope="col" className="pb-2">First page in the recent logs</th><th scope="col" className="pb-2 text-right">Sessions</th></tr></thead>
+                    <tbody>
+                      {searchPages.slice(0, 8).map(([path, visits]) => (
+                        <tr key={path} className="border-t border-slate-200 dark:border-white/10">
+                          <td className="break-all py-2">{path}</td><td className="py-2 text-right tabular-nums">{visits}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+
               {/* Real-Time Visitor Log Table */}
               <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] relative overflow-hidden">
                 <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-500/20 to-transparent" />
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
                     <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Real-Time Visitor Log Stream (IP & Geolocation)</span>
+                    <span>Recent Visitor Logs</span>
                   </h3>
                   {pageViews.length > 0 && (
                     <button
@@ -4394,12 +4500,12 @@ export const AdminPage: React.FC = () => {
                             </div>
                           </td>
                           <td className="py-3 text-slate-900 dark:text-white font-bold">{pv.page_path}</td>
-                          <td className="py-3 text-violet-600 dark:text-cyan-400 font-medium">{pv.ip_address || '127.0.0.1'}</td>
+                          <td className="py-3 text-violet-600 dark:text-cyan-400 font-medium">{pv.ip_address || '—'}</td>
                           <td className="py-3 text-slate-800 dark:text-zinc-200">
-                            {pv.city ? `${pv.city}, ${pv.country_code || pv.country}` : 'Local Network'}
+                            {[pv.city, pv.country_code || pv.country].filter(Boolean).join(', ') || '—'}
                           </td>
-                          <td className="py-3 text-slate-600 dark:text-zinc-400 capitalize">{pv.device_type || 'Desktop'}</td>
-                          <td className="py-3 text-slate-500 dark:text-zinc-500 truncate max-w-[150px]">{pv.isp || 'Broadband'}</td>
+                          <td className="py-3 text-slate-600 dark:text-zinc-400 capitalize">{pv.device_type || '—'}</td>
+                          <td className="py-3 text-slate-500 dark:text-zinc-500 truncate max-w-[150px]">{pv.isp || '—'}</td>
                           <td className="py-3 text-right">
                             <button
                               onClick={() => handleDeletePageView(pv.id!)}

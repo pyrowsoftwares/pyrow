@@ -1,4 +1,4 @@
-import { LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
+import { KARAIKAL_CRM, LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
 import { INDUSTRY_BY_SLUG } from '../data/industriesCatalog';
 
 export interface PageSEO {
@@ -9,6 +9,11 @@ export interface PageSEO {
 }
 
 export const ROUTE_SEO: Record<string, PageSEO> = {
+  [KARAIKAL_CRM.path]: {
+    title: `${KARAIKAL_CRM.heading} | Pyrow`,
+    description: KARAIKAL_CRM.description,
+    canonical: `https://pyrow.in${KARAIKAL_CRM.path}`,
+  },
   '/': {
     title: 'Pyrow — Enterprise Software Engineering & Digital Growth',
     description: 'Pyrow builds industry-defining enterprise software, bespoke cloud ERPs, mobile apps, and scales them with performance digital marketing.',
@@ -127,10 +132,10 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
     description: 'Join the engineering and performance marketing team at Pyrow Technologies architecting next-generation digital products.',
     canonical: 'https://pyrow.in/careers',
   },
-  '/privacy': {
+  '/privacy-policy': {
     title: 'Privacy Policy | Pyrow Technologies',
     description: 'Our commitment to data protection, transparency, and enterprise data security standards.',
-    canonical: 'https://pyrow.in/privacy',
+    canonical: 'https://pyrow.in/privacy-policy',
   },
   '/terms': {
     title: 'Terms of Service | Pyrow Technologies',
@@ -163,9 +168,10 @@ export const ROUTE_SEO: Record<string, PageSEO> = {
 };
 
 function resolveDynamicSEO(normalized: string): PageSEO | null {
+  const segments = normalized.split('/').slice(1);
+  if (segments.some((segment) => !segment || segment in Object.prototype)) return null;
   if (normalized.startsWith('/products/')) {
-    const prodSlug = normalized.slice('/products/'.length).split('/')[0];
-    const prod = PRODUCT_BY_SLUG[prodSlug];
+    const prod = segments.length === 2 ? PRODUCT_BY_SLUG[segments[1]] : undefined;
     if (prod) {
       return {
         title: `Best ${prod.name} (${prod.shortName}) for Retail & Enterprises | Pyrow`,
@@ -177,8 +183,7 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
   }
 
   if (normalized.startsWith('/services/')) {
-    const svcSlug = normalized.slice('/services/'.length).split('/')[0];
-    const svc = SERVICE_BY_SLUG[svcSlug];
+    const svc = segments.length === 2 ? SERVICE_BY_SLUG[segments[1]] : undefined;
     if (svc) {
       return {
         title: `Best ${svc.name} (${svc.shortName}) — Complete Guide | Pyrow`,
@@ -190,9 +195,9 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
   }
 
   if (normalized.startsWith('/industries/')) {
-    const parts = normalized.slice('/industries/'.length).split('/').filter(Boolean);
-    const ind = parts[0] ? INDUSTRY_BY_SLUG[parts[0]] : undefined;
-    const item = parts[1] ? (PRODUCT_BY_SLUG[parts[1]] || SERVICE_BY_SLUG[parts[1]]) : undefined;
+    const [, industrySlug, itemSlug] = segments;
+    const ind = segments.length <= 3 ? INDUSTRY_BY_SLUG[industrySlug] : undefined;
+    const item = PRODUCT_BY_SLUG[itemSlug] || SERVICE_BY_SLUG[itemSlug];
     if (ind && item) {
       return {
         title: `${item.name} for ${ind.name} | Pyrow`,
@@ -201,7 +206,7 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
         keywords: `${item.name} for ${ind.name}, ${item.shortName} ${ind.category}, ${ind.name} Software, Pyrow`,
       };
     }
-    if (ind) {
+    if (ind && !itemSlug) {
       return {
         title: `Software & Marketing for ${ind.name} | Pyrow`,
         description: ind.summary,
@@ -212,10 +217,10 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
   }
 
   if (normalized.startsWith('/locations/')) {
-    const parts = normalized.slice('/locations/'.length).split('/').filter(Boolean);
-    const loc = parts[0] ? LOCATION_BY_SLUG[parts[0]] : undefined;
-    const prod = parts[1] ? PRODUCT_BY_SLUG[parts[1]] : undefined;
-    const svc = parts[1] ? SERVICE_BY_SLUG[parts[1]] : undefined;
+    const [, locationSlug, itemSlug] = segments;
+    const loc = segments.length <= 3 ? LOCATION_BY_SLUG[locationSlug] : undefined;
+    const prod = PRODUCT_BY_SLUG[itemSlug];
+    const svc = SERVICE_BY_SLUG[itemSlug];
     const item = prod || svc;
 
     if (loc && item) {
@@ -232,7 +237,7 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
       };
     }
 
-    if (loc) {
+    if (loc && !itemSlug) {
       const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
       const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
       const aliasKw = isPuducherry ? `, Software Company Pondicherry, POS Software Pondicherry, CRM Pondicherry` : '';
@@ -248,6 +253,18 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
   return null;
 }
 
+export const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+export function isPrivatePath(path: string) {
+  return /^\/(?:admin|hr)(?:\/|$)/.test(path);
+}
+
+export function resolvePageSEO(path: string): PageSEO | null {
+  const normalized = path.replace(/\/+$/, '') || '/';
+  if (isPrivatePath(normalized)) return ROUTE_SEO[normalized.startsWith('/admin') ? '/admin' : '/hr'];
+  return ROUTE_SEO[normalized] ?? resolveDynamicSEO(normalized);
+}
+
 /**
  * Dynamically synchronizes document title, description, canonical link,
  * OpenGraph, and Twitter tags on route navigation for search engine indexing.
@@ -255,15 +272,23 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
 export function updatePageSEO(path: string) {
   if (typeof document === 'undefined') return;
 
-  const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
-  const seo =
-    ROUTE_SEO[normalized] ||
-    resolveDynamicSEO(normalized) ||
-    (normalized.startsWith('/admin')
-      ? ROUTE_SEO['/admin']
-      : normalized.startsWith('/hr')
-        ? ROUTE_SEO['/hr']
-        : ROUTE_SEO['/']);
+  const seo = resolvePageSEO(path);
+  let robots = document.querySelector('meta[name="robots"]');
+  if (!robots) {
+    robots = document.createElement('meta');
+    robots.setAttribute('name', 'robots');
+    document.head.appendChild(robots);
+  }
+  robots.setAttribute('content', !seo || isPrivatePath(path) ? 'noindex, follow' : INDEX_ROBOTS);
+
+  if (!seo) {
+    document.title = 'Page Not Found | Pyrow';
+    document.querySelector('link[rel="canonical"]')?.remove();
+    document.getElementById('pyrow-route-jsonld')?.remove();
+    const prerendered = document.getElementById('pyrow-prerendered-jsonld');
+    prerendered?.setAttribute('type', 'application/json');
+    return;
+  }
 
   // 1. Update Title
   document.title = seo.title;
@@ -276,6 +301,13 @@ export function updatePageSEO(path: string) {
     document.head.appendChild(metaDesc);
   }
   metaDesc.setAttribute('content', seo.description);
+
+  const prerenderedSchema = document.querySelector<HTMLScriptElement>('#pyrow-prerendered-jsonld');
+  if (prerenderedSchema) {
+    prerenderedSchema.type = prerenderedSchema.dataset.canonical === seo.canonical
+      ? 'application/ld+json'
+      : 'application/json';
+  }
 
   // 3. Update Canonical URL
   let canonical = document.querySelector('link[rel="canonical"]');
@@ -318,6 +350,10 @@ export function updatePageSEO(path: string) {
   // 6. Update Structured Data JSON-LD for search engines
   const ldId = 'pyrow-route-jsonld';
   let ldScript = document.getElementById(ldId) as HTMLScriptElement | null;
+  if (prerenderedSchema?.type === 'application/ld+json') {
+    ldScript?.remove();
+    return;
+  }
   if (!ldScript) {
     ldScript = document.createElement('script');
     ldScript.id = ldId;
