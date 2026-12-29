@@ -142,6 +142,153 @@ Deno.serve(async (req: Request) => {
         throw new Error("Manual post has no image URLs");
       }
 
+      const toJpegUrl = (rawUrl: string): string => {
+        if (rawUrl.includes("res.cloudinary.com/") && rawUrl.includes("/image/upload/")) {
+          if (!rawUrl.includes("f_jpg")) {
+            return rawUrl.replace("/image/upload/", "/image/upload/f_jpg,q_90/");
+          }
+        }
+        return rawUrl;
+      };
+
+      const parseJpegInfo = (bytes: Uint8Array): { width: number; height: number; colorSpace: string } => {
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+          throw new Error("Slide image is not a valid JPEG");
+        }
+        let offset = 2;
+        while (offset < bytes.length - 1) {
+          if (bytes[offset] !== 0xff) {
+            offset += 1;
+            continue;
+          }
+          while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+          if (offset >= bytes.length) break;
+          const marker = bytes[offset++];
+          if (marker === 0xd9 || marker === 0xda) break; // EOI / SOS
+          if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue; // standalone
+          if (offset + 1 >= bytes.length) break;
+          const segLen = (bytes[offset] << 8) | bytes[offset + 1];
+          if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+            if (offset + 7 >= bytes.length) break;
+            const height = (bytes[offset + 3] << 8) | bytes[offset + 4];
+            const width = (bytes[offset + 5] << 8) | bytes[offset + 6];
+            const comps = bytes[offset + 7];
+            const colorSpace = comps === 1 ? "/DeviceGray" : comps === 4 ? "/DeviceCMYK" : "/DeviceRGB";
+            return { width, height, colorSpace };
+          }
+          offset += segLen;
+        }
+        throw new Error("Could not read JPEG dimensions for PDF carousel");
+      };
+
+      const buildCarouselPdf = (slides: { bytes: Uint8Array; width: number; height: number; colorSpace: string }[]): Uint8Array => {
+        const enc = new TextEncoder();
+        const chunks: Uint8Array[] = [];
+        let cursor = 0;
+        const pushStr = (s: string) => {
+          const b = enc.encode(s);
+          chunks.push(b);
+          cursor += b.length;
+        };
+        const pushBytes = (b: Uint8Array) => {
+          chunks.push(b);
+          cursor += b.length;
+        };
+
+        const offsets: number[] = [0]; // 1-indexed object offsets
+        pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+
+        const totalObjs = 2 + slides.length * 3;
+        const pageIds = slides.map((_, idx) => 3 + idx * 3 + 2);
+
+        // 1: Catalog
+        offsets[1] = cursor;
+        pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+        // 2: Pages
+        offsets[2] = cursor;
+        pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${slides.length} >>\nendobj\n`);
+
+        slides.forEach((s, idx) => {
+          const imgId = 3 + idx * 3;
+          const contentId = imgId + 1;
+          const pageId = imgId + 2;
+
+          // Image XObject (DCTDecode raw JPEG)
+          offsets[imgId] = cursor;
+          pushStr(
+            `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${s.width} /Height ${s.height} /ColorSpace ${s.colorSpace} /BitsPerComponent 8 /Filter /DCTDecode /Length ${s.bytes.length} >>\nstream\n`
+          );
+          pushBytes(s.bytes);
+          pushStr("\nendstream\nendobj\n");
+
+          // Full-bleed content stream
+          const cmd = `q\n${s.width} 0 0 ${s.height} 0 0 cm\n/Im0 Do\nQ\n`;
+          offsets[contentId] = cursor;
+          pushStr(`${contentId} 0 obj\n<< /Length ${cmd.length} >>\nstream\n${cmd}endstream\nendobj\n`);
+
+          // Page object
+          offsets[pageId] = cursor;
+          pushStr(
+            `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${s.width} ${s.height}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`
+          );
+        });
+
+        const xrefStart = cursor;
+        pushStr(`xref\n0 ${totalObjs + 1}\n`);
+        pushStr("0000000000 65535 f \n");
+        for (let i = 1; i <= totalObjs; i++) {
+          pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+        }
+        pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+        const out = new Uint8Array(cursor);
+        let pos = 0;
+        for (const c of chunks) {
+          out.set(c, pos);
+          pos += c.length;
+        }
+        return out;
+      };
+
+      const createLinkedInCarouselPdfUrl = async (postId: string, urls: string[]): Promise<string> => {
+        const slideData: { bytes: Uint8Array; width: number; height: number; colorSpace: string }[] = [];
+        for (const u of urls) {
+          const jpgUrl = toJpegUrl(u);
+          const imgRes = await fetch(jpgUrl);
+          if (!imgRes.ok) throw new Error(`Failed to fetch carousel slide (${imgRes.status}): ${jpgUrl}`);
+          const bytes = new Uint8Array(await imgRes.arrayBuffer());
+          const info = parseJpegInfo(bytes);
+          slideData.push({ bytes, ...info });
+        }
+        const pdfBytes = buildCarouselPdf(slideData);
+        const fileName = `carousels/manual_${postId}_${Date.now()}.pdf`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/social_assets/${fileName}`, {
+          method: "POST",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "Content-Type": "application/pdf",
+            "x-upsert": "true",
+          },
+          body: pdfBytes,
+        });
+        if (!upRes.ok) {
+          const errText = await upRes.text();
+          throw new Error(`Supabase PDF upload failed (${upRes.status}): ${errText}`);
+        }
+        return `${SUPABASE_URL}/storage/v1/object/public/social_assets/${fileName}`;
+      };
+
+      const resolveDocumentTitle = (r: any): string => {
+        if (r.title && String(r.title).trim()) return String(r.title).trim().slice(0, 120);
+        const firstLine = String(r.caption || "")
+          .split(/\r?\n/)
+          .map((l) => l.replace(/\*\*/g, "").trim())
+          .find(Boolean);
+        return (firstLine || "PyRow Showcase").slice(0, 90);
+      };
+
       const mutation = `
         mutation CreatePost($input: CreatePostInput!) {
           createPost(input: $input) {
@@ -155,7 +302,12 @@ Deno.serve(async (req: Request) => {
         }
       `;
 
-      const pushManual = async (channelId: string, isInstagram: boolean, retryAttempt = 0): Promise<string | null> => {
+      const pushManual = async (
+        channelId: string,
+        isInstagram: boolean,
+        retryAttempt = 0,
+        linkedinPdfUrl: string | null = null
+      ): Promise<string | null> => {
         const text = retryAttempt === 0 ? fullCaption : `${fullCaption}\n\n${"·".repeat(retryAttempt)}`;
         const postInput: Record<string, any> = {
           channelId,
@@ -163,7 +315,18 @@ Deno.serve(async (req: Request) => {
           needsApproval: false,
           schedulingType: "automatic",
           text,
-          assets: imageUrls.map((u) => ({ image: { url: u } })),
+          assets:
+            !isInstagram && linkedinPdfUrl
+              ? [
+                  {
+                    document: {
+                      title: resolveDocumentTitle(row),
+                      url: linkedinPdfUrl,
+                      thumbnailUrl: imageUrls[0],
+                    },
+                  },
+                ]
+              : imageUrls.map((u) => ({ image: { url: u } })),
         };
         if (isInstagram) {
           postInput.metadata = { instagram: { type: "post", shouldShareToFeed: true } };
@@ -181,7 +344,7 @@ Deno.serve(async (req: Request) => {
         const payload = bJson.data?.createPost;
         if (payload?.message) {
           if (payload.message.includes("already got this one") && retryAttempt < 2) {
-            return pushManual(channelId, isInstagram, retryAttempt + 1);
+            return pushManual(channelId, isInstagram, retryAttempt + 1, linkedinPdfUrl);
           }
           throw new Error(`Buffer Post Error: ${payload.message}`);
         }
@@ -193,7 +356,11 @@ Deno.serve(async (req: Request) => {
 
       try {
         if (platforms.includes("linkedin") && BUFFER_LINKEDIN_ID) {
-          linkedinPostId = await pushManual(BUFFER_LINKEDIN_ID, false);
+          let linkedinPdfUrl: string | null = null;
+          if (imageUrls.length > 1) {
+            linkedinPdfUrl = await createLinkedInCarouselPdfUrl(row.id, imageUrls);
+          }
+          linkedinPostId = await pushManual(BUFFER_LINKEDIN_ID, false, 0, linkedinPdfUrl);
         }
         if (platforms.includes("instagram") && BUFFER_INSTAGRAM_ID) {
           instagramPostId = await pushManual(BUFFER_INSTAGRAM_ID, true);
