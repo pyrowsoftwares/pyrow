@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from '../context/RouterContext';
 import { soundFX } from '../components/ui/sound-effects';
+import { MAIN_SERVICES } from '../data/regionalSeoCatalog';
 import {
   Share2,
   Target,
@@ -33,6 +34,9 @@ import {
   SERVICES_CTA_CONTENT,
   DigitalServiceItem,
 } from '../data/digitalServicesData';
+
+const featuredServiceSlugs = new Set(DIGITAL_SERVICES.map((service) => service.id));
+const additionalServices = MAIN_SERVICES.filter((service) => !featuredServiceSlugs.has(service.slug));
 
 interface ServicesPageProps {
   onOpenStrategyCall: (topic?: string) => void;
@@ -453,6 +457,19 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onOpenStrategyCall }
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl space-y-4 px-4 py-8 sm:px-6 lg:px-8">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">More website and marketing services</h2>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {additionalServices.map((service) => (
+            <li key={service.slug}>
+              <a href={`/services/${service.slug}`} className="block rounded-xl border border-slate-200 px-4 py-3 font-medium text-slate-900 hover:border-violet-500 dark:border-white/10 dark:text-white">
+                {service.name}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Final CTA Section (Exact user copy & buttons) */}

@@ -138,6 +138,11 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
   const seoPages = [];
   const productsForLocation = (location) =>
     PRIORITY_FOCUS_SLUGS.has(location.slug) ? MAIN_PRODUCTS : CORE_REGIONAL_PRODUCTS;
+  const servicesForLocation = (location) =>
+    location.priority !== 'P2' ? CORE_REGIONAL_SERVICES : [];
+  const indBySlug = Object.fromEntries(INDUSTRIES_CATALOG.map((item) => [item.slug, item]));
+  const prodBySlug = Object.fromEntries(MAIN_PRODUCTS.map((item) => [item.slug, item]));
+  const svcBySlug = Object.fromEntries(MAIN_SERVICES.map((item) => [item.slug, item]));
   const pricingItems = [
     ...CORE_REGIONAL_PRODUCTS.filter((product) => product.slug !== 'erp-software'),
     MAIN_SERVICES.find((service) => service.slug === 'website-development'),
@@ -164,8 +169,9 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
     h1: 'Enterprise POS, GST Billing, CRM & ERP Across Puducherry, Karaikal & Tamil Nadu',
     bodyHtml: `
       <p>Explore Pyrow regional software solutions across Puducherry, Karaikal, and all 38 districts of Tamil Nadu.</p>
-      <ul>
+      <h2>Software products</h2><ul>
         ${MAIN_PRODUCTS.map((p) => `<li><a href="/products/${p.slug}">${escapeHtml(p.name)} — ${escapeHtml(p.tagline)}</a></li>`).join('\n        ')}
+      </ul><h2>Areas we serve</h2><ul>
         ${REGIONAL_LOCATIONS.map((l) => `<li><a href="/locations/${l.slug}">${escapeHtml(l.name)} (${escapeHtml(l.region)})</a></li>`).join('\n        ')}
       </ul>`,
     jsonLd: {
@@ -243,6 +249,9 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
   // /industries/:industrySlug
   for (const ind of INDUSTRIES_CATALOG) {
     const route = `/industries/${ind.slug}`;
+    const guides = PRIORITY_INDUSTRY_SOLUTIONS
+      .filter((pair) => pair.industrySlug === ind.slug)
+      .map((pair) => prodBySlug[pair.solutionSlug] || svcBySlug[pair.solutionSlug]);
     seoPages.push({
       route,
       h1: `Software & Growth for ${ind.name}`,
@@ -252,6 +261,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
         <ul>${ind.painPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
         <h2>Solutions for ${escapeHtml(ind.name)}</h2>
         <ul>${ind.solutions.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+        ${guides.length ? `<h2>Solution guides</h2><ul>${guides.map((item) => `<li><a href="${route}/${item.slug}">${escapeHtml(item.name)} for ${escapeHtml(ind.name)}</a></li>`).join('')}</ul>` : ''}
         ${ind.faqs?.length ? `<h2>Frequently Asked Questions</h2>${ind.faqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}` : ''}`,
       jsonLd: [
         {
@@ -274,9 +284,6 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
   }
 
   // /industries/:industrySlug/:solutionSlug (curated high-intent P1 pages)
-  const indBySlug = Object.fromEntries(INDUSTRIES_CATALOG.map((i) => [i.slug, i]));
-  const prodBySlug = Object.fromEntries(MAIN_PRODUCTS.map((p) => [p.slug, p]));
-  const svcBySlug = Object.fromEntries(MAIN_SERVICES.map((s) => [s.slug, s]));
   for (const pair of PRIORITY_INDUSTRY_SOLUTIONS) {
     const ind = indBySlug[pair.industrySlug];
     const item = prodBySlug[pair.solutionSlug] || svcBySlug[pair.solutionSlug];
@@ -315,6 +322,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
     const locRoute = `/locations/${loc.slug}`;
     const locPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' || loc.slug === 'puducherry-ut' ? '0.95' : loc.priority === 'P1' ? '0.85' : '0.75';
     const locProducts = productsForLocation(loc);
+    const locServices = servicesForLocation(loc);
 
     const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
     const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
@@ -324,10 +332,13 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
       h1: `Business Software & Digital Growth in ${locTitle}`,
       bodyHtml: `
         <p>${escapeHtml(loc.localContext)}</p>
+        ${(loc.overviewSections ?? []).map(({ heading, body }) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('')}
         <h2>Key Industries Served in ${escapeHtml(loc.name)}</h2>
         <ul>${loc.keyIndustries.map((k) => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
         <p>Coverage areas: ${escapeHtml(loc.nearbyAreas.join(', '))}</p>
-        <ul>${locProducts.map((p) => `<li><a href="/locations/${loc.slug}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>`,
+        <h2>Software products</h2>
+        <ul>${locProducts.map((p) => `<li><a href="${locRoute}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>
+        ${locServices.length ? `<h2>Websites, apps and marketing</h2><ul>${locServices.map((s) => `<li><a href="${locRoute}/${s.slug}">${escapeHtml(s.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>` : ''}`,
       jsonLd: [
         {
           '@context': 'https://schema.org',
@@ -423,41 +434,39 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
     }
 
     // Phase 2: Local services for priority P0/P1 cities (Puducherry, Karaikal & major TN cities)
-    if (loc.priority === 'P0' || loc.priority === 'P1') {
-      for (const svc of CORE_REGIONAL_SERVICES) {
-        const svcRoute = `/locations/${loc.slug}/${svc.slug}`;
-        const svcPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.88' : '0.82';
-        const svcRegionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
-        const svcRegionSuffix = svcRegionLabel && svcRegionLabel !== 'Global' && !locTitle.toLowerCase().includes(svcRegionLabel.toLowerCase()) ? `, ${svcRegionLabel}` : '';
-        seoPages.push({
-          route: svcRoute,
-          h1: `${svc.name} in ${locTitle}${svcRegionSuffix}`,
-          bodyHtml: `
-            ${buildRichItemBodyHtml(svc, `${loc.name} (${loc.nearbyAreas.join(', ')})`)}
-            <nav><a href="/locations/${loc.slug}">All Solutions in ${escapeHtml(loc.name)}</a></nav>`,
-          jsonLd: [
-            {
-              '@context': 'https://schema.org',
-              '@type': 'Service',
-              name: `${svc.name} in ${loc.name}`,
-              areaServed: locAreaServed,
-              provider: { '@type': 'Organization', name: 'Pyrow Technologies', url: 'https://pyrow.in' },
-              description: svc.summary,
-              url: `https://pyrow.in${svcRoute}`,
-              offers: buildOffer(svc.startingPrice),
-            },
-            ...(svc.faqs?.length ? [buildFaqSchema(svc.faqs)] : []),
-            buildBreadcrumbSchema([
-              { name: 'Home', url: 'https://pyrow.in/' },
-              { name: 'Locations', url: 'https://pyrow.in/locations' },
-              { name: loc.name, url: `https://pyrow.in/locations/${loc.slug}` },
-              { name: svc.name, url: `https://pyrow.in${svcRoute}` },
-            ]),
-          ],
-          priority: svcPriority,
-          changefreq: 'weekly',
-        });
-      }
+    for (const svc of locServices) {
+      const svcRoute = `/locations/${loc.slug}/${svc.slug}`;
+      const svcPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.88' : '0.82';
+      const svcRegionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
+      const svcRegionSuffix = svcRegionLabel && svcRegionLabel !== 'Global' && !locTitle.toLowerCase().includes(svcRegionLabel.toLowerCase()) ? `, ${svcRegionLabel}` : '';
+      seoPages.push({
+        route: svcRoute,
+        h1: `${svc.name} in ${locTitle}${svcRegionSuffix}`,
+        bodyHtml: `
+          ${buildRichItemBodyHtml(svc, `${loc.name} (${loc.nearbyAreas.join(', ')})`)}
+          <nav><a href="/locations/${loc.slug}">All Solutions in ${escapeHtml(loc.name)}</a></nav>`,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Service',
+            name: `${svc.name} in ${loc.name}`,
+            areaServed: locAreaServed,
+            provider: { '@type': 'Organization', name: 'Pyrow Technologies', url: 'https://pyrow.in' },
+            description: svc.summary,
+            url: `https://pyrow.in${svcRoute}`,
+            offers: buildOffer(svc.startingPrice),
+          },
+          ...(svc.faqs?.length ? [buildFaqSchema(svc.faqs)] : []),
+          buildBreadcrumbSchema([
+            { name: 'Home', url: 'https://pyrow.in/' },
+            { name: 'Locations', url: 'https://pyrow.in/locations' },
+            { name: loc.name, url: `https://pyrow.in/locations/${loc.slug}` },
+            { name: svc.name, url: `https://pyrow.in${svcRoute}` },
+          ]),
+        ],
+        priority: svcPriority,
+        changefreq: 'weekly',
+      });
     }
   }
 
@@ -478,6 +487,14 @@ function main() {
     ['/', 'Pyrow'], ['/products', 'Software products'], ['/services', 'Digital services'],
     ['/industries', 'Industries'], ['/locations', 'Locations'], ['/contact', 'Contact Pyrow'],
   ];
+  const hubLinks = {
+    '/': staticRoutes.filter(({ path }) => path !== '/').map(({ path }) => [
+      path, catalog.resolvePageSEO(path).title.replace(/\s+\| Pyrow(?: Technologies)?$/, ''),
+    ]),
+    '/products': catalog.MAIN_PRODUCTS.map((product) => [`/products/${product.slug}`, product.name]),
+    '/services': catalog.MAIN_SERVICES.map((service) => [`/services/${service.slug}`, service.name]),
+    '/industries': catalog.INDUSTRIES_CATALOG.map((industry) => [`/industries/${industry.slug}`, industry.name]),
+  };
   for (const { path: route } of staticRoutes) {
     if (prerenderedRoutes.has(route)) continue;
     const seo = catalog.resolvePageSEO(route);
@@ -485,10 +502,11 @@ function main() {
     seoPages.push({
       route,
       h1: seo.title.replace(/\s+\| Pyrow(?: Technologies)?$/, ''),
-      bodyHtml: `<p>${escapeHtml(seo.description)}</p><nav aria-label="Main pages">${navigation
-        .filter(([href]) => href !== route)
-        .map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`)
-        .join(' | ')}</nav>`,
+      bodyHtml: `<p>${escapeHtml(seo.description)}</p>
+        ${hubLinks[route] ? `<nav aria-label="${route === '/' ? 'Pyrow pages' : 'Browse ' + route.slice(1)}"><ul>${hubLinks[route]
+          .map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')}</ul></nav>` : ''}
+        ${route !== '/' ? `<nav aria-label="Main pages">${navigation.filter(([href]) => href !== route)
+          .map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' | ')}</nav>` : ''}`,
     });
   }
 

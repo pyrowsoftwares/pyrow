@@ -135,6 +135,9 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
     location && PRIORITY_FOCUS_SLUGS.has(location.slug)
       ? MAIN_PRODUCTS
       : CORE_REGIONAL_PRODUCTS;
+  const locationServicePath = (slug: string) => location?.priority === 'P2'
+    ? `/services/${slug}`
+    : `/locations/${location!.slug}/${slug}`;
 
   return (
     <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
@@ -235,6 +238,12 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
 
       {isLocationOnly ? (
         <div className="space-y-10">
+          {location!.overviewSections?.map(({ heading, body }) => (
+            <section key={heading} className="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#0c091a]">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{heading}</h2>
+              <p className="text-sm text-slate-700 dark:text-zinc-300">{body}</p>
+            </section>
+          ))}
           {/* Main Products in Location */}
           <section className="space-y-5">
             <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
@@ -303,8 +312,8 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               {CORE_REGIONAL_SERVICES.map((svc) => (
                 <a
                   key={svc.slug}
-                  href={`/locations/${location!.slug}/${svc.slug}`}
-                  onClick={(e) => go(e, `/locations/${location!.slug}/${svc.slug}`)}
+                  href={locationServicePath(svc.slug)}
+                  onClick={(e) => go(e, locationServicePath(svc.slug))}
                   className="group p-5 rounded-2xl bg-white dark:bg-[#0c091a] border border-slate-200 dark:border-white/10 hover:border-violet-500/40 space-y-2.5 transition-all"
                 >
                   <div className="flex items-center justify-between text-xs">
@@ -312,7 +321,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">{svc.startingPrice}</span>
                   </div>
                   <h3 className="text-base font-bold font-display text-slate-900 dark:text-white group-hover:text-violet-500 transition-colors">
-                    {svc.name} in {location!.name}
+                    {svc.name}{location!.priority === 'P2' ? '' : ` in ${location!.name}`}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
                     {svc.tagline}
@@ -488,7 +497,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
             More Guides for {location!.name} Businesses
           </h2>
           <div className="flex flex-wrap gap-2.5">
-            {[...locationProducts, ...CORE_REGIONAL_SERVICES]
+            {[...locationProducts, ...(location?.priority === 'P2' ? [] : CORE_REGIONAL_SERVICES)]
               .filter((item) => item.slug !== activeItem!.slug)
               .map((other) => (
                 <a
@@ -532,7 +541,12 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
         </h2>
         <div className="flex flex-wrap gap-2">
           {siblingLocations.map((loc) => {
-            const targetUrl = activeItem ? `/locations/${loc.slug}/${activeItem.slug}` : `/locations/${loc.slug}`;
+            const hasLocalGuide = product
+              ? CORE_REGIONAL_PRODUCTS.includes(product) || PRIORITY_FOCUS_SLUGS.has(loc.slug)
+              : Boolean(service && loc.priority !== 'P2' && CORE_REGIONAL_SERVICES.includes(service));
+            const targetUrl = hasLocalGuide && activeItem
+              ? `/locations/${loc.slug}/${activeItem.slug}`
+              : `/locations/${loc.slug}`;
             return (
               <a
                 key={loc.slug}
@@ -540,7 +554,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                 onClick={(e) => go(e, targetUrl)}
                 className="px-3 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-violet-500 text-xs text-slate-700 dark:text-zinc-300"
               >
-                {activeItem ? `${activeItem.name} in ${loc.name}` : loc.name}
+                {hasLocalGuide && activeItem ? `${activeItem.name} in ${loc.name}` : loc.name}
               </a>
             );
           })}

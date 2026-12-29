@@ -51,6 +51,7 @@ export interface RegionalLocationInfo {
   nearbyAreas: string[];
   keyIndustries: string[];
   localContext: string;
+  overviewSections?: GuideSection[];
 }
 
 export const KARAIKAL_CRM = {
@@ -2796,7 +2797,17 @@ export const REGIONAL_LOCATIONS: RegionalLocationInfo[] = [
     priority: 'P2',
     nearbyAreas: ['Hanamkonda', 'Kazipet', 'Subedari', 'Nakkalagutta'],
     keyIndustries: ['Retail & Textiles', 'Education', 'Agro Trade', 'Healthcare'],
-    localContext: 'Offline POS billing, business websites, and Meta Ads for Warangal & Hanamkonda.',
+    localContext: 'Compare offline POS, GST billing, CRM and inventory software for businesses in Warangal, Hanamkonda and Kazipet.',
+    overviewSections: [
+      {
+        heading: 'Choose the software that fits your daily work',
+        body: 'A textile shop in Hanamkonda can use POS billing for walk-in sales and stock tracking. A wholesaler in Kazipet can start with GST invoicing and quotations, then compare ERP if staff need shared inventory and purchase records. A training centre in Warangal can use CRM to assign admission enquiries and schedule callbacks.',
+      },
+      {
+        heading: 'What to bring to a setup demo',
+        body: 'Bring a sample invoice or item list for billing, a stock sheet for inventory, or a list of enquiry sources for CRM. Tell us whether your team uses multiple counters or branches so we can show how the workflow would fit before you choose a plan.',
+      },
+    ],
   },
   {
     slug: 'indore',

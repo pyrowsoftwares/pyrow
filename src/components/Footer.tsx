@@ -305,18 +305,18 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                onClick={() => handleLink('/blogs')}
+              <a
+                href="/blogs"
                 className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-white/10 text-xs font-medium hover:border-violet-500 transition-colors"
               >
                 Read Engineering Blog
-              </button>
-              <button
-                onClick={() => handleLink('/contact')}
+              </a>
+              <a
+                href="/contact"
                 className="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-medium hover:bg-violet-700 transition-colors"
               >
                 Direct Inquiry Desk
-              </button>
+              </a>
             </div>
 
             {!subscribed ? (
