@@ -72,7 +72,7 @@ function getTodayIST() {
   return getNowISTParts().date;
 }
 
-async function fetchNextDuePost() {
+async function fetchDuePosts() {
   if (TARGET_POST_ID) {
     const { data, error } = await supabase
       .from('manual_social_posts')
@@ -80,7 +80,7 @@ async function fetchNextDuePost() {
       .eq('id', TARGET_POST_ID)
       .single();
     if (error) throw new Error(`Supabase fetch error for ${TARGET_POST_ID}: ${error.message}`);
-    return data;
+    return data ? [data] : [];
   }
 
   const { date: todayIst, time: nowTimeIst } = getNowISTParts();
@@ -95,11 +95,10 @@ async function fetchNextDuePost() {
 
   if (error) throw new Error(`Supabase fetch error: ${error.message}`);
   const rows = data || [];
-  const due = rows.find((r) => {
+  return rows.filter((r) => {
     const postTime = (r.scheduled_time || '09:00').slice(0, 5);
     return r.scheduled_date < todayIst || (r.scheduled_date === todayIst && postTime <= nowTimeIst);
   });
-  return due || null;
 }
 
 function buildManualCaption(row) {
@@ -177,18 +176,7 @@ async function bufferPost(channelId, imageUrls, caption, isInstagram = false, re
   return postId;
 }
 
-async function run() {
-  console.log('\n═══════════════════════════════════════════════════');
-  console.log('  PyRow Manual Social Queue — Morning Auto-Post');
-  console.log(`  Mode: ${DRY_RUN ? '🧪 DRY RUN' : '🚀 LIVE'} | Date (IST): ${getTodayIST()}`);
-  console.log('═══════════════════════════════════════════════════\n');
-
-  const row = await fetchNextDuePost();
-  if (!row) {
-    console.log('ℹ️  No pending manual post scheduled for today or earlier. Exiting cleanly.');
-    return;
-  }
-
+async function publishPost(row) {
   const imageUrls =
     Array.isArray(row.image_urls) && row.image_urls.filter(Boolean).length > 0
       ? row.image_urls.filter(Boolean)
@@ -196,7 +184,7 @@ async function run() {
         ? [row.image_url]
         : [];
 
-  console.log(`→ Post: ${row.title || row.id} | Scheduled: ${row.scheduled_date}`);
+  console.log(`\n→ Post: ${row.title || row.id} | Scheduled: ${row.scheduled_date} ${(row.scheduled_time || '09:00').slice(0, 5)} IST`);
   console.log(`→ Slides (${imageUrls.length}): ${imageUrls.join(', ')}`);
 
   const platforms = Array.isArray(row.platforms) && row.platforms.length > 0
@@ -241,7 +229,7 @@ async function run() {
       .eq('id', row.id);
 
     if (updErr) throw new Error(`Supabase update error: ${updErr.message}`);
-    console.log(`\n✅  Manual post ${row.id} published and marked completed!`);
+    console.log(`✅  Manual post ${row.id} published and marked completed!`);
   } catch (err) {
     await supabase
       .from('manual_social_posts')
@@ -252,6 +240,36 @@ async function run() {
       })
       .eq('id', row.id);
     throw err;
+  }
+}
+
+async function run() {
+  const { date, time } = getNowISTParts();
+  console.log('\n═══════════════════════════════════════════════════');
+  console.log('  PyRow Manual Social Queue — Auto-Post Runner');
+  console.log(`  Mode: ${DRY_RUN ? '🧪 DRY RUN' : '🚀 LIVE'} | Now (IST): ${date} ${time}`);
+  console.log('═══════════════════════════════════════════════════\n');
+
+  const duePosts = await fetchDuePosts();
+  if (duePosts.length === 0) {
+    console.log('ℹ️  No pending manual post due right now. Exiting cleanly.');
+    return;
+  }
+
+  console.log(`📦 Found ${duePosts.length} due manual post(s) to publish.`);
+
+  let failures = 0;
+  for (const row of duePosts) {
+    try {
+      await publishPost(row);
+    } catch (err) {
+      failures += 1;
+      console.error(`❌  Failed to publish manual post ${row.id}:`, err.message);
+    }
+  }
+
+  if (failures > 0) {
+    throw new Error(`${failures} of ${duePosts.length} due manual post(s) failed to publish.`);
   }
 }
 

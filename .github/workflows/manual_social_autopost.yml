@@ -1,7 +1,9 @@
 name: PyRow Manual Social Post Publisher
 
 on:
-  # Manual trigger only — posts stay queued until you click Trigger Now
+  # Automatic exact-minute scheduling is now handled by Supabase pg_cron
+  # (job: manual-social-auto-post -> social-post Edge Function).
+  # Keep workflow_dispatch for optional manual fallback runs.
   workflow_dispatch:
     inputs:
       post_id:
