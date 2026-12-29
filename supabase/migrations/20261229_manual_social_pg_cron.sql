@@ -40,6 +40,30 @@ BEGIN
 END;
 $$;
 
+-- Reset last_triggered_at whenever a post is rescheduled or re-queued to pending
+-- so it fires at the exact new scheduled minute without waiting for the 5-minute cooldown.
+CREATE OR REPLACE FUNCTION public.reset_manual_social_last_triggered()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF (
+    (NEW.status = 'pending' AND OLD.status IS DISTINCT FROM 'pending')
+    OR (NEW.scheduled_date IS DISTINCT FROM OLD.scheduled_date)
+    OR (NEW.scheduled_time IS DISTINCT FROM OLD.scheduled_time)
+  ) THEN
+    NEW.last_triggered_at := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_reset_manual_social_last_triggered ON public.manual_social_posts;
+CREATE TRIGGER trg_reset_manual_social_last_triggered
+  BEFORE UPDATE ON public.manual_social_posts
+  FOR EACH ROW
+  EXECUTE FUNCTION public.reset_manual_social_last_triggered();
+
 -- Re-create the cron job idempotently (runs every minute)
 DO $$
 BEGIN
