@@ -591,9 +591,47 @@ function main() {
       html = html.replace('</head>', () => `  ${ldScript}\n</head>`);
     }
 
-    // Inject visible semantic crawlable snapshot inside #root (React replaces it on mount)
-    // Never use off-screen hidden positioning (left:-9999px), which Google treats as hidden text.
-    const seoBody = `<main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:Inter,system-ui,sans-serif;line-height:1.6;"><h1>${escapeHtml(page.h1)}</h1>${page.bodyHtml}</main>`;
+    // Inject a styled, brand-matched semantic snapshot inside #root (React replaces it on mount).
+    // All SEO text and links remain visible & crawlable (never hidden off-screen), while inline
+    // CSS ensures users see a polished Pyrow shell instead of unstyled text during initial load.
+    const ssrStyles = `<style id="pyrow-ssr-styles">
+      .pyrow-ssr-shell{min-height:100vh;background:#fff;color:#0f172a;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      html.dark .pyrow-ssr-shell{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(124,58,237,.22),transparent 65%),#04030a;color:#f4f4f5}
+      .pyrow-ssr-nav{max-width:1120px;margin:0 auto;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(15,23,42,.08)}
+      html.dark .pyrow-ssr-nav{border-bottom-color:rgba(255,255,255,.08)}
+      .pyrow-ssr-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:800;font-size:18px;letter-spacing:-.02em}
+      .pyrow-ssr-brand img{height:28px;width:auto;display:block}
+      .pyrow-ssr-navlinks{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:13px;font-weight:500}
+      .pyrow-ssr-navlinks a{color:rgba(15,23,42,.72);text-decoration:none}
+      html.dark .pyrow-ssr-navlinks a{color:rgba(244,244,245,.72)}
+      .pyrow-ssr-cta{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff!important;font-weight:600;font-size:13px;text-decoration:none}
+      .pyrow-ssr-main{max-width:1040px;margin:0 auto;padding:64px 24px 80px;line-height:1.65}
+      .pyrow-ssr-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.28);color:#7c3aed;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+      html.dark .pyrow-ssr-badge{color:#c4b5fd}
+      .pyrow-ssr-dot{width:6px;height:6px;border-radius:50%;background:#10b981}
+      .pyrow-ssr-main h1{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-size:clamp(28px,4.6vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:0 0 18px}
+      .pyrow-ssr-main h2{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-size:20px;font-weight:700;margin:32px 0 12px;letter-spacing:-.015em}
+      .pyrow-ssr-main h3{font-size:16px;font-weight:600;margin:18px 0 6px}
+      .pyrow-ssr-main p{font-size:16px;color:rgba(15,23,42,.72);margin:0 0 16px;max-width:720px}
+      html.dark .pyrow-ssr-main p{color:rgba(244,244,245,.72)}
+      .pyrow-ssr-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 40px}
+      .pyrow-ssr-btn-primary{display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+      .pyrow-ssr-btn-secondary{display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;border:1px solid rgba(15,23,42,.14);color:inherit;font-weight:600;font-size:14px;text-decoration:none}
+      html.dark .pyrow-ssr-btn-secondary{border-color:rgba(255,255,255,.16)}
+      .pyrow-ssr-main ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+      .pyrow-ssr-main ol{padding-left:20px;margin:12px 0;color:rgba(15,23,42,.8)}
+      html.dark .pyrow-ssr-main ol{color:rgba(244,244,245,.8)}
+      .pyrow-ssr-main ul li{padding:12px 14px;border-radius:14px;border:1px solid rgba(15,23,42,.08);background:rgba(15,23,42,.02);font-size:14px}
+      html.dark .pyrow-ssr-main ul li{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+      .pyrow-ssr-main a{color:#6d28d9;text-decoration:none}
+      html.dark .pyrow-ssr-main a{color:#c4b5fd}
+      .pyrow-ssr-main nav{margin-top:28px;padding-top:20px;border-top:1px solid rgba(15,23,42,.08);font-size:13px;line-height:2}
+      html.dark .pyrow-ssr-main nav{border-top-color:rgba(255,255,255,.08)}
+      @media (max-width:640px){.pyrow-ssr-navlinks a:not(.pyrow-ssr-cta){display:none}.pyrow-ssr-main{padding:40px 20px 64px}}
+    </style>`;
+    html = html.replace('</head>', () => `  ${ssrStyles}\n</head>`);
+
+    const seoBody = `<div class="pyrow-ssr-shell"><header class="pyrow-ssr-nav"><a class="pyrow-ssr-brand" href="/"><img src="/assets/pyrow-icon-transparent.png" alt="Pyrow" width="28" height="28" /><span>Pyrow</span></a><div class="pyrow-ssr-navlinks"><a href="/products">Products</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a class="pyrow-ssr-cta" href="/contact">Get a Quote</a></div></header><main class="pyrow-ssr-main"><div class="pyrow-ssr-badge"><span class="pyrow-ssr-dot"></span><span>Pyrow Technologies</span></div><h1>${escapeHtml(page.h1)}</h1><div class="pyrow-ssr-actions"><a class="pyrow-ssr-btn-primary" href="/contact">Book a Free Consultation</a><a class="pyrow-ssr-btn-secondary" href="/products">Explore Software</a></div>${page.bodyHtml}</main></div>`;
     html = html.replace('<div id="root"></div>', () => `<div id="root">${seoBody}</div>`);
 
     if (/"date(?:Published|Modified)"\s*:|<time\b[^>]*\bdatetime=|<meta\b[^>]*(?:article:(?:published|modified)_time|og:updated_time)/i.test(html)) {
