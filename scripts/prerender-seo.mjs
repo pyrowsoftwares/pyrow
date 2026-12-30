@@ -106,7 +106,7 @@ function buildRichItemBodyHtml(item, locationText = '') {
     ${item.faqs?.length ? `<h2>Frequently Asked Questions</h2>${item.faqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}` : ''}`;
 }
 
-function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS, KARAIKAL_CRM }) {
+function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS, REGIONAL_CRM_PAGES, CRM_DEMO_STEPS, FEATURED_PRICING }) {
   const staticRoutes = [
     { path: '/', changefreq: 'weekly', priority: '1.0' },
     { path: '/services', changefreq: 'monthly', priority: '0.9' },
@@ -143,16 +143,17 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
   const indBySlug = Object.fromEntries(INDUSTRIES_CATALOG.map((item) => [item.slug, item]));
   const prodBySlug = Object.fromEntries(MAIN_PRODUCTS.map((item) => [item.slug, item]));
   const svcBySlug = Object.fromEntries(MAIN_SERVICES.map((item) => [item.slug, item]));
-  const pricingItems = [
-    ...CORE_REGIONAL_PRODUCTS.filter((product) => product.slug !== 'erp-software'),
-    MAIN_SERVICES.find((service) => service.slug === 'website-development'),
-  ];
+  const crmDemo = `<section><h2>CRM workflow example</h2><ol>${CRM_DEMO_STEPS
+    .map(({ title, detail }) => `<li><strong>${escapeHtml(title)}</strong> ${escapeHtml(detail)}</li>`).join('')}</ol>
+    <p><a href="/pricing">Compare pricing</a> · <a href="/contact?interest=crm">Ask about CRM</a></p></section>`;
 
   // /pricing
   seoPages.push({
     route: '/pricing',
-    h1: 'Clear Pricing for Every Business Size',
-    bodyHtml: `<ul>${pricingItems.map((item) => `<li>${escapeHtml(item.name)} — ${escapeHtml(item.startingPrice)}</li>`).join('')}</ul>`,
+    h1: 'Software and website pricing',
+    bodyHtml: `<p>Compare starting prices. Ask for a quote for your setup, integrations and training.</p>
+      <ul>${FEATURED_PRICING.map(({ item, base, bestFor }) => `<li><a href="${base}/${item.slug}">${escapeHtml(item.name)}</a> — ${escapeHtml(item.startingPrice)}. ${escapeHtml(bestFor)}.</li>`).join('')}</ul>
+      <p><a href="/contact">Request a quote</a></p>`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -192,6 +193,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
       h1: `${prod.name} — ${prod.tagline}`,
       bodyHtml: `
         ${buildRichItemBodyHtml(prod)}
+        ${prod.slug === 'crm-software' ? crmDemo : ''}
         <nav>${REGIONAL_LOCATIONS.filter((location) => productsForLocation(location).includes(prod)).slice(0, 18).map((l) => `<a href="/locations/${l.slug}/${prod.slug}">${escapeHtml(prod.name)} in ${escapeHtml(l.name)}</a>`).join(' | ')}</nav>`,
       jsonLd: [
         {
@@ -360,7 +362,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
 
     for (const prod of locProducts) {
       const combRoute = `/locations/${loc.slug}/${prod.slug}`;
-      const localPage = combRoute === KARAIKAL_CRM.path ? KARAIKAL_CRM : undefined;
+      const localPage = REGIONAL_CRM_PAGES.find(({ path }) => path === combRoute);
       const combPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.9' : loc.priority === 'P1' ? '0.85' : '0.7';
       const regionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
       const regionSuffix = regionLabel && regionLabel !== 'Global' && !locTitle.toLowerCase().includes(regionLabel.toLowerCase()) ? `, ${regionLabel}` : '';
@@ -383,6 +385,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
         h1: heading,
         bodyHtml: `
           ${localPage ? `<p>${escapeHtml(localPage.description)}</p>${localPage.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body)}</p></section>`).join('')}` : `<p>${escapeHtml(loc.localContext)}</p>`}
+          ${localPage ? `<p>Starting price: ${escapeHtml(prod.startingPrice)}</p>${crmDemo}` : ''}
           <p>${escapeHtml(prod.summary)} Deployed across ${escapeHtml(loc.name)} (${escapeHtml(loc.nearbyAreas.join(', '))}) for ${escapeHtml(loc.keyIndustries.join(', '))}. Local phone &amp; WhatsApp support: +91 73581 63590.</p>
           <h2>Key Features of ${escapeHtml(prod.name)} in ${escapeHtml(loc.name)}</h2>
           <ul>${prod.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
@@ -495,14 +498,17 @@ function main() {
     '/services': catalog.MAIN_SERVICES.map((service) => [`/services/${service.slug}`, service.name]),
     '/industries': catalog.INDUSTRIES_CATALOG.map((industry) => [`/industries/${industry.slug}`, industry.name]),
   };
+  const contactDetails = `<p>For a quote, have your project details and preferred contact information ready.</p>
+    <p><a href="https://wa.me/917358163590">Chat on WhatsApp</a> · <a href="tel:+917358163590">Call +91 73581 63590</a> · <a href="mailto:support@pyrow.in">Email support@pyrow.in</a></p>`;
   for (const { path: route } of staticRoutes) {
     if (prerenderedRoutes.has(route)) continue;
     const seo = catalog.resolvePageSEO(route);
     if (!seo) throw new Error(`Missing SEO metadata for ${route}`);
     seoPages.push({
       route,
-      h1: seo.title.replace(/\s+\| Pyrow(?: Technologies)?$/, ''),
+      h1: route === '/contact' ? 'Contact Pyrow' : seo.title.replace(/\s+\| Pyrow(?: Technologies)?$/, ''),
       bodyHtml: `<p>${escapeHtml(seo.description)}</p>
+        ${route === '/contact' ? contactDetails : ''}
         ${hubLinks[route] ? `<nav aria-label="${route === '/' ? 'Pyrow pages' : 'Browse ' + route.slice(1)}"><ul>${hubLinks[route]
           .map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')}</ul></nav>` : ''}
         ${route !== '/' ? `<nav aria-label="Main pages">${navigation.filter(([href]) => href !== route)

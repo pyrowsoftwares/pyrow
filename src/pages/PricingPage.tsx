@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, ArrowRight, ShieldCheck, PhoneCall, Sparkles } from 'lucide-react';
 import { useRouter } from '../context/RouterContext';
-import { MAIN_PRODUCTS, MAIN_SERVICES } from '../data/regionalSeoCatalog';
+import { FEATURED_PRICING, MAIN_PRODUCTS, MAIN_SERVICES } from '../data/regionalSeoCatalog';
 
 interface PricingPageProps {
   onOpenStrategyCall: (topic?: string) => void;
@@ -15,73 +15,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({
   const { navigate } = useRouter();
 
   const go = (e: React.MouseEvent, path: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     navigate(path);
   };
-
-  const plans = [
-    {
-      name: 'GST Billing & Accounts',
-      price: '₹999',
-      period: '/ month',
-      badge: 'Best for Wholesalers & Services',
-      desc: 'Simple GST billing, quotations, payment reminders, and CA-ready monthly reports.',
-      features: [
-        'Unlimited GST Tax Invoices & Quotes',
-        '1-Click WhatsApp & Email Invoice Share',
-        'Customer Pending Payment Reminders',
-        'GSTR-1 & GSTR-3B Excel Export',
-      ],
-      guidePath: '/products/billing-software',
-      demoLabel: 'GST Billing Software',
-    },
-    {
-      name: 'Pyrow POS Software',
-      price: '₹1,499',
-      period: '/ month',
-      badge: 'Most Popular for Shops',
-      desc: 'Fast retail, supermarket & restaurant billing that keeps working even without internet.',
-      features: [
-        'Offline + Cloud Auto-Sync Billing',
-        'Barcode Scanner & Thermal Printer Ready',
-        'Instant UPI QR & Split Payments',
-        'Live Stock & Low-Stock Alerts on Phone',
-      ],
-      guidePath: '/products/pos-software',
-      demoLabel: 'Pyrow POS Software',
-      featured: true,
-    },
-    {
-      name: 'Pyrow CRM & Leads',
-      price: '₹1,999',
-      period: '/ month',
-      badge: 'Best for Sales Teams',
-      desc: 'Capture every website, WhatsApp, and Facebook/Instagram enquiry with daily follow-up alerts.',
-      features: [
-        'Website, WhatsApp & Ad Lead Capture',
-        'Staff Assignment & Call Notes',
-        'Daily Follow-Up Reminder Alerts',
-        'Quote Tracking & Conversion Reports',
-      ],
-      guidePath: '/products/crm-software',
-      demoLabel: 'Pyrow CRM Software',
-    },
-    {
-      name: 'Website + Local Growth',
-      price: '₹15,000',
-      period: 'one-time setup',
-      badge: 'Get Found on Google',
-      desc: 'Fast mobile-friendly business website with Google Maps SEO & direct WhatsApp enquiry buttons.',
-      features: [
-        'Custom Mobile-Friendly Design',
-        'Google Business Profile & Sitemap Setup',
-        'WhatsApp Chat & Quote Form Integration',
-        '100% Ownership of Domain & Content',
-      ],
-      guidePath: '/services/website-development',
-      demoLabel: 'Business Website',
-    },
-  ];
 
   return (
     <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14">
@@ -91,28 +28,19 @@ export const PricingPage: React.FC<PricingPageProps> = ({
           <span>Simple, Transparent Pricing</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black font-display tracking-tight text-slate-900 dark:text-white">
-          Clear Pricing for Every Business Size
+          Software and website pricing
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-400">
-          No hidden fees or surprise charges. Start with what your shop or office needs today across Puducherry, Karaikal, and Tamil Nadu.
+          Compare starting prices for billing, POS, CRM and websites. Ask for a quote for your setup, integrations and training.
         </p>
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {plans.map((plan) => (
-          <div
-            key={plan.name}
-            role="link"
-            tabIndex={0}
-            onClick={() => navigate(plan.guidePath)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                navigate(plan.guidePath);
-              }
-            }}
-            className={`group relative overflow-hidden cursor-pointer p-6 rounded-2xl border flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/60 hover:shadow-[0_20px_45px_-12px_rgba(124,58,237,0.28)] dark:hover:shadow-[0_0_35px_-10px_rgba(139,92,246,0.35)] ${
-              plan.featured
+        {FEATURED_PRICING.map(({ item, base, bestFor }) => (
+          <article
+            key={item.slug}
+            className={`group relative overflow-hidden p-6 rounded-2xl border flex flex-col justify-between gap-6 ${
+              item.slug === 'crm-software'
                 ? 'bg-gradient-to-b from-violet-600/10 to-indigo-600/5 border-violet-500/50 shadow-xl shadow-violet-600/10'
                 : 'bg-white dark:bg-[#0c091a] border-slate-200 dark:border-white/10 shadow-sm'
             }`}
@@ -120,24 +48,23 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             <div className="absolute -top-10 -right-10 w-36 h-36 bg-gradient-to-bl from-violet-500/25 via-indigo-500/10 to-transparent blur-2xl pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="space-y-4">
               <span className="inline-block px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[11px] font-bold">
-                {plan.badge}
+                {bestFor}
               </span>
               <div>
                 <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white">
-                  {plan.name}
+                  {item.name}
                 </h2>
                 <div className="mt-2 flex items-baseline gap-1.5">
                   <span className="text-3xl font-black font-display text-slate-900 dark:text-white">
-                    {plan.price}
+                    {item.startingPrice}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-zinc-400">{plan.period}</span>
                 </div>
               </div>
               <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                {plan.desc}
+                {item.tagline}
               </p>
               <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
-                {plan.features.map((f) => (
+                {item.features.slice(0, 3).map((f) => (
                   <li key={f} className="flex items-start gap-2 text-xs text-slate-700 dark:text-zinc-200">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{f}</span>
@@ -149,16 +76,17 @@ export const PricingPage: React.FC<PricingPageProps> = ({
             <div className="space-y-2">
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenDemoRequest(plan.demoLabel);
-                }}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
+                onClick={() => item.slug === 'website-development' ? onOpenStrategyCall(item.name) : onOpenDemoRequest(item.name)}
+                className="min-h-11 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-bold hover:brightness-110 transition-all cursor-pointer"
+                aria-label={item.slug === 'website-development' ? 'Request a website quote' : `Book a demo for ${item.name}`}
               >
-                Book Free Demo
+                {item.slug === 'website-development' ? 'Request a quote' : 'Book a demo'}
               </button>
+              <a href={`${base}/${item.slug}`} onClick={(e) => go(e, `${base}/${item.slug}`)} className="flex min-h-11 items-center justify-center rounded-xl text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300">
+                View {item.shortName} details
+              </a>
             </div>
-          </div>
+          </article>
         ))}
       </section>
 

@@ -11,15 +11,15 @@ import { PyrowLoader } from '../components/ui/PyrowLoader';
 export const ContactPage: React.FC = () => {
   const { navigate } = useRouter();
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     fullName: '',
     email: '',
     contactNumber: '',
-    projectType: '',
+    projectType: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('interest') === 'crm' ? 'crm_software' : '',
     projectDescription: '',
     budget: '',
     currency: 'INR',
-  });
+  }));
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -63,13 +63,14 @@ export const ContactPage: React.FC = () => {
     { value: 'web_development', label: 'Website & Web App Development' },
     { value: 'mobile_app', label: 'Mobile App Development (iOS & Android)' },
     { value: 'billing_system', label: 'POS & Billing Systems' },
+    { value: 'crm_software', label: 'CRM Software & Lead Management' },
     { value: 'automation_tools', label: 'AI & WhatsApp Automation' },
     { value: 'ecommerce_solution', label: 'E-commerce Solutions' },
     { value: 'digital_marketing', label: 'Digital Marketing & Growth Campaigns' },
     { value: 'performance_marketing', label: 'Performance Ads (Google & Meta Ads)' },
     { value: 'seo_optimization', label: 'Search Engine Optimization (SEO)' },
     { value: 'social_media_branding', label: 'Social Media Management & Brand Identity' },
-    { value: 'other', label: 'Custom Software, ERP, CRM, SaaS & Other' },
+    { value: 'other', label: 'Custom Software, ERP, SaaS & Other' },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -117,7 +118,7 @@ export const ContactPage: React.FC = () => {
       email: emailCheck.cleanedValue || formData.email.trim(),
       phone: phoneCheck.cleanedValue || formData.contactNumber.trim(),
       service: formData.projectType,
-      budget: `${formData.currency} ${formData.budget}`,
+      budget: formData.budget.trim() ? `${formData.currency} ${formData.budget}` : null,
       message: msgCheck.cleanedValue || formData.projectDescription.trim(),
       source_page: '/contact',
       raw_data: {
@@ -150,26 +151,19 @@ export const ContactPage: React.FC = () => {
   return (
     <div className="w-full text-slate-900 dark:text-white transition-colors duration-300">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+      <section className="relative pt-28 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="max-w-3xl mx-auto space-y-4"
         >
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-medium border border-violet-200/60 dark:border-violet-800/30 mb-2">
-            <span>Direct Inquiry Desk</span>
-          </div>
-
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-display tracking-tight leading-tight">
-            Let's build{' '}
-            <span className="text-violet-600 dark:text-violet-400 font-bold">
-              Something Great.
-            </span>
+            Contact Pyrow
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            Tell us about your project. We'll tell you how we can help.
+            Request a quote or ask about setup, pricing and support. Tell us what you need and how we can reach you.
           </p>
         </motion.div>
       </section>
@@ -178,7 +172,266 @@ export const ContactPage: React.FC = () => {
       <section className="pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
-          {/* Left Column: Direct Contact Info & Guarantees */}
+          {/* Quote form */}
+          <motion.div
+            initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: false, amount: 0.15 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7"
+          >
+            <div id="enquiry-form" className="scroll-mt-24 p-5 sm:p-10 rounded-[32px] bg-white dark:bg-[#070512]/90 backdrop-blur-3xl border border-slate-200 dark:border-white/[0.08] shadow-[0_0_80px_-20px_rgba(124,58,237,0.25)] relative overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/25 to-transparent pointer-events-none" />
+              {submitted ? (
+                <motion.div
+                  role="status"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="py-16 text-center space-y-6"
+                >
+                  <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                    <CheckCircle2 className="w-10 h-10" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+                    Quote Request Received!
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+                    Thank you, <span className="font-semibold text-violet-600 dark:text-violet-400">{formData.fullName}</span>! Our team will review your project requirements and get back to you, typically within 24 hours.
+                  </p>
+                  <button
+                    onClick={() => {
+                      soundFX.playClick();
+                      setSubmitted(false);
+                      setFormData({
+                        fullName: '',
+                        email: '',
+                        contactNumber: '',
+                        projectType: '',
+                        projectDescription: '',
+                        budget: '',
+                        currency: 'INR',
+                      });
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-mono uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-obsidian font-bold hover:scale-105 transition-all cursor-pointer"
+                  >
+                    Submit Another Inquiry
+                  </button>
+                </motion.div>
+              ) : (
+                <form onSubmit={handleSubmit} aria-labelledby="enquiry-heading" className="space-y-5">
+                  <h2 id="enquiry-heading" className="text-xl font-bold text-slate-900 dark:text-white">Send an enquiry</h2>
+                  {/* Career Notice Banner (Commented out as requested) */}
+                  {/*
+                  <div className="p-3.5 rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                    This form is for software projects. Looking for a job? Apply on our{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFX.playClick();
+                        navigate('/careers');
+                      }}
+                      className="font-semibold text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      careers page
+                    </button>
+                    .
+                  </div>
+                  */}
+
+                  {/* Two Column: Full Name & Email */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                        Your Name *
+                      </label>
+                      <input
+                        id="contact-name"
+                        autoComplete="name"
+                        aria-invalid={Boolean(errors.fullName)}
+                        type="text"
+                        required
+                        pattern="^[a-zA-Z][a-zA-Z\s.'\-]{1,59}$"
+                        title="Name must contain at least 2 letters and no numbers or symbols."
+                        value={formData.fullName}
+                        onChange={(e) => handleChange('fullName', e.target.value)}
+                        onBlur={() => handleBlur('fullName')}
+                        placeholder="Rajesh"
+                        className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.fullName
+                          ? 'border-red-500 focus:border-red-500'
+                          : touched.fullName && !errors.fullName && formData.fullName.trim().length >= 2
+                            ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
+                            : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
+                          }`}
+                      />
+                      {errors.fullName && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.fullName}</p>}
+                    </div>
+                    <div>
+                      <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                        Email *
+                      </label>
+                      <input
+                        id="contact-email"
+                        autoComplete="email"
+                        aria-invalid={Boolean(errors.email)}
+                        type="email"
+                        required
+                        pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                        title="Please enter a valid email address (e.g. name@domain.com)"
+                        value={formData.email}
+                        onChange={(e) => handleChange('email', e.target.value)}
+                        onBlur={() => handleBlur('email')}
+                        placeholder="john@example.com"
+                        className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.email
+                          ? 'border-red-500 focus:border-red-500'
+                          : touched.email && !errors.email && formData.email.trim().length >= 5
+                            ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
+                            : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
+                          }`}
+                      />
+                      {errors.email && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.email}</p>}
+                    </div>
+                  </div>
+
+                  {/* Phone Number */}
+                  <div>
+                    <label htmlFor="contact-phone" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                      Phone Number *
+                    </label>
+                    <input
+                      id="contact-phone"
+                      autoComplete="tel"
+                      aria-invalid={Boolean(errors.contactNumber)}
+                      type="tel"
+                      required
+                      pattern="^[+]?[0-9\s\-()]{7,18}$"
+                      title="Please enter a valid mobile number (e.g. +91 98765 43210 or international +1 212 555 0199)"
+                      value={formData.contactNumber}
+                      onChange={(e) => handleChange('contactNumber', e.target.value)}
+                      onBlur={() => handleBlur('contactNumber')}
+                      placeholder="+91 98765 43210 / +1 202 555 0199"
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.contactNumber
+                        ? 'border-red-500 focus:border-red-500'
+                        : touched.contactNumber && !errors.contactNumber && formData.contactNumber.trim().length >= 7
+                          ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
+                          : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
+                        }`}
+                    />
+                    {errors.contactNumber && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.contactNumber}</p>}
+                  </div>
+
+                  {/* Project Type */}
+                  <div>
+                    <label htmlFor="contact-project-type" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                      Project Type *
+                    </label>
+                    <select
+                      id="contact-project-type"
+                      required
+                      value={formData.projectType}
+                      onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                    >
+                      <option value="" disabled className="bg-white dark:bg-obsidian-900 text-slate-500">
+                        Select your project or service type...
+                      </option>
+                      {projectTypes.map((pt) => (
+                        <option
+                          key={pt.value}
+                          value={pt.value}
+                          className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white"
+                        >
+                          {pt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Project Goals & Requirements */}
+                  <div>
+                    <label htmlFor="contact-requirements" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                      Project Goals & Requirements *
+                    </label>
+                    <textarea
+                      id="contact-requirements"
+                      aria-invalid={Boolean(errors.projectDescription)}
+                      required
+                      rows={5}
+                      value={formData.projectDescription}
+                      onChange={(e) => handleChange('projectDescription', e.target.value)}
+                      onBlur={() => handleBlur('projectDescription')}
+                      placeholder="Tell us what you want to build, current bottlenecks, required features, and timeline..."
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors resize-none ${errors.projectDescription
+                        ? 'border-red-500 focus:border-red-500'
+                        : touched.projectDescription && !errors.projectDescription && formData.projectDescription.trim().length >= 10
+                          ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
+                          : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
+                        }`}
+                    />
+                    {errors.projectDescription && (
+                      <p className="text-[11px] text-red-500 font-medium mt-1">{errors.projectDescription}</p>
+                    )}
+                  </div>
+
+                  {/* Budget & Currency */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="contact-budget" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                        Estimated Budget (Optional)
+                      </label>
+                      <input
+                        id="contact-budget"
+                        type="number"
+                        min="0"
+                        value={formData.budget}
+                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                        placeholder="e.g. 50000"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="contact-currency" className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
+                        Currency
+                      </label>
+                      <select
+                        id="contact-currency"
+                        value={formData.currency}
+                        onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                      >
+                        <option value="INR" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
+                          INR (₹)
+                        </option>
+                        <option value="USD" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
+                          USD ($)
+                        </option>
+                        <option value="EUR" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
+                          EUR (€)
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                    className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm tracking-wide shadow-lg shadow-violet-600/25 hover:opacity-95 hover:shadow-violet-600/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 select-none"
+                  >
+                    {submitting ? <PyrowLoader size="xs" /> : <Send className="w-4 h-4" />}
+                    <span>{submitting ? 'Submitting Your Request...' : 'Request My Software Quote'}</span>
+                  </button>
+
+                  <p className="text-[11px] text-center text-slate-500 dark:text-zinc-500 pt-1">
+                    No obligation to proceed • Project Review by our Nagercoil team
+                  </p>
+                </form>
+              )}
+            </div>
+          </motion.div>
+
+          {/* Direct contact details */}
           <motion.div
             initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -187,15 +440,9 @@ export const ContactPage: React.FC = () => {
             className="lg:col-span-5 space-y-8"
           >
             <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-violet-600 dark:text-violet-400 font-semibold">
-                Get In Touch
-              </span>
               <h2 className="text-3xl font-extrabold tracking-tight mt-2 text-slate-900 dark:text-white">
-                Engineering team ready to deploy
+                Call, email or WhatsApp
               </h2>
-              <p className="mt-4 text-slate-600 dark:text-zinc-400 leading-relaxed text-sm">
-                Whether you need a dedicated sprint squad, an enterprise cloud architecture, or end-to-end product delivery, we are ready to assist.
-              </p>
             </div>
 
             {/* Quick Action Badges */}
@@ -298,250 +545,6 @@ export const ContactPage: React.FC = () => {
               </a>
             </div>
           </motion.div>
-
-          {/* Right Column: Software Quote Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: false, amount: 0.15 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
-          >
-            <div className="p-8 sm:p-10 rounded-[32px] bg-white dark:bg-[#070512]/90 backdrop-blur-3xl border border-slate-200 dark:border-white/[0.08] shadow-[0_0_80px_-20px_rgba(124,58,237,0.25)] relative overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-violet-400/25 to-transparent pointer-events-none" />
-              {submitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="py-16 text-center space-y-6"
-                >
-                  <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                    <CheckCircle2 className="w-10 h-10" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                    Quote Request Received!
-                  </h3>
-                  <p className="text-sm text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
-                    Thank you, <span className="font-semibold text-violet-600 dark:text-violet-400">{formData.fullName}</span>! Our team will review your project requirements and get back to you, typically within 24 hours.
-                  </p>
-                  <button
-                    onClick={() => {
-                      soundFX.playClick();
-                      setSubmitted(false);
-                      setFormData({
-                        fullName: '',
-                        email: '',
-                        contactNumber: '',
-                        projectType: '',
-                        projectDescription: '',
-                        budget: '',
-                        currency: 'INR',
-                      });
-                    }}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-mono uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-obsidian font-bold hover:scale-105 transition-all cursor-pointer"
-                  >
-                    Submit Another Inquiry
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Career Notice Banner (Commented out as requested) */}
-                  {/*
-                  <div className="p-3.5 rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
-                    This form is for software projects. Looking for a job? Apply on our{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundFX.playClick();
-                        navigate('/careers');
-                      }}
-                      className="font-semibold text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 cursor-pointer"
-                    >
-                      careers page
-                    </button>
-                    .
-                  </div>
-                  */}
-
-                  {/* Two Column: Full Name & Email */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                        Your Name *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        pattern="^[a-zA-Z][a-zA-Z\s.'\-]{1,59}$"
-                        title="Name must contain at least 2 letters and no numbers or symbols."
-                        value={formData.fullName}
-                        onChange={(e) => handleChange('fullName', e.target.value)}
-                        onBlur={() => handleBlur('fullName')}
-                        placeholder="Rajesh"
-                        className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.fullName
-                          ? 'border-red-500 focus:border-red-500'
-                          : touched.fullName && !errors.fullName && formData.fullName.trim().length >= 2
-                            ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
-                            : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
-                          }`}
-                      />
-                      {errors.fullName && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.fullName}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                        Email *
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                        title="Please enter a valid email address (e.g. name@domain.com)"
-                        value={formData.email}
-                        onChange={(e) => handleChange('email', e.target.value)}
-                        onBlur={() => handleBlur('email')}
-                        placeholder="john@example.com"
-                        className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.email
-                          ? 'border-red-500 focus:border-red-500'
-                          : touched.email && !errors.email && formData.email.trim().length >= 5
-                            ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
-                            : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
-                          }`}
-                      />
-                      {errors.email && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.email}</p>}
-                    </div>
-                  </div>
-
-                  {/* Phone Number */}
-                  <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      pattern="^[+]?[0-9\s\-()]{7,18}$"
-                      title="Please enter a valid mobile number (e.g. +91 98765 43210 or international +1 212 555 0199)"
-                      value={formData.contactNumber}
-                      onChange={(e) => handleChange('contactNumber', e.target.value)}
-                      onBlur={() => handleBlur('contactNumber')}
-                      placeholder="+91 98765 43210 / +1 202 555 0199"
-                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors ${errors.contactNumber
-                        ? 'border-red-500 focus:border-red-500'
-                        : touched.contactNumber && !errors.contactNumber && formData.contactNumber.trim().length >= 7
-                          ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
-                          : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
-                        }`}
-                    />
-                    {errors.contactNumber && <p className="text-[11px] text-red-500 font-medium mt-1">{errors.contactNumber}</p>}
-                  </div>
-
-                  {/* Project Type */}
-                  <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                      Project Type *
-                    </label>
-                    <select
-                      required
-                      value={formData.projectType}
-                      onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
-                    >
-                      <option value="" disabled className="bg-white dark:bg-obsidian-900 text-slate-500">
-                        Select your project or service type...
-                      </option>
-                      {projectTypes.map((pt) => (
-                        <option
-                          key={pt.value}
-                          value={pt.value}
-                          className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white"
-                        >
-                          {pt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Project Goals & Requirements */}
-                  <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                      Project Goals & Requirements *
-                    </label>
-                    <textarea
-                      required
-                      rows={5}
-                      value={formData.projectDescription}
-                      onChange={(e) => handleChange('projectDescription', e.target.value)}
-                      onBlur={() => handleBlur('projectDescription')}
-                      placeholder="Tell us what you want to build, current bottlenecks, required features, and timeline..."
-                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border text-slate-900 dark:text-white text-sm focus:outline-none transition-colors resize-none ${errors.projectDescription
-                        ? 'border-red-500 focus:border-red-500'
-                        : touched.projectDescription && !errors.projectDescription && formData.projectDescription.trim().length >= 10
-                          ? 'border-emerald-500/60 dark:border-emerald-500/40 focus:border-emerald-500'
-                          : 'border-slate-200 dark:border-white/10 focus:border-violet-500'
-                        }`}
-                    />
-                    {errors.projectDescription && (
-                      <p className="text-[11px] text-red-500 font-medium mt-1">{errors.projectDescription}</p>
-                    )}
-                  </div>
-
-                  {/* Budget & Currency */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                        Estimated Budget (Optional)
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={formData.budget}
-                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                        placeholder="e.g. 50000"
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-2 font-semibold">
-                        Currency
-                      </label>
-                      <select
-                        value={formData.currency}
-                        onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-violet-500 transition-colors"
-                      >
-                        <option value="INR" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
-                          INR (₹)
-                        </option>
-                        <option value="USD" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
-                          USD ($)
-                        </option>
-                        <option value="EUR" className="bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white">
-                          EUR (€)
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    draggable={false}
-                    onDragStart={(e) => e.preventDefault()}
-                    className="w-full mt-4 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm tracking-wide shadow-lg shadow-violet-600/25 hover:opacity-95 hover:shadow-violet-600/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 select-none"
-                  >
-                    {submitting ? <PyrowLoader size="xs" /> : <Send className="w-4 h-4" />}
-                    <span>{submitting ? 'Submitting Your Request...' : 'Request My Software Quote'}</span>
-                  </button>
-
-                  <p className="text-[11px] text-center text-slate-500 dark:text-zinc-500 pt-1">
-                    No obligation to proceed • Project Review by our Nagercoil team
-                  </p>
-                </form>
-              )}
-            </div>
-          </motion.div>
-
         </div>
       </section>
 

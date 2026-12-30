@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MapPin,
   CheckCircle2,
@@ -18,7 +18,8 @@ import {
   CORE_REGIONAL_PRODUCTS,
   MAIN_SERVICES,
   CORE_REGIONAL_SERVICES,
-  KARAIKAL_CRM,
+  CRM_DEMO_STEPS,
+  REGIONAL_CRM_PAGES,
   REGIONAL_LOCATIONS,
   PRIORITY_FOCUS_SLUGS,
   LOCATION_BY_SLUG,
@@ -28,6 +29,31 @@ import {
   MainServiceInfo,
   RegionalLocationInfo,
 } from '../data/regionalSeoCatalog';
+
+function CrmWorkflowPreview() {
+  const [activeStep, setActiveStep] = useState(0);
+  const { title, detail } = CRM_DEMO_STEPS[activeStep];
+
+  return (
+    <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 dark:border-white/10 dark:bg-[#0c091a]" aria-labelledby="crm-workflow-heading">
+      <div>
+        <h2 id="crm-workflow-heading" className="text-xl font-bold text-slate-900 dark:text-white">CRM workflow example</h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">Explore what happens after a new enquiry arrives.</p>
+      </div>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Workflow steps">
+        {CRM_DEMO_STEPS.map((step, index) => (
+          <button key={step.label} type="button" aria-pressed={activeStep === index} onClick={() => setActiveStep(index)} className={`min-h-11 rounded-lg border px-2 py-2 text-xs font-semibold sm:text-sm ${activeStep === index ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-200 text-slate-900 hover:border-violet-500 dark:border-white/15 dark:text-white'}`}>
+            {step.label}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-xl bg-slate-50 p-4 dark:bg-white/5" aria-live="polite">
+        <h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-zinc-300">{detail}</p>
+      </div>
+    </section>
+  );
+}
 
 interface RegionalLandingPageProps {
   locationSlug?: string;
@@ -91,9 +117,8 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
   const isItemOnly = Boolean(activeItem && !location);
   const isCombined = Boolean(location && activeItem);
   const itemBasePath = product ? '/products' : '/services';
-  const localPage = `/locations/${location?.slug}/${product?.slug}` === KARAIKAL_CRM.path
-    ? KARAIKAL_CRM
-    : undefined;
+  const localPage = REGIONAL_CRM_PAGES.find(({ path }) => path === `/locations/${location?.slug}/${product?.slug}`);
+  const showCrmDemo = product?.slug === 'crm-software' && (isItemOnly || Boolean(localPage));
 
   const regionLabel = (location?.region || '').replace(/\s+UT$/i, '').trim();
   const regionSuffix =
@@ -208,6 +233,11 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
           <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
             {pageSubtitle}
           </p>
+          {showCrmDemo && (
+            <p className="text-lg font-bold text-slate-900 dark:text-white">
+              From {product?.startingPrice}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -222,19 +252,25 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
             }
             className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-bold shadow-lg shadow-violet-600/25 hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
           >
-            <span>Book Free Live Demo</span>
+            <span>{showCrmDemo ? 'Book a CRM demo' : 'Book Free Live Demo'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
-          <button
+          {showCrmDemo ? (
+            <a href="/contact?interest=crm" className="min-h-11 rounded-xl bg-slate-100 px-6 py-3 text-sm font-bold text-slate-800 hover:bg-slate-200 dark:bg-white/5 dark:text-white dark:hover:bg-white/10">
+              Ask about CRM setup
+            </a>
+          ) : <button
             type="button"
             onClick={() => onOpenStrategyCall(pageTitle)}
             className="px-6 py-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white text-sm font-bold hover:border-violet-500/40 transition-all cursor-pointer flex items-center gap-2"
           >
             <PhoneCall className="w-4 h-4 text-violet-500" />
             <span>Talk to Us &amp; Get Pricing</span>
-          </button>
+          </button>}
         </div>
       </section>
+
+      {showCrmDemo && <CrmWorkflowPreview />}
 
       {isLocationOnly ? (
         <div className="space-y-10">

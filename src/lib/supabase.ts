@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { sendEnquiryConfirmationEmail } from './hostingerMail';
 import { validateName, validatePhone, validateEmail } from './formValidation';
+import { getVisitAttribution, normalizePublicPath, trackMarketingEvent } from './marketingAnalytics';
 
 export const SUPABASE_URL = 'https://dgpkfrkhmkvywsgezhxh.supabase.co';
 export const SUPABASE_ANON_KEY =
@@ -250,6 +251,8 @@ export async function submitEnquiry(
   data: Partial<EnquiryRecord>
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    const sourcePage = normalizePublicPath(data.source_page ?? (typeof window !== 'undefined' ? window.location.pathname : '/'));
+    const attribution = sourcePage && data.type !== 'newsletter' ? getVisitAttribution(sourcePage) : undefined;
     // 1. Anti-Spam & Format Validation
     if (data.name && data.type !== 'newsletter') {
       const nameCheck = validateName(data.name);
@@ -297,10 +300,11 @@ export async function submitEnquiry(
       message: data.message?.trim() || null,
       software_requested: data.software_requested?.trim() || null,
       preferred_time: data.preferred_time?.trim() || null,
-      source_page: data.source_page || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+      source_page: sourcePage ?? data.source_page ?? null,
       status: 'new',
       raw_data: {
         ...(data.raw_data || {}),
+        ...(attribution ? { attribution } : {}),
         mail_sent: Boolean(data.email?.trim()),
         mail_sent_at: data.email?.trim() ? new Date().toISOString() : undefined,
         mail_sender: data.email?.trim() ? 'support@pyrow.in' : undefined,
@@ -322,6 +326,10 @@ export async function submitEnquiry(
     if (error) {
       console.error('[Pyrow Supabase] Failed to save enquiry:', error);
       return { success: false, error: error.message };
+    }
+
+    if (sourcePage && payload.type !== 'newsletter') {
+      trackMarketingEvent('generate_lead', sourcePage, payload.type);
     }
 
     // Automatically dispatch high-impact confirmation email from support@pyrow.in
@@ -346,6 +354,8 @@ let lastLoggedPath = '';
 export async function recordPageView(path: string) {
   if (typeof window === 'undefined') return;
   if (path === lastLoggedPath || /^\/(admin|hr)(\/|$)/.test(path)) return;
+  getVisitAttribution(path);
+  if (window.location.hostname !== 'pyrow.in' && window.location.hostname !== 'www.pyrow.in') return;
   const referrer = lastLoggedPath
     ? new URL(lastLoggedPath, window.location.origin).href
     : document.referrer;

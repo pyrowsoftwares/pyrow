@@ -66,6 +66,7 @@ import { ArrowUp, PhoneCall } from 'lucide-react';
 import { soundFX } from './components/ui/sound-effects';
 import { recordPageView } from './lib/supabase';
 import { isPrivatePath, resolvePageSEO } from './lib/seo';
+import { trackMarketingEvent } from './lib/marketingAnalytics';
 
 function AppContent() {
   const { currentPath } = useRouter();
@@ -421,7 +422,16 @@ function AppContent() {
 
   return (
     <TooltipProvider>
-      <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-transparent text-slate-900 dark:text-zinc-100 selection:bg-violet-600 selection:text-white font-sans transition-colors duration-300">
+      <div
+        onClickCapture={(event) => {
+          if (privateRoute || !(event.target instanceof Element)) return;
+          const link = event.target.closest<HTMLAnchorElement>('a[href]');
+          if (link?.hostname === 'wa.me' || link?.hostname === 'api.whatsapp.com') {
+            trackMarketingEvent('whatsapp_click', currentPath);
+          }
+        }}
+        className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-transparent text-slate-900 dark:text-zinc-100 selection:bg-violet-600 selection:text-white font-sans transition-colors duration-300"
+      >
         {/* Executive Ambient Aurora Mesh & Portal Gradients */}
         <AnimatedGlobalBackground />
 
@@ -491,11 +501,11 @@ function AppContent() {
           initialTopic={selectedStrategyTopic}
         />
 
-        <DemoRequestModal
+        {demoModalOpen && <DemoRequestModal
           isOpen={demoModalOpen}
           onClose={() => setDemoModalOpen(false)}
           softwareName={demoSoftwareName}
-        />
+        />}
 
         <CommandPalette
           isOpen={commandPaletteOpen}

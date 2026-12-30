@@ -10,7 +10,11 @@
         "**/.*",
         "**/node_modules/**"
       ],
-      "redirects": [{ "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 }],
+      "redirects": [
+        { "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 },
+        { "regex": "^/locations/pondicherry/?$", "destination": "/locations/puducherry", "type": 301 },
+        { "regex": "^/locations/pondicherry/crm-software/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
+      ],
       "rewrites": [
         {
           "source": "/{admin,hr,locations,industries}{,/**}",
@@ -69,7 +73,11 @@
         "**/.*",
         "**/node_modules/**"
       ],
-      "redirects": [{ "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 }],
+      "redirects": [
+        { "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 },
+        { "regex": "^/locations/pondicherry/?$", "destination": "/locations/puducherry", "type": 301 },
+        { "regex": "^/locations/pondicherry/crm-software/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
+      ],
       "rewrites": [
         {
           "source": "/{admin,hr,locations,industries}{,/**}",

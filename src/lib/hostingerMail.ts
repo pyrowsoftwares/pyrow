@@ -481,11 +481,11 @@ export async function sendEnquiryConfirmationEmail(
       break;
 
     case 'demo_request':
-      subject = `Demo Request Queued: ${enquiry.software_requested || 'Enterprise Software'} — Pyrow`;
-      subheadline = 'Interactive Platform Demo';
-      headline = 'Your Enterprise Demo Access is Being Prepared';
+      subject = `Demo request received for ${enquiry.software_requested || 'Pyrow software'}`;
+      subheadline = 'Product demo';
+      headline = 'We received your demo request';
       primaryMessage =
-        'Thank you for your interest in our enterprise software systems. Our solutions architect is configuring sandbox credentials and will contact you with interactive access details.';
+        'Thank you for your interest in Pyrow. Our team will contact you to arrange a walkthrough and discuss your setup and questions.';
       break;
 
     case 'estimator':
@@ -525,9 +525,9 @@ ${primaryMessage}
 ${detailsList.map((d) => `${d.label}: ${d.value}`).join('\n')}
 
 --- What Happens Next ---
-1. Executive Review: Our technical founders review your requirements.
-2. Calendar Invitation: You will receive a direct Google Meet invite within 2 to 4 business hours.
-3. Actionable Deliverables: We prepare high-level architecture roadmaps and sprint estimates.
+${type === 'demo_request'
+  ? 'We will follow up to arrange a product walkthrough and confirm what you would like to see.'
+  : 'If your request needs a response, our team will contact you using the details you provided.'}
 
 For immediate questions or NDA sharing, write directly to support@pyrow.in.
 

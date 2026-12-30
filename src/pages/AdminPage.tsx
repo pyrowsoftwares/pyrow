@@ -77,6 +77,7 @@ import { FinancialInsightsPanel } from '../components/admin/FinancialInsightsPan
 import { GstExportButton } from '../components/admin/GstExportButton';
 import { DatabaseHealthTab } from '../components/admin/DatabaseHealthTab';
 import { EmailPromotionsManager } from '../components/admin/EmailPromotionsManager';
+import { LandingPageEnquiries } from '../components/admin/LandingPageEnquiries';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { SOFTWARE_PRESETS } from '../data/adminSoftwarePresets';
 import {
@@ -93,6 +94,7 @@ import {
   clearAllEmailLogs,
 } from '../lib/supabase';
 import { useRouter } from '../context/RouterContext';
+import { isSearchReferrer } from '../lib/marketingAnalytics';
 import { soundFX } from '../components/ui/sound-effects';
 import { showEmailAlert, confirmAction, showAlert } from '../lib/sweetAlert';
 import { numberToIndianWords } from '../lib/utils';
@@ -102,12 +104,8 @@ import { HrEmployee, HrTask, HrTaskDailyUpdate, HrTaskSubmission } from '../lib/
 
 type AdminTab = 'dashboard' | 'enquiries' | 'clients' | 'traffic' | 'quotations' | 'whatsapp' | 'billing' | 'database' | 'messages' | 'emails' | 'settings' | 'social' | 'manual-social' | 'email-promotions' | 'access';
 
-const TRAFFIC_REFRESH_MS = 15_000;
+const TRAFFIC_REFRESH_MS = 60_000;
 const TRAFFIC_LOG_LIMIT = 200;
-const SEARCH_REFERRERS = new Set([
-  'google.com', 'google.co.in', 'google.co.uk', 'google.ca', 'google.com.au', 'google.ae',
-  'google.com.sg', 'google.de', 'google.fr', 'bing.com', 'duckduckgo.com', 'search.yahoo.com',
-]);
 
 function recentSearchVisits(pageViews: PageViewRecord[]) {
   const sessions = new Set<string>();
@@ -115,21 +113,15 @@ function recentSearchVisits(pageViews: PageViewRecord[]) {
   for (const row of [...pageViews].reverse()) {
     if (!row.session_id || sessions.has(row.session_id)) continue;
     sessions.add(row.session_id);
-    if (!row.referrer) continue;
-    try {
-      const hostname = new URL(row.referrer).hostname.replace(/^www\./, '');
-      if (!SEARCH_REFERRERS.has(hostname)) continue;
-      const path = row.page_path.replace(/\/+$/, '') || '/';
-      pages.set(path, (pages.get(path) ?? 0) + 1);
-    } catch {
-      // Older records may not have a valid referrer URL.
-    }
+    if (!row.referrer || !isSearchReferrer(row.referrer)) continue;
+    const path = row.page_path.replace(/\/+$/, '') || '/';
+    pages.set(path, (pages.get(path) ?? 0) + 1);
   }
   return [...pages.entries()].sort((a, b) => b[1] - a[1]);
 }
 
 function queryRecentPageViews() {
-  return supabase.from('page_views').select('*')
+  return supabase.from('page_views').select('id,created_at,page_path,referrer,device_type,session_id,ip_address,city,country,country_code,isp')
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(TRAFFIC_LOG_LIMIT);
@@ -4370,8 +4362,9 @@ export const AdminPage: React.FC = () => {
           {/* -------------------------------------------------------- */}
           {/* TAB: TRAFFIC & GEOLOCATION */}
           {/* -------------------------------------------------------- */}
-          {activeTab === 'traffic' && (
+          {activeTab === 'traffic' && canViewTraffic && (
             <div className="space-y-8">
+              <LandingPageEnquiries enquiries={enquiries} />
               {/* Traffic Metrics (MotionSites Standard) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="p-6 rounded-[28px] bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-cyan-200 dark:border-cyan-500/20 hover:border-cyan-500/40 transition-all relative overflow-hidden group shadow-sm dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)]">
@@ -4424,7 +4417,7 @@ export const AdminPage: React.FC = () => {
                   <p role="status" className="text-xs text-slate-600 dark:text-zinc-400">
                     {trafficRefreshFailed
                       ? (trafficUpdatedAt ? 'Refresh unavailable. Showing the last loaded data.' : 'Traffic data could not be refreshed.')
-                      : (trafficUpdatedAt ? `Updated at ${trafficUpdatedAt.toLocaleTimeString('en-IN')} · Refreshes every 15 seconds` : 'Loading traffic data…')}
+                      : (trafficUpdatedAt ? `Updated at ${trafficUpdatedAt.toLocaleTimeString('en-IN')} · Refreshes every minute while visible` : 'Loading traffic data…')}
                   </p>
                 </div>
                 <p className="my-4 text-2xl font-bold text-slate-900 dark:text-white">{trafficUpdatedAt ? searchVisits : '—'}</p>

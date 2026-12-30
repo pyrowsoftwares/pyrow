@@ -1,4 +1,4 @@
-import { KARAIKAL_CRM, LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
+import { REGIONAL_CRM_PAGES, LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
 import { INDUSTRY_BY_SLUG } from '../data/industriesCatalog';
 
 export interface PageSEO {
@@ -9,11 +9,6 @@ export interface PageSEO {
 }
 
 export const ROUTE_SEO: Record<string, PageSEO> = {
-  [KARAIKAL_CRM.path]: {
-    title: `${KARAIKAL_CRM.heading} | Pyrow`,
-    description: KARAIKAL_CRM.description,
-    canonical: `https://pyrow.in${KARAIKAL_CRM.path}`,
-  },
   '/': {
     title: 'Pyrow — Enterprise Software Engineering & Digital Growth',
     description: 'Pyrow builds industry-defining enterprise software, bespoke cloud ERPs, mobile apps, and scales them with performance digital marketing.',
@@ -222,6 +217,11 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     const prod = PRODUCT_BY_SLUG[itemSlug];
     const svc = SERVICE_BY_SLUG[itemSlug];
     const item = prod || svc;
+
+    if (loc && prod?.slug === 'crm-software') {
+      const page = REGIONAL_CRM_PAGES.find(({ path }) => path === `/locations/${loc.slug}/crm-software`);
+      if (page) return { title: `${page.heading} | Pyrow`, description: page.description, canonical: `https://pyrow.in${page.path}` };
+    }
 
     if (loc && item) {
       const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';

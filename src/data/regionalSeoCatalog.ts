@@ -54,10 +54,12 @@ export interface RegionalLocationInfo {
   overviewSections?: GuideSection[];
 }
 
-export const KARAIKAL_CRM = {
+export const CRM_STARTING_PRICE = '₹1,999 / month';
+
+const KARAIKAL_CRM = {
   path: '/locations/karaikal/crm-software',
   heading: 'CRM Software in Karaikal',
-  description: 'Capture WhatsApp, website and Meta leads with Pyrow CRM in Karaikal. Assign enquiries, track quotes and get follow-up reminders. Plans from ₹1,999/month.',
+  description: 'Capture WhatsApp, website and Meta leads with Pyrow CRM in Karaikal. Assign enquiries, track quotes and get follow-up reminders.',
   sections: [
     {
       heading: 'Manage sales enquiries in Karaikal',
@@ -69,10 +71,38 @@ export const KARAIKAL_CRM = {
     },
     {
       heading: 'CRM setup, training and pricing',
-      body: 'Plans start at ₹1,999 per month. Pyrow can help import existing lead data, connect enquiry sources and train your team. Phone and WhatsApp support are available for businesses in Karaikal Town, Thirunallar, Kottucherry, Neravy, Nedungadu and T.R. Pattinam.',
+      body: 'Pyrow can help import existing lead data, connect enquiry sources and train your team. Phone and WhatsApp support are available for businesses in Karaikal Town, Thirunallar, Kottucherry, Neravy, Nedungadu and T.R. Pattinam.',
     },
   ],
 };
+
+const PUDUCHERRY_CRM = {
+  path: '/locations/puducherry/crm-software',
+  heading: 'CRM Software in Puducherry (Pondicherry)',
+  description: 'Pyrow CRM helps Puducherry teams organise WhatsApp, website and ad enquiries, assign follow-ups, and track quotations in one sales pipeline.',
+  sections: [
+    {
+      heading: 'Organise enquiries across a busy front desk',
+      body: 'A hotel in White Town can assign group-stay enquiries and track quotes for room blocks. A tuition centre in Lawspet can put website and WhatsApp enquiries into one admissions pipeline. A service team in Oulgaret can see who owns each enquiry and which quotes still need a callback.',
+    },
+    {
+      heading: 'Bring one enquiry source to your demo',
+      body: 'Start with the channel that takes the most time to manage. Bring an existing lead sheet or describe how your team uses WhatsApp Business, website forms or Meta lead ads. Pyrow can walk through how to capture an enquiry, assign it and review the next action before you migrate data.',
+    },
+    {
+      heading: 'Setup and support for Puducherry teams',
+      body: 'Pyrow offers onboarding and phone or WhatsApp support for teams in Puducherry and the surrounding areas. Ask about data import, team access and follow-up settings when you book a demo.',
+    },
+  ],
+};
+
+export const REGIONAL_CRM_PAGES = [KARAIKAL_CRM, PUDUCHERRY_CRM];
+
+export const CRM_DEMO_STEPS = [
+  { label: 'Capture', title: 'Bring enquiries into one list', detail: 'An enquiry from WhatsApp, a website form or a Meta lead ad enters the pipeline with its source.' },
+  { label: 'Assign', title: 'Give the enquiry an owner', detail: 'Assign the lead to a team member, add call notes and set the next follow-up.' },
+  { label: 'Follow up', title: 'Track the next action', detail: 'Use reminders to see what is due. Update the quotation status as the deal moves from new enquiry to quoted or won.' },
+];
 
 export const MAIN_PRODUCTS: MainProductInfo[] = [
   {
@@ -232,7 +262,7 @@ export const MAIN_PRODUCTS: MainProductInfo[] = [
     summary:
       'Simple CRM software to collect all enquiries from your website, Facebook/Instagram Ads, and WhatsApp in one place—with automatic follow-up reminders, quotation tracking, and team reports.',
     category: 'BusinessApplication',
-    startingPrice: '₹1,999 / month',
+    startingPrice: CRM_STARTING_PRICE,
     idealFor: [
       'Real Estate, Construction & Interior Firms',
       'Educational Institutes, Coaching & EdTech',
@@ -3834,3 +3864,10 @@ export const PRODUCT_BY_SLUG: Record<string, MainProductInfo> = Object.fromEntri
 export const SERVICE_BY_SLUG: Record<string, MainServiceInfo> = Object.fromEntries(
   MAIN_SERVICES.map((svc) => [svc.slug, svc])
 );
+
+export const FEATURED_PRICING = [
+  { item: PRODUCT_BY_SLUG['billing-software'], base: '/products', bestFor: 'Invoicing and accounts' },
+  { item: PRODUCT_BY_SLUG['pos-software'], base: '/products', bestFor: 'Stores and restaurants' },
+  { item: PRODUCT_BY_SLUG['crm-software'], base: '/products', bestFor: 'Sales enquiries and follow-up' },
+  { item: SERVICE_BY_SLUG['website-development'], base: '/services', bestFor: 'Business websites' },
+];
