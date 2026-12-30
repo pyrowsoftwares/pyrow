@@ -19,6 +19,8 @@ import {
   CORE_REGIONAL_SERVICES,
   CRM_DEMO_STEPS,
   REGIONAL_CRM_PAGES,
+  regionalProductPath,
+  regionalProductLabel,
   REGIONAL_LOCATIONS,
   PRIORITY_FOCUS_SLUGS,
   LOCATION_BY_SLUG,
@@ -116,7 +118,9 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
   const isItemOnly = Boolean(activeItem && !location);
   const isCombined = Boolean(location && activeItem);
   const itemBasePath = product ? '/products' : '/services';
-  const localPage = REGIONAL_CRM_PAGES.find(({ path }) => path === `/locations/${location?.slug}/${product?.slug}`);
+  const localPage = location && product
+    ? REGIONAL_CRM_PAGES.find(({ path }) => path === regionalProductPath(location.slug, product.slug))
+    : undefined;
   const showCrmDemo = product?.slug === 'crm-software' && (isItemOnly || Boolean(localPage));
 
   const regionLabel = (location?.region || '').replace(/\s+UT$/i, '').trim();
@@ -298,11 +302,11 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                     </div>
                     <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
                       <a
-                        href={`/locations/${location!.slug}/${prod.slug}`}
-                        onClick={(e) => go(e, `/locations/${location!.slug}/${prod.slug}`)}
+                        href={regionalProductPath(location!.slug, prod.slug)}
+                        onClick={(e) => go(e, regionalProductPath(location!.slug, prod.slug))}
                         className="after:absolute after:inset-0"
                       >
-                        {prod.name} in {location!.name}
+                        {regionalProductLabel(location!, prod)}
                       </a>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
@@ -547,11 +551,11 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               .map((other) => (
                 <a
                   key={other.slug}
-                  href={`/locations/${location!.slug}/${other.slug}`}
-                  onClick={(e) => go(e, `/locations/${location!.slug}/${other.slug}`)}
+                  href={regionalProductPath(location!.slug, other.slug)}
+                  onClick={(e) => go(e, regionalProductPath(location!.slug, other.slug))}
                   className="px-4 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-violet-500 text-xs font-bold text-slate-800 dark:text-zinc-200"
                 >
-                  {other.name} in {location!.name}
+                  {regionalProductLabel(location!, other)}
                 </a>
               ))}
           </div>
@@ -590,8 +594,9 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               ? CORE_REGIONAL_PRODUCTS.includes(product) || PRIORITY_FOCUS_SLUGS.has(loc.slug)
               : Boolean(service && loc.priority !== 'P2' && CORE_REGIONAL_SERVICES.includes(service));
             const targetUrl = hasLocalGuide && activeItem
-              ? `/locations/${loc.slug}/${activeItem.slug}`
+              ? regionalProductPath(loc.slug, activeItem.slug)
               : `/locations/${loc.slug}`;
+            if (targetUrl === localPage?.path) return null;
             return (
               <a
                 key={loc.slug}
@@ -599,7 +604,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                 onClick={(e) => go(e, targetUrl)}
                 className="px-3 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-violet-500 text-xs text-slate-700 dark:text-zinc-300"
               >
-                {hasLocalGuide && activeItem ? `${activeItem.name} in ${loc.name}` : loc.name}
+                {hasLocalGuide && activeItem ? regionalProductLabel(loc, activeItem) : loc.name}
               </a>
             );
           })}

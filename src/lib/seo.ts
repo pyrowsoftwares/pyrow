@@ -1,4 +1,4 @@
-import { REGIONAL_CRM_PAGES, LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from '../data/regionalSeoCatalog';
+import { REGIONAL_CRM_PAGES, LOCATION_BY_SLUG, PRODUCT_BY_SLUG, SERVICE_BY_SLUG, regionalProductPath } from '../data/regionalSeoCatalog';
 import { INDUSTRY_BY_SLUG } from '../data/industriesCatalog';
 
 export interface PageSEO {
@@ -219,7 +219,7 @@ function resolveDynamicSEO(normalized: string): PageSEO | null {
     const item = prod || svc;
 
     if (loc && prod?.slug === 'crm-software') {
-      const page = REGIONAL_CRM_PAGES.find(({ path }) => path === `/locations/${loc.slug}/crm-software`);
+      const page = REGIONAL_CRM_PAGES.find(({ path }) => path === regionalProductPath(loc.slug, prod.slug));
       if (page) return { title: `${page.heading} | Pyrow`, description: page.description, canonical: `https://pyrow.in${page.path}` };
     }
 

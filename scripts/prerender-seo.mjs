@@ -120,7 +120,7 @@ function buildRichItemBodyHtml(item, locationText = '') {
     ${item.faqs?.length ? `<h2>Frequently Asked Questions</h2>${item.faqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}` : ''}`;
 }
 
-function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS, REGIONAL_CRM_PAGES, CRM_DEMO_STEPS, FEATURED_PRICING }) {
+function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICES, CORE_REGIONAL_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, INDUSTRIES_CATALOG, PRIORITY_INDUSTRY_SOLUTIONS, REGIONAL_CRM_PAGES, CRM_DEMO_STEPS, FEATURED_PRICING, regionalProductPath, regionalProductLabel }) {
   const staticRoutes = [
     { path: '/', changefreq: 'weekly', priority: '1.0' },
     { path: '/services', changefreq: 'monthly', priority: '0.9' },
@@ -208,7 +208,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
       bodyHtml: `
         ${buildRichItemBodyHtml(prod)}
         ${prod.slug === 'crm-software' ? crmDemo : ''}
-        <nav>${REGIONAL_LOCATIONS.filter((location) => productsForLocation(location).includes(prod)).slice(0, 18).map((l) => `<a href="/locations/${l.slug}/${prod.slug}">${escapeHtml(prod.name)} in ${escapeHtml(l.name)}</a>`).join(' | ')}</nav>`,
+        <nav>${REGIONAL_LOCATIONS.filter((location) => productsForLocation(location).includes(prod) && regionalProductPath(location.slug, prod.slug) === `/locations/${location.slug}/${prod.slug}`).slice(0, 18).map((l) => `<a href="${regionalProductPath(l.slug, prod.slug)}">${escapeHtml(regionalProductLabel(l, prod))}</a>`).join(' | ')}</nav>`,
       jsonLd: [
         {
           '@context': 'https://schema.org',
@@ -354,7 +354,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
         <ul>${loc.keyIndustries.map((k) => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
         <p>Coverage areas: ${escapeHtml(loc.nearbyAreas.join(', '))}</p>
         <h2>Software products</h2>
-        <ul>${locProducts.map((p) => `<li><a href="${locRoute}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>
+        <ul>${locProducts.map((p) => `<li><a href="${regionalProductPath(loc.slug, p.slug)}">${escapeHtml(regionalProductLabel(loc, p))}</a></li>`).join('')}</ul>
         ${otherProducts.length ? `<h2>More Pyrow products</h2><ul>${otherProducts.map((p) => `<li><a href="/products/${p.slug}">${escapeHtml(p.name)}</a></li>`).join('')}</ul>` : ''}
         ${locServices.length ? `<h2>Websites, apps and marketing</h2><ul>${locServices.map((s) => `<li><a href="${locRoute}/${s.slug}">${escapeHtml(s.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>` : ''}`,
       jsonLd: [
@@ -377,7 +377,8 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
     });
 
     for (const prod of locProducts) {
-      const combRoute = `/locations/${loc.slug}/${prod.slug}`;
+      const combRoute = regionalProductPath(loc.slug, prod.slug);
+      if (combRoute !== `${locRoute}/${prod.slug}`) continue;
       const localPage = REGIONAL_CRM_PAGES.find(({ path }) => path === combRoute);
       const combPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' ? '0.9' : loc.priority === 'P1' ? '0.85' : '0.7';
       const regionLabel = (loc.region || '').replace(/\s+UT$/i, '').trim();
@@ -414,7 +415,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
           ${localizedFaqs.map((f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}
           <nav>
             <a href="/locations/${loc.slug}">All Software in ${escapeHtml(loc.name)}</a> |
-            ${locProducts.filter((p) => p.slug !== prod.slug).map((p) => `<a href="/locations/${loc.slug}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a>`).join(' | ')}
+            ${locProducts.filter((p) => p.slug !== prod.slug).map((p) => `<a href="${regionalProductPath(loc.slug, p.slug)}">${escapeHtml(regionalProductLabel(loc, p))}</a>`).join(' | ')}
           </nav>`,
         jsonLd: [
           {

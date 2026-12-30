@@ -91,12 +91,23 @@ const PUDUCHERRY_CRM = {
     },
     {
       heading: 'Setup and support for Puducherry teams',
-      body: 'Pyrow offers onboarding and phone or WhatsApp support for teams in Puducherry and the surrounding areas. Ask about data import, team access and follow-up settings when you book a demo.',
+      body: 'Pyrow offers onboarding and phone or WhatsApp support for teams in Puducherry city and the wider Union Territory. Ask about data import, team access and follow-up settings when you book a demo.',
     },
   ],
 };
 
 export const REGIONAL_CRM_PAGES = [KARAIKAL_CRM, PUDUCHERRY_CRM];
+
+export function regionalProductPath(locationSlug: string, productSlug: string) {
+  return locationSlug === 'puducherry-ut' && productSlug === 'crm-software'
+    ? PUDUCHERRY_CRM.path
+    : `/locations/${locationSlug}/${productSlug}`;
+}
+
+export function regionalProductLabel(location: RegionalLocationInfo, product: Pick<MainProductInfo, 'slug' | 'name'>) {
+  const path = regionalProductPath(location.slug, product.slug);
+  return REGIONAL_CRM_PAGES.find((page) => page.path === path)?.heading ?? `${product.name} in ${location.name}`;
+}
 
 export const CRM_DEMO_STEPS = [
   { label: 'Capture', title: 'Bring enquiries into one list', detail: 'An enquiry from WhatsApp, a website form or a Meta lead ad enters the pipeline with its source.' },

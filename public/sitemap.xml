@@ -456,11 +456,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pyrow.in/locations/puducherry-ut/crm-software</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://pyrow.in/locations/puducherry-ut/erp-software</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

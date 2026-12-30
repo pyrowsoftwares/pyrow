@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { MapPin, Search, ArrowRight, Layers, CheckCircle2, Globe2, Building2 } from 'lucide-react';
 import { useRouter } from '../context/RouterContext';
-import { MAIN_PRODUCTS, MAIN_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS } from '../data/regionalSeoCatalog';
+import { MAIN_PRODUCTS, MAIN_SERVICES, REGIONAL_LOCATIONS, PRIORITY_FOCUS_SLUGS, regionalProductPath } from '../data/regionalSeoCatalog';
 
 interface LocationsDirectoryPageProps {
   onOpenStrategyCall: (topic?: string) => void;
@@ -190,8 +190,8 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
                 {MAIN_PRODUCTS.map((prod) => (
                   <a
                     key={prod.slug}
-                    href={`/locations/${loc.slug}/${prod.slug}`}
-                    onClick={(e) => go(e, `/locations/${loc.slug}/${prod.slug}`)}
+                    href={regionalProductPath(loc.slug, prod.slug)}
+                    onClick={(e) => go(e, regionalProductPath(loc.slug, prod.slug))}
                     className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:border-violet-500 text-[11px] font-mono font-semibold text-slate-700 dark:text-zinc-200 transition-colors"
                   >
                     {prod.name}
@@ -372,8 +372,8 @@ export const LocationsDirectoryPage: React.FC<LocationsDirectoryPageProps> = ({
                 {MAIN_PRODUCTS.map((prod) => (
                   <a
                     key={prod.slug}
-                    href={`/locations/${loc.slug}/${prod.slug}`}
-                    onClick={(e) => go(e, `/locations/${loc.slug}/${prod.slug}`)}
+                    href={regionalProductPath(loc.slug, prod.slug)}
+                    onClick={(e) => go(e, regionalProductPath(loc.slug, prod.slug))}
                     className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/[0.04] hover:bg-violet-500/15 text-[11px] font-mono font-semibold text-slate-700 dark:text-zinc-200 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
                   >
                     {prod.name}

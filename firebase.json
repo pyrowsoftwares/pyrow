@@ -13,7 +13,7 @@
       "redirects": [
         { "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 },
         { "regex": "^/locations/pondicherry/?$", "destination": "/locations/puducherry", "type": 301 },
-        { "regex": "^/locations/pondicherry/crm-software/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
+        { "regex": "^/locations/(pondicherry|puducherry-ut)/crm-software(/index(\\.html)?)?/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
       ],
       "rewrites": [
         {
@@ -76,7 +76,7 @@
       "redirects": [
         { "regex": "^/clients/?$", "destination": "/portfolio", "type": 301 },
         { "regex": "^/locations/pondicherry/?$", "destination": "/locations/puducherry", "type": 301 },
-        { "regex": "^/locations/pondicherry/crm-software/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
+        { "regex": "^/locations/(pondicherry|puducherry-ut)/crm-software(/index(\\.html)?)?/?$", "destination": "/locations/puducherry/crm-software", "type": 301 }
       ],
       "rewrites": [
         {
