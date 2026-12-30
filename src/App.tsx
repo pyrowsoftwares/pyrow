@@ -2,29 +2,21 @@ import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
-import { Services } from './components/Services';
-import { HowItWorks } from './components/HowItWorks';
-import { IndustrySolutions } from './components/IndustrySolutions';
-import { CaseStudies } from './components/CaseStudies';
-import { TechRadar } from './components/TechRadar';
-import { ComparisonMatrix } from './components/ComparisonMatrix';
-import { AboutPyrow } from './components/AboutPyrow';
-import { ProjectEstimator } from './components/ProjectEstimator';
-import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 
-// Reverse-Engineered Home Page Sections (100% Z3Connect Blueprint)
-import { HomeExpertise } from './components/home/HomeExpertise';
-import { HomeFeaturedProducts } from './components/home/HomeFeaturedProducts';
-import { HomeImpactTestimonials } from './components/home/HomeImpactTestimonials';
-import { HomeHowWeWork } from './components/home/HomeHowWeWork';
-import { HomeIndustries } from './components/home/HomeIndustries';
-import { HomeAboutDeepDive } from './components/home/HomeAboutDeepDive';
-import { HomeCtaBanner } from './components/home/HomeCtaBanner';
-import { HomeInteractiveShowcase } from './components/home/HomeInteractiveShowcase';
-import { HomeConnectedSolutions } from './components/home/HomeConnectedSolutions';
-import { HomeImpactMarquee } from './components/home/HomeImpactMarquee';
-import { HomeServicesSection } from './components/home/HomeServicesSection';
+// Below-the-fold Home Page Sections (Lazy-loaded so Hero & Navigation render immediately)
+const HomeInteractiveShowcase = lazy(() => import('./components/home/HomeInteractiveShowcase').then((m) => ({ default: m.HomeInteractiveShowcase })));
+const HomeServicesSection = lazy(() => import('./components/home/HomeServicesSection').then((m) => ({ default: m.HomeServicesSection })));
+const HomeConnectedSolutions = lazy(() => import('./components/home/HomeConnectedSolutions').then((m) => ({ default: m.HomeConnectedSolutions })));
+const CaseStudies = lazy(() => import('./components/CaseStudies').then((m) => ({ default: m.CaseStudies })));
+const EssentialMolecules = lazy(() => import('./components/ui/EssentialMolecules').then((m) => ({ default: m.EssentialMolecules })));
+const HomeImpactMarquee = lazy(() => import('./components/home/HomeImpactMarquee').then((m) => ({ default: m.HomeImpactMarquee })));
+const HomeHowWeWork = lazy(() => import('./components/home/HomeHowWeWork').then((m) => ({ default: m.HomeHowWeWork })));
+const HomeIndustries = lazy(() => import('./components/home/HomeIndustries').then((m) => ({ default: m.HomeIndustries })));
+const TechRadar = lazy(() => import('./components/TechRadar').then((m) => ({ default: m.TechRadar })));
+const ProjectEstimator = lazy(() => import('./components/ProjectEstimator').then((m) => ({ default: m.ProjectEstimator })));
+const FaqSection = lazy(() => import('./components/FaqSection').then((m) => ({ default: m.FaqSection })));
+const HomeCtaBanner = lazy(() => import('./components/home/HomeCtaBanner').then((m) => ({ default: m.HomeCtaBanner })));
 
 // Interior Sub-Pages (Lazy-loaded for fast initial landing page Core Web Vitals)
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -51,16 +43,15 @@ const IndustriesPage = lazy(() => import('./pages/IndustriesPage').then((m) => (
 const ResourceHubsPage = lazy(() => import('./pages/ResourceHubsPage').then((m) => ({ default: m.ResourceHubsPage })));
 import { PRODUCT_BY_SLUG, SERVICE_BY_SLUG } from './data/regionalSeoCatalog';
 
-// Interactive UI and Modals
-import { StrategyCallModal } from './components/Modals/StrategyCallModal';
-import { DemoRequestModal } from './components/Modals/DemoRequestModal';
-import { CommandPalette } from './components/ui/CommandPalette';
+// Interactive UI and Modals (Lazy-loaded on demand)
+const StrategyCallModal = lazy(() => import('./components/Modals/StrategyCallModal').then((m) => ({ default: m.StrategyCallModal })));
+const DemoRequestModal = lazy(() => import('./components/Modals/DemoRequestModal').then((m) => ({ default: m.DemoRequestModal })));
+const CommandPalette = lazy(() => import('./components/ui/CommandPalette').then((m) => ({ default: m.CommandPalette })));
 import { QuantumSnapSection } from './components/ui/QuantumSnapSection';
 import { KineticCursorGlow } from './components/ui/KineticCursorGlow';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { AnimatedGlobalBackground } from './components/ui/AnimatedGlobalBackground';
 import { TooltipProvider } from './components/ui/tooltip';
-import { EssentialMolecules } from './components/ui/EssentialMolecules';
 import { FloatingWhatsAppCta } from './components/common/FloatingWhatsAppCta';
 import { ArrowUp, PhoneCall } from 'lucide-react';
 import { soundFX } from './components/ui/sound-effects';
@@ -356,65 +347,68 @@ function AppContent() {
             {/* 1. Cinematic Ambient Hero with 3D Perspective Tilt & Editorial Serif */}
             <Hero onOpenStrategyCall={() => handleOpenStrategyCall()} />
 
-            {/* 2. Interactive Product Showcase (Signature Live Software Consoles) */}
-            <QuantumSnapSection id="products-showcase">
-              <HomeInteractiveShowcase onOpenDemoRequest={handleOpenDemoRequest} />
-            </QuantumSnapSection>
+            {/* Below-the-fold sections stream in cleanly without blocking Hero paint */}
+            <Suspense fallback={null}>
+              {/* 2. Interactive Product Showcase (Signature Live Software Consoles) */}
+              <QuantumSnapSection id="products-showcase">
+                <HomeInteractiveShowcase onOpenDemoRequest={handleOpenDemoRequest} />
+              </QuantumSnapSection>
 
-            {/* 3. Digital Marketing & Creative Growth Suite (Full 10-Service Navigator) */}
-            <QuantumSnapSection id="digital-services">
-              <HomeServicesSection onOpenStrategyCall={handleOpenStrategyCall} />
-            </QuantumSnapSection>
+              {/* 3. Digital Marketing & Creative Growth Suite (Full 10-Service Navigator) */}
+              <QuantumSnapSection id="digital-services">
+                <HomeServicesSection onOpenStrategyCall={handleOpenStrategyCall} />
+              </QuantumSnapSection>
 
-            {/* 4. Connected Full-Stack Solutions & Revenue Alignment (Sticky Editorial Split) */}
-            <QuantumSnapSection id="connected-solutions">
-              <HomeConnectedSolutions onOpenStrategyCall={() => handleOpenStrategyCall()} />
-            </QuantumSnapSection>
+              {/* 4. Connected Full-Stack Solutions & Revenue Alignment (Sticky Editorial Split) */}
+              <QuantumSnapSection id="connected-solutions">
+                <HomeConnectedSolutions onOpenStrategyCall={() => handleOpenStrategyCall()} />
+              </QuantumSnapSection>
 
-            {/* 4. Production Track Record & Enterprise Case Studies */}
-            <QuantumSnapSection id="track-record">
-              <CaseStudies onOpenStrategyCall={handleOpenStrategyCall} />
-            </QuantumSnapSection>
+              {/* 4. Production Track Record & Enterprise Case Studies */}
+              <QuantumSnapSection id="track-record">
+                <CaseStudies onOpenStrategyCall={handleOpenStrategyCall} />
+              </QuantumSnapSection>
 
-            {/* 5. Architecture Standards: Core Molecules Alignment */}
-            <QuantumSnapSection id="architecture-section">
-              <EssentialMolecules />
-            </QuantumSnapSection>
+              {/* 5. Architecture Standards: Core Molecules Alignment */}
+              <QuantumSnapSection id="architecture-section">
+                <EssentialMolecules />
+              </QuantumSnapSection>
 
-            {/* 5. Live Impact Numbers & Verified Client Testimonials */}
-            <QuantumSnapSection id="client-impact">
-              <HomeImpactMarquee />
-            </QuantumSnapSection>
+              {/* 5. Live Impact Numbers & Verified Client Testimonials */}
+              <QuantumSnapSection id="client-impact">
+                <HomeImpactMarquee />
+              </QuantumSnapSection>
 
-            {/* 6. How We Work: From idea to launch — and beyond */}
-            <QuantumSnapSection id="how-it-works-section">
-              <HomeHowWeWork />
-            </QuantumSnapSection>
+              {/* 6. How We Work: From idea to launch — and beyond */}
+              <QuantumSnapSection id="how-it-works-section">
+                <HomeHowWeWork />
+              </QuantumSnapSection>
 
-            {/* 7. Industries: We've worked across them all */}
-            <QuantumSnapSection id="solutions-section">
-              <HomeIndustries />
-            </QuantumSnapSection>
+              {/* 7. Industries: We've worked across them all */}
+              <QuantumSnapSection id="solutions-section">
+                <HomeIndustries />
+              </QuantumSnapSection>
 
-            {/* 8. Production Engineering: Built to Scale Stack Radar */}
-            <QuantumSnapSection id="tech-radar-section">
-              <TechRadar />
-            </QuantumSnapSection>
+              {/* 8. Production Engineering: Built to Scale Stack Radar */}
+              <QuantumSnapSection id="tech-radar-section">
+                <TechRadar />
+              </QuantumSnapSection>
 
-            {/* 9. Interactive Scope Estimator Desk */}
-            <QuantumSnapSection id="estimator">
-              <ProjectEstimator onOpenStrategyCall={() => handleOpenStrategyCall()} />
-            </QuantumSnapSection>
+              {/* 9. Interactive Scope Estimator Desk */}
+              <QuantumSnapSection id="estimator">
+                <ProjectEstimator onOpenStrategyCall={() => handleOpenStrategyCall()} />
+              </QuantumSnapSection>
 
-            {/* 10. Frequently Asked Questions */}
-            <QuantumSnapSection id="faq-section">
-              <FaqSection />
-            </QuantumSnapSection>
+              {/* 10. Frequently Asked Questions */}
+              <QuantumSnapSection id="faq-section">
+                <FaqSection />
+              </QuantumSnapSection>
 
-            {/* 11. Final Cinematic Bottom CTA Banner */}
-            <QuantumSnapSection id="cta-banner-section">
-              <HomeCtaBanner onOpenStrategyCall={() => handleOpenStrategyCall()} />
-            </QuantumSnapSection>
+              {/* 11. Final Cinematic Bottom CTA Banner */}
+              <QuantumSnapSection id="cta-banner-section">
+                <HomeCtaBanner onOpenStrategyCall={() => handleOpenStrategyCall()} />
+              </QuantumSnapSection>
+            </Suspense>
           </>
         );
     }
@@ -494,25 +488,33 @@ function AppContent() {
           </div>
         )}
 
-        {/* Global Interactive Modals */}
-        <StrategyCallModal
-          isOpen={strategyCallModalOpen}
-          onClose={() => setStrategyCallModalOpen(false)}
-          initialTopic={selectedStrategyTopic}
-        />
+        {/* Global Interactive Modals (loaded on demand when opened) */}
+        <Suspense fallback={null}>
+          {strategyCallModalOpen && (
+            <StrategyCallModal
+              isOpen={strategyCallModalOpen}
+              onClose={() => setStrategyCallModalOpen(false)}
+              initialTopic={selectedStrategyTopic}
+            />
+          )}
 
-        {demoModalOpen && <DemoRequestModal
-          isOpen={demoModalOpen}
-          onClose={() => setDemoModalOpen(false)}
-          softwareName={demoSoftwareName}
-        />}
+          {demoModalOpen && (
+            <DemoRequestModal
+              isOpen={demoModalOpen}
+              onClose={() => setDemoModalOpen(false)}
+              softwareName={demoSoftwareName}
+            />
+          )}
 
-        <CommandPalette
-          isOpen={commandPaletteOpen}
-          onClose={() => setCommandPaletteOpen(false)}
-          onOpenStrategyCall={() => handleOpenStrategyCall()}
-          onOpenDemoRequest={handleOpenDemoRequest}
-        />
+          {commandPaletteOpen && (
+            <CommandPalette
+              isOpen={commandPaletteOpen}
+              onClose={() => setCommandPaletteOpen(false)}
+              onOpenStrategyCall={() => handleOpenStrategyCall()}
+              onOpenDemoRequest={handleOpenDemoRequest}
+            />
+          )}
+        </Suspense>
       </div>
     </TooltipProvider>
   );
