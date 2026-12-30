@@ -442,7 +442,7 @@ export const Footer: React.FC<FooterProps> = ({
           className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500 dark:text-zinc-400"
         >
           <div>
-            © {new Date().getFullYear()} Pyrow Technologies & Systems Inc. All rights reserved.
+            © <span data-nosnippet="">{new Date().getFullYear()}</span> Pyrow Technologies & Systems Inc. All rights reserved.
           </div>
           <div className="flex items-center gap-4">
             <button

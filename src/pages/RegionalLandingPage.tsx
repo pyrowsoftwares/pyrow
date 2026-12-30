@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Building2,
   BookOpen,
-  Clock,
 } from 'lucide-react';
 import { useRouter } from '../context/RouterContext';
 import {
@@ -160,6 +159,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
     location && PRIORITY_FOCUS_SLUGS.has(location.slug)
       ? MAIN_PRODUCTS
       : CORE_REGIONAL_PRODUCTS;
+  const otherProducts = MAIN_PRODUCTS.filter((item) => !locationProducts.includes(item));
   const locationServicePath = (slug: string) => location?.priority === 'P2'
     ? `/services/${slug}`
     : `/locations/${location!.slug}/${slug}`;
@@ -212,12 +212,6 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-xs font-bold">
               <MapPin className="w-3.5 h-3.5" />
               <span>{location.name} • {location.region}</span>
-            </span>
-          )}
-          {activeItem && !localPage && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-300 text-xs font-bold">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{activeItem.readTime} • Complete Guide</span>
             </span>
           )}
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
@@ -296,7 +290,7 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-violet-600 dark:text-violet-400">
-                        {prod.shortName} • {prod.readTime}
+                        {prod.shortName}
                       </span>
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         {prod.startingPrice}
@@ -337,6 +331,21 @@ export const RegionalLandingPage: React.FC<RegionalLandingPageProps> = ({
               ))}
             </div>
           </section>
+
+          {otherProducts.length > 0 && (
+            <section className="space-y-3" aria-labelledby="other-pyrow-products">
+              <h2 id="other-pyrow-products" className="text-xl font-bold text-slate-900 dark:text-white">More Pyrow products</h2>
+              <ul className="flex flex-wrap gap-2">
+                {otherProducts.map((item) => (
+                  <li key={item.slug}>
+                    <a href={`/products/${item.slug}`} onClick={(event) => go(event, `/products/${item.slug}`)} className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-violet-700 hover:border-violet-500 dark:border-white/10 dark:text-violet-300">
+                      {item.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Core Local Services in Location */}
           <section className="space-y-5">

@@ -94,6 +94,20 @@ function buildOffer(startingPrice) {
   };
 }
 
+function checkPublicPages(pages) {
+  const routes = new Map(pages.map((page) => [page.route, page]));
+  if (routes.size !== pages.length) throw new Error('The public catalog contains duplicate routes.');
+
+  const reachable = new Set(['/']);
+  for (const route of reachable) {
+    for (const [, href] of routes.get(route).bodyHtml.matchAll(/<a\b[^>]*\bhref="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
+      if (!href.startsWith('//') && routes.has(href)) reachable.add(href);
+    }
+  }
+  const missing = pages.filter(({ route }) => !reachable.has(route)).map(({ route }) => route);
+  if (missing.length) throw new Error(`Public pages without a crawlable link from the homepage: ${missing.join(', ')}`);
+}
+
 function buildRichItemBodyHtml(item, locationText = '') {
   const suffix = locationText ? ` in ${escapeHtml(locationText)}` : '';
   return `
@@ -325,6 +339,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
     const locPriority = loc.slug === 'puducherry' || loc.slug === 'karaikal' || loc.slug === 'tamil-nadu' || loc.slug === 'puducherry-ut' ? '0.95' : loc.priority === 'P1' ? '0.85' : '0.75';
     const locProducts = productsForLocation(loc);
     const locServices = servicesForLocation(loc);
+    const otherProducts = MAIN_PRODUCTS.filter((product) => !locProducts.includes(product));
 
     const isPuducherry = loc.slug === 'puducherry' || loc.slug === 'puducherry-ut';
     const locTitle = isPuducherry ? `${loc.name} (Pondicherry)` : loc.name;
@@ -340,6 +355,7 @@ function buildRouteEntries({ MAIN_PRODUCTS, CORE_REGIONAL_PRODUCTS, MAIN_SERVICE
         <p>Coverage areas: ${escapeHtml(loc.nearbyAreas.join(', '))}</p>
         <h2>Software products</h2>
         <ul>${locProducts.map((p) => `<li><a href="${locRoute}/${p.slug}">${escapeHtml(p.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>
+        ${otherProducts.length ? `<h2>More Pyrow products</h2><ul>${otherProducts.map((p) => `<li><a href="/products/${p.slug}">${escapeHtml(p.name)}</a></li>`).join('')}</ul>` : ''}
         ${locServices.length ? `<h2>Websites, apps and marketing</h2><ul>${locServices.map((s) => `<li><a href="${locRoute}/${s.slug}">${escapeHtml(s.name)} in ${escapeHtml(loc.name)}</a></li>`).join('')}</ul>` : ''}`,
       jsonLd: [
         {
@@ -516,6 +532,8 @@ function main() {
     });
   }
 
+  checkPublicPages(seoPages);
+
   // 1. Write pre-rendered HTML files for all SEO routes
   for (const page of seoPages) {
     const seo = catalog.resolvePageSEO(page.route);
@@ -576,6 +594,10 @@ function main() {
     // Never use off-screen hidden positioning (left:-9999px), which Google treats as hidden text.
     const seoBody = `<main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:Inter,system-ui,sans-serif;line-height:1.6;"><h1>${escapeHtml(page.h1)}</h1>${page.bodyHtml}</main>`;
     html = html.replace('<div id="root"></div>', () => `<div id="root">${seoBody}</div>`);
+
+    if (/"date(?:Published|Modified)"\s*:|<time\b[^>]*\bdatetime=|<meta\b[^>]*(?:article:(?:published|modified)_time|og:updated_time)/i.test(html)) {
+      throw new Error(`Unexpected publication date on ${page.route}`);
+    }
 
     const outDir = path.join(DIST_DIR, page.route.replace(/^\/+/, ''));
     fs.mkdirSync(outDir, { recursive: true });

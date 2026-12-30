@@ -133,7 +133,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({ onOpenStrategyCall }) => {
                   </span>
                   <div className="flex items-center gap-1.5 font-mono text-[11px]">
                     <Clock className="w-3.5 h-3.5" />
-                    <span>{article.readTime}</span>
+                    <span data-nosnippet="">{article.readTime}</span>
                   </div>
                 </div>
 
@@ -149,7 +149,7 @@ export const BlogsPage: React.FC<BlogsPageProps> = ({ onOpenStrategyCall }) => {
               <div className="p-7 pt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
                 <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                   <div className="font-semibold text-slate-900 dark:text-white">{article.author}</div>
-                  <div className="font-mono text-[10px]">{article.date}</div>
+                  <div className="font-mono text-[10px]" data-nosnippet="">{article.date}</div>
                 </div>
 
                 <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-obsidian-900 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:bg-violet-600 group-hover:text-white transition-all shadow-sm">
