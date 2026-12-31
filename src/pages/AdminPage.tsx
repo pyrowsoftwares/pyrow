@@ -4895,7 +4895,7 @@ export const AdminPage: React.FC = () => {
                       <div className="flex items-center justify-between pt-2 text-xs font-mono text-slate-500 dark:text-zinc-400 border-t border-slate-100 dark:border-white/5">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
-                          <span>Sender: <strong className="text-slate-700 dark:text-zinc-200">support@pyrow.in</strong> (Pyrow Software)</span>
+                          <span>Sender: <strong className="text-slate-700 dark:text-zinc-200">{log.sender || 'support@pyrow.in'}</strong> ({log.sender === 'vigneshwaran@pyrow.in' ? 'Pyrow Promotions' : 'Pyrow Software'})</span>
                         </span>
                         <div className="flex items-center gap-2">
                           <button
