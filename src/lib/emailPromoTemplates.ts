@@ -157,7 +157,7 @@ export function createEmptyBlock(type: EmailBlockType): EmailBlock {
         id,
         type,
         heading: 'Pyrow Technologies',
-        text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India',
+        text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India',
         linkUrl: 'https://pyrow.in',
         align: 'center',
       };
@@ -180,7 +180,7 @@ export const STARTER_EMAIL_TEMPLATES: EmailPromoTemplate[] = [
       { id: 'pl-3', type: 'heading', heading: 'Meet {{product}}, {{name}}!', align: 'center' },
       { id: 'pl-4', type: 'text', text: 'We built {{product}} to help growing businesses bill faster, automate customer enquiries on WhatsApp, and track every rupee with zero hassle.', align: 'center' },
       { id: 'pl-5', type: 'offer', badgeText: 'LAUNCH SPECIAL', heading: '{{offer}}', text: 'Valid for businesses booking a live demo this month.', buttonLabel: 'Book Free Demo', linkUrl: 'https://pyrow.in/contact', align: 'center' },
-      { id: 'pl-6', type: 'footer', heading: 'Pyrow Technologies', text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
+      { id: 'pl-6', type: 'footer', heading: 'Pyrow Technologies', text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
     ],
   },
   {
@@ -197,7 +197,7 @@ export const STARTER_EMAIL_TEMPLATES: EmailPromoTemplate[] = [
       { id: 'do-2', type: 'offer', badgeText: 'FLASH OFFER', heading: '{{offer}}', text: 'Hi {{name}}, upgrade your business software, website, or ad campaigns at our lowest seasonal rate.', buttonLabel: 'Claim Your Discount', linkUrl: 'https://pyrow.in/pricing', align: 'center' },
       { id: 'do-3', type: 'banner', imageUrl: '', imageAlt: 'Festival Offer Banner', imageWidth: 100, align: 'center', linkUrl: 'https://pyrow.in/pricing' },
       { id: 'do-4', type: 'product', heading: 'Pyrow POS & GST Billing', text: '0.8s offline billing, WhatsApp digital receipts, barcode stock sync, and CA-ready GST reports.', priceText: 'Starting ₹999/mo', buttonLabel: 'View Plans', linkUrl: 'https://pyrow.in/products/pos-software', align: 'left' },
-      { id: 'do-5', type: 'footer', heading: 'Pyrow Technologies', text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
+      { id: 'do-5', type: 'footer', heading: 'Pyrow Technologies', text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
     ],
   },
   {
@@ -216,7 +216,7 @@ export const STARTER_EMAIL_TEMPLATES: EmailPromoTemplate[] = [
       { id: 'nl-4', type: 'divider' },
       { id: 'nl-5', type: 'product', heading: 'Free GST & Ad Profit Calculators', text: 'Check CGST/SGST splits instantly or estimate your expected Google & Meta Ads return in seconds.', priceText: '100% Free Tool', buttonLabel: 'Try Free Tools', linkUrl: 'https://pyrow.in/tools', align: 'left' },
       { id: 'nl-6', type: 'button', buttonLabel: 'Visit pyrow.in', linkUrl: 'https://pyrow.in', align: 'center' },
-      { id: 'nl-7', type: 'footer', heading: 'Pyrow Technologies', text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
+      { id: 'nl-7', type: 'footer', heading: 'Pyrow Technologies', text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
     ],
   },
   {
@@ -234,7 +234,7 @@ export const STARTER_EMAIL_TEMPLATES: EmailPromoTemplate[] = [
       { id: 'ss-3', type: 'text', text: 'Hi {{name}}, slow websites and unoptimized ads quietly cost businesses real sales every day. Our team builds mobile-first websites, Top-3 Google Maps listings, and targeted Meta/Google Ads.', align: 'left' },
       { id: 'ss-4', type: 'banner', imageUrl: '', imageAlt: 'Digital Growth Showcase', imageWidth: 100, align: 'center', linkUrl: 'https://pyrow.in/services' },
       { id: 'ss-5', type: 'button', buttonLabel: 'Book a Free 15-Min Call', linkUrl: 'https://pyrow.in/contact', align: 'center' },
-      { id: 'ss-6', type: 'footer', heading: 'Pyrow Technologies', text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
+      { id: 'ss-6', type: 'footer', heading: 'Pyrow Technologies', text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'center' },
     ],
   },
   {
@@ -251,7 +251,7 @@ export const STARTER_EMAIL_TEMPLATES: EmailPromoTemplate[] = [
       { id: 'en-2', type: 'heading', heading: 'Hello {{name}},', align: 'left' },
       { id: 'en-3', type: 'text', text: 'We are reaching out with a quick update about {{product}}. Reply directly to this email if you would like a personalized walkthrough for your team.', align: 'left' },
       { id: 'en-4', type: 'button', buttonLabel: 'Speak With Our Team', linkUrl: 'https://pyrow.in/contact', align: 'left' },
-      { id: 'en-5', type: 'footer', heading: 'Pyrow Technologies', text: 'support@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'left' },
+      { id: 'en-5', type: 'footer', heading: 'Pyrow Technologies', text: 'vigneshwaran@pyrow.in • +91 73581 63590 • Puducherry & Tamil Nadu, India', linkUrl: 'https://pyrow.in', align: 'left' },
     ],
   },
 ];
@@ -467,7 +467,7 @@ export function renderPromoEmailHtml(params: {
                 <a href="https://www.instagram.com/pyrow.in" style="color: #a855f7; text-decoration: none; font-weight: 600;">Instagram</a>
               </div>
               <div style="margin-top: 12px; font-size: 11px; color: #64748b;">
-                Sent by Pyrow &lt;support@pyrow.in&gt; &bull;
+                Sent by Pyrow &lt;vigneshwaran@pyrow.in&gt; &bull;
                 <a href="${escapeHtml(unsub)}" style="color: #94a3b8; text-decoration: underline;">Unsubscribe</a>
               </div>
             </td>
@@ -528,6 +528,6 @@ export function renderPromoEmailText(params: {
     lines.push('');
   }
   lines.push('---');
-  lines.push('Sent by Pyrow (support@pyrow.in)');
+  lines.push('Sent by Pyrow (vigneshwaran@pyrow.in)');
   return lines.join('\n').trim();
 }

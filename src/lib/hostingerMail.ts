@@ -33,6 +33,8 @@ export interface SendEmailOptions {
   cc?: string[];
   bcc?: string[];
   emailType?: EmailLogRecord['email_type'];
+  senderEmail?: string;
+  replyTo?: string;
 }
 
 export interface SendEmailResult {
@@ -45,7 +47,7 @@ export interface SendEmailResult {
  * Universal sender using Hostinger Mail API
  */
 export async function sendHostingerEmail(options: SendEmailOptions): Promise<SendEmailResult> {
-  const { to, displayName, subject, text, html, cc, bcc } = options;
+  const { to, displayName, subject, text, html, cc, bcc, senderEmail, replyTo } = options;
 
   if (!to || to.length === 0) {
     return { success: false, error: 'Recipient address (to) is required.' };
@@ -75,6 +77,14 @@ export async function sendHostingerEmail(options: SendEmailOptions): Promise<Sen
   if (bcc && bcc.length > 0) {
     const validBcc = bcc.map((e) => e.trim()).filter((e) => e.includes('@'));
     if (validBcc.length > 0) payload.bcc = validBcc;
+  }
+
+  if (senderEmail && senderEmail.includes('@')) {
+    payload.senderEmail = senderEmail.trim();
+  }
+
+  if (replyTo && replyTo.includes('@')) {
+    payload.replyTo = replyTo.trim();
   }
 
   let result: SendEmailResult = { success: false, error: 'Unknown email error' };
@@ -127,7 +137,7 @@ export async function sendHostingerEmail(options: SendEmailOptions): Promise<Sen
       recipient_name: displayName || HOSTINGER_MAIL_CONFIG.defaultDisplayName,
       subject: subject.trim(),
       email_type: options.emailType || 'direct',
-      sender: HOSTINGER_MAIL_CONFIG.senderEmail,
+      sender: senderEmail || HOSTINGER_MAIL_CONFIG.senderEmail,
       status: result.success ? 'sent' : 'failed',
       error_message: result.error,
       preview_text: text ? text.slice(0, 160) : '',

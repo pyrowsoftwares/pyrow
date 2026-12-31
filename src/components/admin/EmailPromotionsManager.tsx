@@ -72,7 +72,7 @@ export const EmailPromotionsManager: React.FC = () => {
   const [extraEmails, setExtraEmails] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
-  const [testEmail, setTestEmail] = useState('support@pyrow.in');
+  const [testEmail, setTestEmail] = useState('vigneshwaran@pyrow.in');
   const [uploadingBlockId, setUploadingBlockId] = useState<string | null>(null);
   const [savingCampaign, setSavingCampaign] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
@@ -250,8 +250,8 @@ export const EmailPromotionsManager: React.FC = () => {
         subject: subject.trim(),
         preheader: preheader.trim() || null,
         sender_name: 'Pyrow',
-        sender_email: 'support@pyrow.in',
-        reply_to: 'support@pyrow.in',
+        sender_email: 'vigneshwaran@pyrow.in',
+        reply_to: 'vigneshwaran@pyrow.in',
         accent_color: accentColor,
         blocks,
         target_groups: targetGroups,
@@ -345,9 +345,11 @@ export const EmailPromotionsManager: React.FC = () => {
         html,
         text,
         emailType: 'broadcast',
+        senderEmail: 'vigneshwaran@pyrow.in',
+        replyTo: 'vigneshwaran@pyrow.in',
       });
       if (!res.success) throw new Error(res.error || 'Failed to send test email');
-      await showAlert({ title: 'Test Email Sent ✓', text: `Check inbox for ${testEmail.trim()} (sent from support@pyrow.in).`, icon: 'success' });
+      await showAlert({ title: 'Test Email Sent ✓', text: `Check inbox for ${testEmail.trim()} (sent from vigneshwaran@pyrow.in).`, icon: 'success' });
     } catch (err: any) {
       await showAlert({ title: 'Test Send Failed', text: err?.message, icon: 'error' });
     } finally {
@@ -369,7 +371,7 @@ export const EmailPromotionsManager: React.FC = () => {
 
     const ok = await confirmAction({
       title: `Send Promotion to ${eligible.length} Recipient(s)?`,
-      text: `Sender: Pyrow <support@pyrow.in>\nSubject: ${subject}`,
+      text: `Sender: Pyrow <vigneshwaran@pyrow.in>\nSubject: ${subject}`,
       confirmButtonText: 'Yes, Send Promotion',
       cancelButtonText: 'Cancel',
     });
@@ -400,6 +402,8 @@ export const EmailPromotionsManager: React.FC = () => {
         html,
         text,
         emailType: 'broadcast',
+        senderEmail: 'vigneshwaran@pyrow.in',
+        replyTo: 'vigneshwaran@pyrow.in',
       });
 
       if (result.success) {
@@ -443,7 +447,7 @@ export const EmailPromotionsManager: React.FC = () => {
     await loadAll();
     await showAlert({
       title: 'Campaign Finished ✓',
-      text: `Sent: ${sentCount} · Failed: ${failedCount} (from support@pyrow.in).`,
+      text: `Sent: ${sentCount} · Failed: ${failedCount} (from vigneshwaran@pyrow.in).`,
       icon: failedCount > 0 ? 'warning' : 'success',
     });
     setSubTab('campaigns');
@@ -538,14 +542,14 @@ export const EmailPromotionsManager: React.FC = () => {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/25 text-violet-600 dark:text-violet-300 text-[10px] font-mono font-bold">
             <Mail className="w-3 h-3" />
-            <span>SENDER: Pyrow &lt;support@pyrow.in&gt;</span>
+            <span>SENDER: Pyrow &lt;vigneshwaran@pyrow.in&gt;</span>
           </div>
           <h2 className={`${subTab === 'editor' ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'} font-bold font-display text-slate-900 dark:text-white`}>
             Email Promotions &amp; Dynamic Template Studio
           </h2>
           {subTab !== 'editor' && (
             <p className="text-xs text-slate-500 dark:text-zinc-400">
-              Select a template, upload images to Cloudinary, customize text &amp; CTAs, preview on desktop/mobile, and send promotional campaigns from support@pyrow.in.
+              Select a template, upload images to Cloudinary, customize text &amp; CTAs, preview on desktop/mobile, and send promotional campaigns from vigneshwaran@pyrow.in.
             </p>
           )}
         </div>

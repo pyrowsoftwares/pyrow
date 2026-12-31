@@ -6,7 +6,13 @@ const corsHeaders = {
 
 // Hostinger Mail API Config (Protected in Edge Function Environment)
 const HOSTINGER_MAIL_TOKEN = Deno.env.get("HOSTINGER_MAIL_TOKEN") || "";
-const MAILBOX_ID = "ACaeb000dc77e729d4db8fd4b25f51";
+const HOSTINGER_MARKETING_MAIL_TOKEN = Deno.env.get("HOSTINGER_MARKETING_MAIL_TOKEN") || HOSTINGER_MAIL_TOKEN;
+const MAILBOX_ID = "ACaeb000dc77e729d4db8fd4b25f51"; // support@pyrow.in
+const MARKETING_MAILBOX_ID = Deno.env.get("HOSTINGER_MARKETING_MAILBOX_ID") || ""; // optional separate mailbox
+const HOSTINGER_SMTP_HOST = Deno.env.get("HOSTINGER_SMTP_HOST") || "smtp.hostinger.com";
+const HOSTINGER_SMTP_PORT = Number(Deno.env.get("HOSTINGER_SMTP_PORT") || "465");
+const HOSTINGER_SMTP_USER = Deno.env.get("HOSTINGER_SMTP_USER") || "support@pyrow.in";
+const HOSTINGER_SMTP_PASS = Deno.env.get("HOSTINGER_SMTP_PASS") || "";
 const SENDER_EMAIL = "support@pyrow.in";
 
 Deno.serve(async (req: Request) => {
@@ -16,7 +22,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const { to, displayName, subject, text, html, cc, bcc } = await req.json();
+    const { to, displayName, subject, text, html, cc, bcc, senderEmail, replyTo } = await req.json();
 
     if (!to || !Array.isArray(to) || to.length === 0) {
       return new Response(JSON.stringify({ error: "Missing 'to' recipient address." }), {
@@ -24,6 +30,50 @@ Deno.serve(async (req: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const isMarketingSender =
+      typeof senderEmail === "string" &&
+      senderEmail.trim().toLowerCase() === "vigneshwaran@pyrow.in";
+
+    // Option A: If sending as vigneshwaran@pyrow.in alias via Hostinger SMTP
+    if (isMarketingSender && !MARKETING_MAILBOX_ID && HOSTINGER_SMTP_PASS) {
+      const nodemailer = (await import("npm:nodemailer@6.9.16")).default;
+      const transporter = nodemailer.createTransport({
+        host: HOSTINGER_SMTP_HOST,
+        port: HOSTINGER_SMTP_PORT,
+        secure: HOSTINGER_SMTP_PORT === 465,
+        auth: {
+          user: HOSTINGER_SMTP_USER,
+          pass: HOSTINGER_SMTP_PASS,
+        },
+      });
+
+      const fromName = (displayName || "Pyrow").replace(/["\r\n]/g, "").trim();
+      const mailOptions: Record<string, any> = {
+        from: `"${fromName}" <vigneshwaran@pyrow.in>`,
+        to: to.join(", "),
+        subject: subject ? subject.trim() : "Promotion from Pyrow",
+        text: text ? text.trim() : "",
+        html: html ? html.trim() : "",
+        replyTo: typeof replyTo === "string" && replyTo.includes("@") ? replyTo.trim() : "vigneshwaran@pyrow.in",
+      };
+      if (cc && Array.isArray(cc) && cc.length > 0) mailOptions.cc = cc.join(", ");
+      if (bcc && Array.isArray(bcc) && bcc.length > 0) mailOptions.bcc = bcc.join(", ");
+
+      const info = await transporter.sendMail(mailOptions);
+      return new Response(
+        JSON.stringify({ success: true, status: 200, via: "smtp", from: "vigneshwaran@pyrow.in", messageId: info?.messageId }),
+        {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
+    // Option B: Dedicated marketing mailbox (REST API) or default support@pyrow.in mailbox
+    const useMarketingMailbox = isMarketingSender && Boolean(MARKETING_MAILBOX_ID);
+    const activeMailboxId = useMarketingMailbox ? MARKETING_MAILBOX_ID : MAILBOX_ID;
+    const activeToken = useMarketingMailbox ? HOSTINGER_MARKETING_MAIL_TOKEN : HOSTINGER_MAIL_TOKEN;
 
     const payload: Record<string, any> = {
       to,
@@ -35,13 +85,16 @@ Deno.serve(async (req: Request) => {
 
     if (cc && Array.isArray(cc) && cc.length > 0) payload.cc = cc;
     if (bcc && Array.isArray(bcc) && bcc.length > 0) payload.bcc = bcc;
+    if (typeof replyTo === "string" && replyTo.includes("@")) {
+      payload.replyTo = replyTo.trim();
+    }
 
     const hostingerRes = await fetch(
-      `https://api.mail.hostinger.com/api/v1/mailboxes/${MAILBOX_ID}/send`,
+      `https://api.mail.hostinger.com/api/v1/mailboxes/${activeMailboxId}/send`,
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${HOSTINGER_MAIL_TOKEN}`,
+          Authorization: `Bearer ${activeToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
